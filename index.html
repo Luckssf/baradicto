@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Baradicto</title>
+<meta name="description" content="La liga de las pachangas de los domingos: partidos, equipos, votos, tabla y chat.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#3a2a86">
+<link rel="icon" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Baradicto">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>[hidden]{display:none!important}
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f2,#0c120e);--card:light-dark(#ffffff,#151e18);--ink:light-dark(#111a14,#eef3ee);--mute:light-dark(#5c6a60,#9aab9f);--line:light-dark(#dfe5dc,#25332a);--grass:#1d7a3c;--deep:#0f4a24;--peto:#ff7a1a;--gold:#ffd23f;--bad:#d6342b;--good:#1d9a4a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{background:linear-gradient(160deg,#16823f,#0f4a24);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:18px;position:relative;overflow:hidden}
+header:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 60px,transparent 60px 120px);pointer-events:none}
+header .wrap{position:relative;z-index:1;display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+header h1{font-size:clamp(30px,7vw,46px);font-weight:800;letter-spacing:.3px}
+header .sub{opacity:.85;font-size:14px}
+.grp{background:none;border:0;color:#fff;padding:0;min-height:0;font:500 14px Barlow,sans-serif;opacity:.85;text-align:left}
+.me{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:8px 14px;font:600 14px Barlow,sans-serif;min-height:40px}
+main{padding-block:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.card h2{font-size:26px;margin-bottom:10px}
+.card h3{font-size:20px;margin:14px 0 8px}
+.muted{color:var(--mute);font-size:14px}
+button,.btn{font:600 15px Barlow,sans-serif;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;padding:8px 14px;cursor:pointer}
+button.pri{background:var(--grass);border-color:var(--grass);color:#fff}
+button.gold{background:var(--gold);border-color:var(--gold);color:#1b1400}
+button.sm{min-height:34px;padding:4px 10px;font-size:14px;border-radius:9px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button[disabled]{opacity:.5;cursor:default}
+input,select,textarea{font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 10px;width:100%}
+label{font-size:14px;color:var(--mute);display:block;margin-bottom:4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;font-size:14px;font-weight:600;background:var(--bg);border:1px solid var(--line)}
+.pill.yes{border-color:var(--good);color:var(--good)}.pill.no{border-color:var(--bad);color:var(--bad)}
+.rsvp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rsvp button.on{background:var(--grass);color:#fff;border-color:var(--grass)}
+.rsvp button.on.no{background:var(--bad);border-color:var(--bad)}
+.rsvp button.on.maybe{background:var(--gold);color:#1b1400;border-color:var(--gold)}
+.next{background:linear-gradient(135deg,#1d7a3c,#0f4a24);color:#fff;border:0}
+.next .muted{color:rgba(255,255,255,.8)}
+.next h2{font-size:clamp(30px,7vw,40px)}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+.mrow{cursor:pointer}
+.pitch{width:100%;max-width:420px;display:block;margin:6px auto;border-radius:14px}
+.teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.team{border-radius:12px;padding:10px;border:1px solid var(--line)}
+.team.a{border-color:var(--peto)}
+.team b{display:block;font-family:"Barlow Condensed";font-size:20px}
+.chip{display:inline-block;margin:3px;padding:6px 10px;border-radius:999px;font-weight:600;font-size:14px;border:1px solid var(--line);background:var(--bg);cursor:pointer;min-height:34px}
+.team.a .chip{background:var(--peto);border-color:var(--peto);color:#1b0c00}
+.score{display:flex;align-items:center;justify-content:center;gap:14px;font:800 52px "Barlow Condensed",sans-serif}
+.score input{width:80px;text-align:center;font:800 36px "Barlow Condensed",sans-serif}
+.step{display:inline-flex;align-items:center;gap:6px}
+.step span{min-width:22px;text-align:center;font-weight:700}
+.rate{display:grid;grid-template-columns:minmax(0,1fr) 2.4em;gap:8px;align-items:center}
+.rate input{min-height:30px;padding:0;accent-color:var(--grass)}
+.rate output{font:800 22px "Barlow Condensed";text-align:right}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right}
+tr.lead td{font-weight:700}
+.pos{font:800 20px "Barlow Condensed";width:2em}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.fut{position:relative;border-radius:16px 16px 40px 40px;padding:14px 12px 18px;color:#2b2100;background:linear-gradient(160deg,#ffe58a,#e7b62c 60%,#c8901a);box-shadow:0 6px 14px rgba(0,0,0,.18);cursor:pointer;text-align:center;border:0;width:100%;font-family:Barlow,sans-serif}
+.fut.silver{background:linear-gradient(160deg,#f2f4f6,#bfc6cc 60%,#99a2aa);color:#1f262b}
+.fut.bronze{background:linear-gradient(160deg,#f3c6a0,#c9855a 60%,#a5623c);color:#2a1408}
+.fut .ovr{font:800 44px/1 "Barlow Condensed";text-align:left}
+.fut .tr{position:absolute;top:16px;right:14px;font-weight:700;font-size:14px}
+.fut .av{width:78px;height:78px;border-radius:50%;margin:4px auto 6px;display:grid;place-items:center;background:rgba(255,255,255,.45);font:800 28px "Barlow Condensed";overflow:hidden;border:3px solid rgba(255,255,255,.75);box-shadow:0 3px 8px rgba(0,0,0,.2)}
+.fut .av img{width:100%;height:100%;object-fit:cover;display:block}
+.bell{position:relative;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;width:44px;min-height:40px;padding:0;display:grid;place-items:center}
+.bell svg{width:20px;height:20px}
+.bell b{position:absolute;top:-4px;right:-4px;background:var(--peto);color:#1b0c00;border-radius:999px;min-width:20px;height:20px;font-size:12px;display:grid;place-items:center;padding:0 5px}
+.hright{display:flex;gap:8px;align-items:center}
+.nt{cursor:pointer}.nt.new span{font-weight:700}.nt i{font-style:normal;flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line);font-weight:800;font-size:13px}
+.nt.new i{background:var(--gold);border-color:var(--gold);color:#1b1400}
+.photo-btn{display:inline-flex;align-items:center;justify-content:center;font:600 15px Barlow,sans-serif;border-radius:12px;min-height:44px;padding:8px 14px;cursor:pointer;background:var(--gold);color:#1b1400;margin:0}
+.photo-btn input{position:absolute;opacity:0;width:1px;height:1px}
+.fut .nm{font:800 21px/1.05 "Barlow Condensed";text-transform:uppercase;overflow-wrap:anywhere}
+.fut .st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-top:8px;font-size:13px;border-top:1px solid rgba(0,0,0,.18);padding-top:6px}
+.fut .st b{display:block;font-size:17px}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.badge{display:flex;gap:8px;align-items:center;padding:8px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:14px}
+.badge i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#1b1400;font-weight:800;font-size:13px}
+.feed li{justify-content:flex-start;font-size:15px}
+.feed time{color:var(--mute);font-size:13px;margin-left:auto;flex:none}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow-y:auto;padding:4px}
+.msg{max-width:82%;padding:8px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--line);align-self:flex-start;overflow-wrap:anywhere}
+.msg.mine{align-self:flex-end;background:var(--grass);color:#fff;border-color:var(--grass)}
+.msg small{display:block;font-size:12px;opacity:.75}
+.chron{white-space:pre-wrap;font-size:16px;line-height:1.6;border-left:4px solid var(--peto);padding-left:12px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);z-index:5}
+nav button{border:0;border-radius:0;background:none;min-height:60px;font-size:13px;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav button svg{width:22px;height:22px}
+nav button.on{color:var(--grass);font-weight:700}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;z-index:9;max-width:90vw}
+.notice{background:var(--gold);color:#1b1400;padding:10px 14px;border-radius:12px;margin-bottom:12px;font-size:15px}
+.empty{text-align:center;padding:26px 10px}
+.empty svg{width:120px;height:auto;margin:0 auto 8px;display:block}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:600px){table{font-size:14px}th,td{padding:7px 4px}.hide-s{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+#gate{position:fixed;inset:0;z-index:30;background:linear-gradient(160deg,#16823f,#0f4a24);display:grid;place-items:center;padding:max(5vw,16px);padding-top:calc(env(safe-area-inset-top,0px) + 24px);overflow-y:auto}
+#gate .box{background:var(--card);color:var(--ink);border-radius:20px;padding:22px;width:min(420px,100%);box-shadow:0 12px 30px rgba(0,0,0,.25)}
+#gate h1{font:800 40px/1 "Barlow Condensed",sans-serif;color:#fff;text-align:center;margin:0 0 18px}
+#gate img{display:block;width:88px;height:88px;margin:0 auto 12px;border-radius:20px}
+#gate h2{font-size:26px;margin-bottom:6px}
+#gate form{display:grid;gap:10px;margin-top:12px}
+#gate .err{color:var(--bad);font-size:14px;min-height:1.2em}
+#gate input.code{font:800 30px "Barlow Condensed",sans-serif;letter-spacing:8px;text-align:center}
+#pushBar{margin-bottom:12px}
+#acct{text-align:center;font-size:13px;color:var(--mute);padding:4px 16px 24px}
+#acct button{min-height:36px;font-size:13px;margin:4px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div><h1 id="liga">Baradicto</h1><button class="sub grp" id="lsub" data-act="groups">Tu grupo</button></div><div class="hright"><button class="bell" id="bellBtn" data-act="bell" aria-label="Avisos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><b id="bellN" hidden></b></button><button class="me" id="meBtn" data-act="whoami">¿Quién eres?</button></div></div></header>
+<main class="wrap" id="main"><div class="card empty"><h2>Cargando la liga…</h2><p class="muted">Conectando con los datos del grupo.</p></div></main>
+<nav id="nav"></nav>
+<div id="toast" hidden></div>
+<div id="gate"><div class="box" id="gateBox"><p>Cargando…</p></div></div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="shim.js"></script>
+<script>
+function startApp(){
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S={players:{},matches:{},votes:{},chat:[],feed:[],liga:null,loaded:false,offline:false,seen:undefined};
+const NT={new_match:['+','Nuevo partido'],rsvp:['✓','Encuesta'],vote_open:['✎','A votar'],scores:['★','Puntuaciones']};
+const bootTs=Date.now(),seenFeed=new Set();
+let db=null,usr=null,sampleApi=null,myUid=null,myName='';
+let tab='inicio',openMatch=null,openPlayer=null,period='todo',showNew=false,claimOpen=false,pending=false,aiBusy=false,editMatch=null;
+const vDraft={},rDraft={};
+
+/* ---------- utilidades ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const pdate=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const fdate=s=>pdate(s).toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'});
+const nextSunday=()=>{const d=new Date();d.setDate(d.getDate()+((7-d.getDay())%7));return ymd(d)};
+const ago=ts=>{const s=(Date.now()-ts)/1000;if(s<60)return'ahora';if(s<3600)return Math.floor(s/60)+' min';if(s<86400)return Math.floor(s/3600)+' h';return Math.floor(s/86400)+' d'};
+const ini=n=>String(n||'?').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+const nm=id=>S.players[id]?.name||'Alguien';
+const photoOf=id=>{const p=S.players[id]?.photo;return typeof p==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p)?p:null};
+async function shrink(file){const url=URL.createObjectURL(file);try{const img=new Image();await new Promise((r,j)=>{img.onload=r;img.onerror=j;img.src=url});const s=Math.min(img.naturalWidth,img.naturalHeight);const c=document.createElement('canvas');c.width=c.height=220;c.getContext('2d').drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,0,0,220,220);return c.toDataURL('image/jpeg',.74)}finally{URL.revokeObjectURL(url)}}
+const meId=()=>{if(!myUid)return null;for(const id in S.players)if(S.players[id].uid===myUid)return id;return null};
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const byDate=(a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''));
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- escrituras ---------- */
+async function w(fn,ok){if(!db){toast('Sin conexión con la liga');return false}try{await fn();if(ok)toast(ok);return true}catch(e){console.error(e);toast(e?.code==='permission_denied'||e?.code==='not_granted'?'No tienes permiso para guardar. Vuelve a entrar con tu correo':'No se pudo guardar');return false}}
+const feed=(text,extra)=>db&&db.collection('feed').doc().set({text,ts:Date.now(),...(extra||{})}).catch(()=>{});
+function notifs(){const me=meId();const since=S.seen??(Date.now()-7*864e5);return S.feed.filter(f=>NT[f.type]&&f.by!==me).map(f=>({...f,isNew:f.ts>since}))}
+function revealed(m){if(m.closed)return true;if(m.playedAt&&Date.now()-m.playedAt>36e5)return true;const ps=[...(m.teams?.a||[]),...(m.teams?.b||[])].filter(p=>S.players[p]);const vs=votesOf(m.id);return ps.length>0&&ps.every(p=>vs.some(v=>v.voter===p))}
+function need(){const me=meId();if(!me){claimOpen=true;tab='inicio';openMatch=null;render();toast('Primero dinos quién eres');}return me}
+
+/* ---------- estadísticas ---------- */
+function playedMatches(){return Object.values(S.matches).filter(m=>m.status==='played'&&m.teams&&m.score).sort(byDate)}
+function sideOf(m,p){return m.teams?.a?.includes(p)?'a':m.teams?.b?.includes(p)?'b':null}
+function votesOf(mid){return Object.values(S.votes).filter(v=>v.mid===mid)}
+function voterWeights(){
+  const cons={};for(const v of Object.values(S.votes))for(const t in v.ratings||{}){const k=v.mid+'|'+t;(cons[k]=cons[k]||[]).push({by:v.voter,r:v.ratings[t]})}
+  const dev={};for(const v of Object.values(S.votes))for(const t in v.ratings||{}){const o=cons[v.mid+'|'+t].filter(x=>x.by!==v.voter);if(!o.length)continue;const mean=o.reduce((s,x)=>s+x.r,0)/o.length;const d=dev[v.voter]=dev[v.voter]||{s:0,n:0};d.s+=Math.abs(v.ratings[t]-mean);d.n++}
+  const wts={};for(const id in dev){const d=dev[id];wts[id]=d.n>=4?clamp(1-((d.s/d.n)-1.5)/3,.35,1):1}return wts;
+}
+function matchInfo(m,wts){
+  const vs=revealed(m)?votesOf(m.id):[],avg={},mv={},mu={};const acc={};
+  for(const v of vs){const wt=wts[v.voter]??1;for(const t in v.ratings||{}){const a=acc[t]=acc[t]||{s:0,w:0};a.s+=v.ratings[t]*wt;a.w+=wt}if(v.mvp)mv[v.mvp]=(mv[v.mvp]||0)+1;if(v.muerto)mu[v.muerto]=(mu[v.muerto]||0)+1}
+  for(const t in acc)avg[t]=acc[t].s/acc[t].w;
+  const top=o=>{let b=null;for(const k in o)if(!b||o[k]>o[b]||(o[k]===o[b]&&(avg[k]||0)>(avg[b]||0)))b=k;return b};
+  const bot=o=>{let b=null;for(const k in o)if(!b||o[k]>o[b]||(o[k]===o[b]&&(avg[k]||10)<(avg[b]||10)))b=k;return b};
+  return{avg,mvp:top(mv),muerto:bot(mu),mvpV:mv,muV:mu,n:vs.length,voters:new Set(vs.map(v=>v.voter))};
+}
+function ptsFor(m,p,info){
+  const s=sideOf(m,p);if(!s)return 0;const mine=+m.score[s],oth=+m.score[s==='a'?'b':'a'];
+  let pts=1+(mine>oth?3:mine===oth?1:0)+2*(+m.goals?.[p]||0)+(+m.assists?.[p]||0);
+  if(info.avg[p]!=null)pts+=Math.round((info.avg[p]-6)*1.5);
+  if(info.mvp===p)pts+=5;if(info.muerto===p)pts-=2;return pts;
+}
+function compute(filter){
+  const st={};for(const id in S.players)st[id]={id,name:S.players[id].name,pj:0,w:0,d:0,l:0,g:0,a:0,mvp:0,muerto:0,pts:0,rs:0,rn:0,form:[],hat:0,streak:0,maxStreak:0,att:0,maxAtt:0,best:null};
+  const wts=voterWeights(),infos={},pairs={};
+  const all=playedMatches();
+  for(const m of all){
+    const info=matchInfo(m,wts);infos[m.id]=info;
+    const ps=[...(m.teams.a||[]),...(m.teams.b||[])];
+    for(const id in st){if(ps.includes(id)){st[id].att++;st[id].maxAtt=Math.max(st[id].maxAtt,st[id].att)}else st[id].att=0}
+    if(filter&&!filter(m))continue;
+    for(const p of ps){const x=st[p];if(!x)continue;const s=sideOf(m,p),mine=+m.score[s],oth=+m.score[s==='a'?'b':'a'];
+      x.pj++;const r=mine>oth?'w':mine===oth?'d':'l';x[r]++;x.form.push(r);x.streak=r==='w'?x.streak+1:0;x.maxStreak=Math.max(x.maxStreak,x.streak);
+      const g=+m.goals?.[p]||0;x.g+=g;x.a+=+m.assists?.[p]||0;if(g>=3)x.hat++;
+      if(info.mvp===p)x.mvp++;if(info.muerto===p)x.muerto++;x.pts+=ptsFor(m,p,info);
+      if(info.avg[p]!=null){x.rs+=info.avg[p];x.rn++;if(!x.best||info.avg[p]>x.best.v)x.best={v:info.avg[p],date:m.date}}
+      for(const q of ps){if(q===p)continue;const k=p+'|'+q,o=pairs[k]=pairs[k]||{with:0,ww:0,vs:0,vw:0};if(sideOf(m,q)===s){o.with++;if(r==='w')o.ww++}else{o.vs++;if(r==='w')o.vw++}}
+    }
+  }
+  for(const id in st){const x=st[id];x.avg=x.rn?x.rs/x.rn:null;x.ovr=x.avg!=null?clamp(Math.round(45+x.avg*5),40,99):null;x.form=x.form.slice(-5)}
+  return{st,infos,pairs,wts,all};
+}
+function trend(p,infos){const ms=playedMatches().filter(m=>sideOf(m,p)&&infos[m.id]?.avg[p]!=null);if(ms.length<2)return'';const l=infos[ms.at(-1).id].avg[p],pr=infos[ms.at(-2).id].avg[p];return l>pr+.2?'▲':l<pr-.2?'▼':''}
+function badgesFor(x,st){
+  const b=[];const all=Object.values(st);
+  if(x.pj>=1)b.push(['1','Debut','Primer partido jugado']);
+  if(x.hat)b.push(['3','Hat-trick',x.hat>1?x.hat+' veces':'Tres goles en un partido']);
+  if(x.maxStreak>=3)b.push(['W','En racha',x.maxStreak+' victorias seguidas']);
+  if(x.maxAtt>=5)b.push(['F','Fijo',x.maxAtt+' domingos seguidos']);
+  if(x.mvp>=3)b.push(['★','Crack',x.mvp+' veces MVP']);
+  if(x.pj>=20)b.push(['20','Veterano','20 partidos']);
+  const mg=Math.max(0,...all.map(o=>o.g));if(x.g>0&&x.g===mg)b.push(['G','Pichichi',x.g+' goles']);
+  const mu=Math.max(0,...all.map(o=>o.muerto));if(x.muerto>=2&&x.muerto===mu)b.push(['☠','Rey del muertazo',x.muerto+' muertazos']);
+  return b;
+}
+function rivals(p,pairs){
+  let socio=null,bestia=null;
+  for(const k in pairs){const[a,b]=k.split('|');if(a!==p||!S.players[b])continue;const o=pairs[k];
+    if(o.with>=2){const r=o.ww/o.with;if(!socio||r>socio.r||(r===socio.r&&o.with>socio.n))socio={id:b,r,n:o.with}}
+    if(o.vs>=2){const r=o.vw/o.vs;if(!bestia||r<bestia.r||(r===bestia.r&&o.vs>bestia.n))bestia={id:b,r,n:o.vs}}}
+  return{socio,bestia};
+}
+
+/* ---------- equipos ---------- */
+function makeTeams(ids,mode){
+  const{st,pairs}=compute();
+  const str=p=>st[p]?.ovr??70;
+  if(mode==='sorteo'){const s=shuffle(ids);return{a:s.filter((_,i)=>i%2===0),b:s.filter((_,i)=>i%2===1)}}
+  const chem=t=>{let c=0;for(const p of t)for(const q of t){if(p>=q)continue;const o=pairs[p+'|'+q];if(o&&o.with>=2)c+=(o.ww/o.with-.5)*4}return c};
+  const tot=t=>t.reduce((s,p)=>s+str(p),0)+chem(t);
+  let best=null;
+  for(let i=0;i<600;i++){const s=shuffle(ids),h=Math.ceil(s.length/2),a=s.slice(0,h),b=s.slice(h);const d=Math.abs(tot(a)-tot(b));if(!best||d<best.d)best={a,b,d}}
+  return{a:best.a,b:best.b};
+}
+
+/* ---------- campo ---------- */
+function positions(k,bottom){
+  const out=[];if(k<1)return out;out.push({x:170,y:bottom?446:34});
+  const n=k-1;if(!n)return out;const rows=n<=2?1:n<=5?2:n<=8?3:4;
+  const cnt=Array(rows).fill(Math.floor(n/rows));for(let i=0;i<n%rows;i++)cnt[i]++;
+  cnt.forEach((c,r)=>{const t=rows===1?.5:r/(rows-1);const y=bottom?385-t*120:95+t*120;for(let i=0;i<c;i++)out.push({x:340*(i+1)/(c+1),y})});
+  return out;
+}
+function pitch(m){
+  let s=`<svg viewBox="0 0 340 480" class="pitch" role="img" aria-label="Alineación de los dos equipos">`;
+  for(let i=0;i<8;i++)s+=`<rect y="${i*60}" width="340" height="60" fill="${i%2?'#2a8a45':'#32964f'}"/>`;
+  s+=`<g fill="none" stroke="rgba(255,255,255,.75)" stroke-width="2.5"><rect x="12" y="12" width="316" height="456" rx="4"/><line x1="12" y1="240" x2="328" y2="240"/><circle cx="170" cy="240" r="42"/><rect x="95" y="12" width="150" height="62"/><rect x="95" y="406" width="150" height="62"/><rect x="140" y="4" width="60" height="8"/><rect x="140" y="468" width="60" height="8"/></g><circle cx="170" cy="240" r="4" fill="#fff"/>`;
+  const draw=(team,bottom,fill,ink)=>positions(team.length,bottom).map((p,i)=>{const id=team[i];const n=nm(id);const short=n.length>10?n.slice(0,9)+'.':n;
+    return`<g data-act="move" data-pid="${esc(id)}" style="cursor:pointer"><ellipse cx="${p.x}" cy="${p.y+19}" rx="15" ry="4" fill="rgba(0,0,0,.25)"/>${(ph=>ph?`<clipPath id="cp${bottom?'a':'b'}${i}"><circle cx="${p.x}" cy="${p.y}" r="16"/></clipPath><circle cx="${p.x}" cy="${p.y}" r="19" fill="${fill}"/><image href="${esc(ph)}" x="${p.x-16}" y="${p.y-16}" width="32" height="32" preserveAspectRatio="xMidYMid slice" clip-path="url(#cp${bottom?'a':'b'}${i})"/>`:`<circle cx="${p.x}" cy="${p.y}" r="17" fill="${fill}" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/><text x="${p.x}" y="${p.y+5}" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="15" fill="${ink}">${esc(ini(n))}</text>`)(photoOf(id))}<text x="${p.x}" y="${p.y+34}" text-anchor="middle" font-family="Barlow" font-weight="700" font-size="12" fill="#fff" stroke="rgba(0,40,10,.8)" stroke-width="3" paint-order="stroke">${esc(short)}${i===0?' (P)':''}</text></g>`}).join('');
+  s+=draw(m.teams.b||[],false,'#ffffff','#123')+draw(m.teams.a||[],true,'#ff7a1a','#1b0c00');
+  return s+'</svg>';
+}
+
+/* ---------- vistas ---------- */
+const ICONS={inicio:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',partidos:'<circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z"/>',tabla:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',jugadores:'<rect x="5" y="3" width="14" height="18" rx="3"/><circle cx="12" cy="10" r="3"/><path d="M8 17h8"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>'};
+const TABN={inicio:'Inicio',partidos:'Partidos',tabla:'Tabla',jugadores:'Jugadores',chat:'Chat'};
+function renderNav(){$('#nav').innerHTML=Object.keys(TABN).map(k=>`<button data-act="tab" data-t="${k}" class="${tab===k?'on':''}" aria-label="${TABN[k]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${ICONS[k]}</svg>${TABN[k]}</button>`).join('')}
+
+function claimCard(){
+  const free=Object.entries(S.players).filter(([,p])=>!p.uid);
+  return`<div class="card"><h2>¿Quién eres?</h2><p class="muted">Ya has entrado con tu correo. Elige tu nombre una vez y la app te reconocerá siempre, en el móvil y en el ordenador.</p>
+  ${free.length?`<div class="row" style="margin:10px 0">${free.map(([id,p])=>`<button data-act="claim" data-pid="${esc(id)}">${esc(p.name)}</button>`).join('')}</div><p class="muted">¿No estás en la lista? Añádete:</p>`:''}
+  <form id="fAddMe" class="row" style="margin-top:6px"><input id="meName" maxlength="24" value="${esc(myName.split(' ')[0]||'')}" placeholder="Tu nombre o mote" autocomplete="off" style="flex:1 1 180px"><button class="pri">Soy yo</button></form></div>`;
+}
+const empty=(title,text,btn)=>`<div class="card empty"><svg viewBox="0 0 120 70"><rect x="2" y="2" width="116" height="66" rx="6" fill="#2a8a45"/><g fill="none" stroke="#fff" stroke-width="2" opacity=".8"><rect x="6" y="6" width="108" height="58" rx="3"/><line x1="60" y1="6" x2="60" y2="64"/><circle cx="60" cy="35" r="11"/></g><circle cx="82" cy="44" r="6" fill="#fff"/><path d="M79 41l3 2 3-2M82 43v4" stroke="#123" stroke-width="1.2" fill="none"/></svg><h2>${title}</h2><p class="muted">${text}</p>${btn||''}</div>`;
+
+function upcoming(){return Object.values(S.matches).filter(m=>m.status!=='played'&&m.date>=today()).sort(byDate)}
+function rsvpBox(m,me){
+  const r=m.rsvp?.[me];
+  return`<div class="rsvp"><button data-act="rsvp" data-m="${esc(m.id)}" data-v="yes" class="${r==='yes'?'on':''}">Voy</button><button data-act="rsvp" data-m="${esc(m.id)}" data-v="maybe" class="maybe ${r==='maybe'?'on':''}">Duda</button><button data-act="rsvp" data-m="${esc(m.id)}" data-v="no" class="no ${r==='no'?'on':''}">No voy</button></div>`;
+}
+const isAdmin=()=>!!window.GRP?.isOwner;
+const isOwner=m=>!m.createdBy||m.createdBy===meId()||isAdmin();
+function ownOk(m){if(m&&isOwner(m))return true;toast('Solo '+nm(m?.createdBy)+', que creó el partido, o el administrador del grupo pueden hacer eso');return false}
+const going=m=>Object.keys(m.rsvp||{}).filter(p=>m.rsvp[p]==='yes'&&S.players[p]);
+
+function vInicio(){
+  const me=meId();let h='';
+  if(!me||claimOpen)h+=claimCard();
+  if(window.GRP?.code)h+=`<div class="card row" style="justify-content:space-between"><div><div class="muted">Código para unirse al grupo</div><b style="font:800 34px 'Barlow Condensed';letter-spacing:4px">${esc(window.GRP.code.replace(/(\d{3})(\d{3})/,'$1 $2'))}</b></div><p class="muted" style="max-width:260px;margin:0">Pásalo por el grupo de WhatsApp: entran con Google, pulsan «Unirme a un grupo» y lo escriben.</p></div>`;
+  const up=upcoming()[0];
+  if(up){const g=going(up);h+=`<div class="card next"><div class="muted">Próximo partido</div><h2>${esc(fdate(up.date))}${up.time?' · '+esc(up.time):''}</h2><div class="muted">${esc(up.place||'Campo de siempre')} · ${g.length} apuntados${g.length>=2?' · '+Math.ceil(g.length/2)+' contra '+Math.floor(g.length/2):''}</div>
+    <div style="margin:14px 0">${me?rsvpBox(up,me):''}</div><div class="row">${g.slice(0,20).map(p=>`<span class="pill" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.3)">${esc(nm(p))}</span>`).join('')}</div>
+    <div class="row" style="margin-top:12px"><button class="gold" data-act="open" data-m="${esc(up.id)}">${up.teams?'Ver equipos':isOwner(up)?'Hacer equipos':'Ver partido'}</button></div></div>`}
+  else h+=empty('No hay partido a la vista','Crea el del domingo y que la gente se apunte.',`<button class="pri" data-act="new">Crear partido</button>`);
+  if(me&&!photoOf(me))h+=`<div class="notice row" style="justify-content:space-between"><span>Ponte una foto para que salga en tu carta</span><button class="sm" data-act="player" data-pid="${esc(me)}">Poner foto</button></div>`;
+  if(me){const pend=playedMatches().filter(m=>sideOf(m,me)&&!S.votes[m.id+'_'+me]&&(Date.now()-pdate(m.date))<1000*86400*10);
+    for(const m of pend)h+=`<div class="notice row" style="justify-content:space-between"><span>Te falta votar el partido del ${esc(fdate(m.date))}</span><button class="sm" data-act="open" data-m="${esc(m.id)}">Votar</button></div>`}
+  h+=`<div class="card"><h2>Muro de la liga</h2>${S.feed.length?`<ul class="list feed">${S.feed.map(f=>`<li><span>${esc(f.text)}</span><time>${ago(f.ts)}</time></li>`).join('')}</ul>`:'<p class="muted">Aquí verás todo lo que pasa: quién se apunta, quién vota, quién marca.</p>'}</div>`;
+  return h;
+}
+
+function newForm(){return`<form id="fNew" class="card"><h2>Nuevo partido</h2><div class="grid2"><div><label for="nDate">Día</label><input type="date" id="nDate" value="${nextSunday()}" required></div><div><label for="nTime">Hora</label><input type="time" id="nTime" value="11:00"></div></div><div style="margin-top:10px"><label for="nPlace">Campo</label><input id="nPlace" maxlength="60" placeholder="Campo de siempre"></div><div class="row" style="margin-top:12px"><button class="pri">Crear y apuntarme</button><button type="button" data-act="new">Cancelar</button></div></form>`}
+
+function editForm(m){return`<form id="fEdit" data-m="${esc(m.id)}" class="card"><h2>Editar partido</h2><div class="grid2"><div><label for="eDate">Día</label><input type="date" id="eDate" value="${esc(m.date)}" required></div><div><label for="eTime">Hora</label><input type="time" id="eTime" value="${esc(m.time||'')}"></div></div><div style="margin-top:10px"><label for="ePlace">Campo</label><input id="ePlace" maxlength="60" value="${esc(m.place||'')}" placeholder="Campo de siempre"></div><div class="row" style="margin-top:12px"><button class="pri">Guardar cambios</button><button type="button" data-act="medit" data-m="${esc(m.id)}">Cancelar</button></div></form>`}
+
+function vPartidos(){
+  if(openMatch&&S.matches[openMatch])return vMatch(S.matches[openMatch]);
+  let h=showNew?newForm():`<button class="pri" data-act="new" style="width:100%;margin-bottom:14px">+ Crear partido</button>`;
+  const ms=Object.values(S.matches).sort(byDate).reverse();
+  if(!ms.length)return h+empty('Aún no hay partidos','Cuando alguien cree uno, aparecerá aquí para todos.');
+  const{infos}=compute();
+  h+=`<div class="card"><ul class="list">${ms.map(m=>{const g=going(m).length;let right='';
+    if(m.status==='played'){right=`<b>${esc(m.score.a)} - ${esc(m.score.b)}</b>`}else right=`<span class="pill ${m.teams?'yes':''}">${m.teams?'Equipos hechos':g+' apuntados'}</span>`;
+    const mv=infos[m.id]?.mvp;
+    return`<li class="mrow" data-act="open" data-m="${esc(m.id)}"><div><b>${esc(fdate(m.date))}</b>${m.time?' · '+esc(m.time):''}<div class="muted">${esc(m.place||'Campo de siempre')}${mv?' · MVP '+esc(nm(mv)):''}</div></div>${right}</li>`}).join('')}</ul></div>`;
+  return h;
+}
+
+function vMatch(m){
+  const me=meId(),g=going(m),played=m.status==='played',own=isOwner(m);
+  const by=v=>Object.keys(m.rsvp||{}).filter(p=>m.rsvp[p]===v&&S.players[p]);
+  let h=`<button data-act="back" class="sm" style="margin-bottom:10px">← Partidos</button><div class="card"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">${esc(fdate(m.date))}${m.time?' · '+esc(m.time):''}</h2><div class="muted">${esc(m.place||'Campo de siempre')}${m.createdBy?' · creado por '+esc(nm(m.createdBy)):''}</div></div>${played?`<span class="pill yes">Jugado</span>`:''}</div>`;
+  if(!played){h+=`<div style="margin:14px 0 6px">${me?rsvpBox(m,me):''}</div>
+    ${isAdmin()?`<details style="margin:10px 0"><summary style="cursor:pointer;font-weight:600">Apuntar a otros (administrador)</summary><ul class="list">${Object.keys(S.players).filter(p=>p!==me).sort((a,b)=>nm(a).localeCompare(nm(b))).map(p=>`<li><span>${esc(nm(p))}${S.players[p].uid?'':' <span class="muted">(sin cuenta)</span>'}</span><span class="row" style="gap:6px">${[['yes','Va'],['maybe','Duda'],['no','No']].map(([v,t])=>`<button class="sm${m.rsvp?.[p]===v?' pri':''}" data-act="rsvpfor" data-m="${esc(m.id)}" data-pid="${esc(p)}" data-v="${v}">${t}</button>`).join('')}</span></li>`).join('')}</ul></details>`:''}
+    <p><b>Van (${g.length}):</b> ${g.map(p=>esc(nm(p))).join(', ')||'nadie todavía'}</p>${by('maybe').length?`<p class="muted">En duda: ${by('maybe').map(p=>esc(nm(p))).join(', ')}</p>`:''}${by('no').length?`<p class="muted">No van: ${by('no').map(p=>esc(nm(p))).join(', ')}</p>`:''}`}
+  h+='</div>';
+  if(own&&editMatch===m.id)h+=editForm(m);
+  // equipos
+  const hasHist=playedMatches().some(x=>votesOf(x.id).length);
+  h+=`<div class="card"><h2>Equipos</h2>`;
+  if(!played&&!own)h+=`<p class="muted">Los equipos los hace ${esc(nm(m.createdBy))}, que creó el partido.</p>`;
+  if(!played&&own)h+=`<div class="row" style="margin-bottom:8px"><button data-act="teams" data-mode="sorteo" data-m="${esc(m.id)}" ${g.length<2?'disabled':''}>Sorteo</button><button class="pri" data-act="teams" data-mode="nivel" data-m="${esc(m.id)}" ${g.length<2?'disabled':''}>Equilibrados por nivel</button></div><p class="muted">${hasHist?'Equilibrados usa la media de cada uno y las parejas que mejor funcionan.':'Hasta que haya votaciones, los equilibrados salen casi a sorteo.'}${g.length<2?' Hacen falta al menos 2 apuntados.':''}</p>`;
+  if(m.teams){
+    h+=pitch(m)+`<div class="teams"><div class="team a"><b>Equipo A${played?' · '+esc(m.score.a):''}</b>${(m.teams.a||[]).map(p=>`<span class="chip" data-act="move" data-pid="${esc(p)}">${esc(nm(p))}</span>`).join('')}</div><div class="team"><b>Equipo B${played?' · '+esc(m.score.b):''}</b>${(m.teams.b||[]).map(p=>`<span class="chip" data-act="move" data-pid="${esc(p)}">${esc(nm(p))}</span>`).join('')}</div></div>${played?'':own?'<p class="muted">Toca a un jugador para cambiarlo de equipo. El de la portería es solo para el dibujo: rotáis.</p>':'<p class="muted">El de la portería es solo para el dibujo: rotáis.</p>'}`;
+  }
+  h+='</div>';
+  if(m.teams)h+=resultCard(m,played);
+  if(played)h+=voteCard(m,me)+summaryCard(m);
+  h+=`<div class="row" style="justify-content:center;margin:8px 0 20px">${own?`<button class="sm" data-act="medit" data-m="${esc(m.id)}">Editar partido</button><button class="sm" data-act="del" data-m="${esc(m.id)}">Borrar partido</button>`:''}</div>`;
+  return h;
+}
+
+function resultCard(m,played){
+  const all=[...(m.teams.a||[]),...(m.teams.b||[])];
+  const own=isOwner(m);
+  if(!own&&!played)return`<div class="card"><h2>Resultado</h2><p class="muted">Lo apunta ${esc(nm(m.createdBy))} al acabar el partido.</p></div>`;
+  const d=rDraft[m.id]=rDraft[m.id]||{a:played?+m.score.a:0,b:played?+m.score.b:0,goals:{...(m.goals||{})},assists:{...(m.assists||{})},edit:!played};
+  if(!d.edit||!own)return`<div class="card"><h2>Resultado</h2><div class="score"><span style="color:var(--peto)">${esc(m.score.a)}</span><span class="muted">–</span><span>${esc(m.score.b)}</span></div>
+    <p class="muted" style="text-align:center">${all.filter(p=>m.goals?.[p]||m.assists?.[p]).map(p=>esc(nm(p))+(m.goals?.[p]?' '+m.goals[p]+'G':'')+(m.assists?.[p]?' '+m.assists[p]+'A':'')).join(' · ')||'Sin goleadores apuntados'}</p>${own?`<div class="row" style="justify-content:center"><button class="sm" data-act="redit" data-m="${esc(m.id)}">Corregir</button></div>`:''}</div>`;
+  const st=(p,k)=>`<span class="step"><button type="button" class="sm" data-act="st" data-m="${esc(m.id)}" data-k="${k}" data-pid="${esc(p)}" data-d="-1" aria-label="Quitar">−</button><span>${d[k][p]||0}</span><button type="button" class="sm" data-act="st" data-m="${esc(m.id)}" data-k="${k}" data-pid="${esc(p)}" data-d="1" aria-label="Añadir">+</button></span>`;
+  return`<div class="card"><h2>Resultado</h2><div class="score"><input type="number" min="0" max="99" id="sa_${esc(m.id)}" data-r="a" data-m="${esc(m.id)}" value="${d.a}" aria-label="Goles de Equipo A" style="color:var(--peto)"><span class="muted">–</span><input type="number" min="0" max="99" data-r="b" data-m="${esc(m.id)}" id="sb_${esc(m.id)}" value="${d.b}" aria-label="Goles de Equipo B"></div>
+    <div class="scroll"><table><thead><tr><th>Jugador</th><th class="n">Goles</th><th class="n">Asist.</th></tr></thead><tbody>${all.map(p=>`<tr><td>${esc(nm(p))}</td><td class="n">${st(p,'goals')}</td><td class="n">${st(p,'assists')}</td></tr>`).join('')}</tbody></table></div>
+    <div class="row" style="margin-top:12px"><button class="pri" data-act="save" data-m="${esc(m.id)}">Guardar resultado</button>${played?`<button data-act="rcancel" data-m="${esc(m.id)}">Cancelar</button>`:''}</div></div>`;
+}
+
+function voteCard(m,me){
+  const all=[...(m.teams.a||[]),...(m.teams.b||[])].filter(p=>S.players[p]);
+  const n=votesOf(m.id).length;
+  if(!me)return`<div class="card"><h2>Valoraciones</h2><p class="muted">Dinos quién eres para votar.</p></div>`;
+  if(!all.includes(me))return`<div class="card"><h2>Valoraciones</h2><p class="muted">Solo votan los que jugaron. Llevan ${n} de ${all.length}.</p></div>`;
+  const mine=S.votes[m.id+'_'+me];const others=all.filter(p=>p!==me);
+  const d=vDraft[m.id]=vDraft[m.id]||(mine?{ratings:{...mine.ratings},mvp:mine.mvp||'',muerto:mine.muerto||'',edit:false}:{ratings:Object.fromEntries(others.map(p=>[p,6])),mvp:'',muerto:'',edit:true});
+  if(!d.edit)return`<div class="card"><h2>Valoraciones</h2><p>Ya has votado. Llevan ${n} de ${all.length}.</p><button class="sm" data-act="vedit" data-m="${esc(m.id)}">Cambiar mi voto</button></div>`;
+  const opts=sel=>`<option value="">Elige…</option>`+others.map(p=>`<option value="${esc(p)}" ${sel===p?'selected':''}>${esc(nm(p))}</option>`).join('');
+  return`<div class="card"><h2>Puntúa a tus compañeros</h2><p class="muted">Del 1 al 10. Anónimo: nadie ve tus notas, solo la media. A ti no te puedes votar. Llevan ${n} de ${all.length}.</p>
+    ${others.map(p=>`<div style="margin:10px 0"><label for="r_${esc(m.id)}_${esc(p)}">${esc(nm(p))}</label><div class="rate"><input type="range" min="1" max="10" step="1" id="r_${esc(m.id)}_${esc(p)}" data-v="${esc(m.id)}" data-pid="${esc(p)}" value="${d.ratings[p]??6}"><output>${d.ratings[p]??6}</output></div></div>`).join('')}
+    <div class="grid2" style="margin-top:12px"><div><label for="mvp_${esc(m.id)}">MVP del día</label><select id="mvp_${esc(m.id)}" data-vs="mvp" data-m="${esc(m.id)}">${opts(d.mvp)}</select></div><div><label for="mu_${esc(m.id)}">Muertazo del día</label><select id="mu_${esc(m.id)}" data-vs="muerto" data-m="${esc(m.id)}">${opts(d.muerto)}</select></div></div>
+    <div class="row" style="margin-top:12px"><button class="pri" data-act="vote" data-m="${esc(m.id)}">Enviar votos</button></div></div>`;
+}
+
+function summaryCard(m){
+  const{infos,st}=compute();const info=infos[m.id];if(!info)return'';
+  const all=[...(m.teams.a||[]),...(m.teams.b||[])].filter(p=>S.players[p]);
+  const rows=all.map(p=>({p,avg:info.avg[p],pts:ptsFor(m,p,info)})).sort((a,b)=>b.pts-a.pts);
+  if(!revealed(m)){const ps=all.length,nv=votesOf(m.id).filter(v=>all.includes(v.voter)).length;
+    return`<div class="card"><h2>La jornada</h2><p>Las notas, el MVP y el muertazo salen cuando votéis todos o, como mucho, 1 hora después de acabar el partido. Llevan <b>${nv} de ${ps}</b>.</p><p class="muted">Faltan: ${all.filter(p=>!votesOf(m.id).some(v=>v.voter===p)).map(p=>esc(nm(p))).join(', ')}</p></div>`}
+  let h=`<div class="card"><h2>La jornada</h2>`;
+  if(info.n){h+=`<div class="grid2" style="margin-bottom:10px"><div class="badge"><i>★</i><div><b>MVP</b><div>${esc(info.mvp?nm(info.mvp):'—')}</div></div></div><div class="badge"><i style="background:#cfd6d1">☠</i><div><b>Muertazo</b><div>${esc(info.muerto?nm(info.muerto):'—')}</div></div></div></div>`}
+  else h+=`<p class="muted">Cuando votéis saldrán las notas, el MVP y el muertazo.</p>`;
+  h+=`<div class="scroll"><table><thead><tr><th>Jugador</th><th class="n">Nota</th><th class="n">Puntos</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(nm(r.p))}</td><td class="n">${r.avg!=null?r.avg.toFixed(1):'—'}</td><td class="n"><b>${r.pts}</b></td></tr>`).join('')}</tbody></table></div>`;
+  h+=`<h3>Crónica</h3>${m.chronicle?`<div class="chron">${esc(m.chronicle)}</div><div class="row" style="margin-top:10px"><button class="sm" data-act="ai" data-m="${esc(m.id)}" ${aiBusy?'disabled':''}>Reescribir</button></div>`:`<p class="muted">La IA os escribe la crónica del partido, en plan periódico deportivo y con pique.</p><button class="gold" data-act="ai" data-m="${esc(m.id)}" ${aiBusy?'disabled':''}>${aiBusy?'Escribiendo…':'Escribir crónica con IA'}</button>`}`;
+  return h+'</div>';
+}
+
+function vTabla(){
+  const now=new Date(),y=String(now.getFullYear()),mo=y+'-'+pad(now.getMonth()+1);
+  const f=period==='anio'?m=>m.date.startsWith(y):period==='mes'?m=>m.date.startsWith(mo):null;
+  const{st,wts}=compute(f);
+  const rows=Object.values(st).filter(x=>x.pj).sort((a,b)=>b.pts-a.pts||b.w-a.w||b.g-a.g);
+  let h=`<div class="seg">${[['todo','Histórico'],['anio','Temporada '+y],['mes','Este mes']].map(([k,t])=>`<button class="sm ${period===k?'on':''}" data-act="per" data-p="${k}">${t}</button>`).join('')}</div>`;
+  const rules=`<div class="card" id="reglas"><h2>Cómo se puntúa</h2><div class="scroll"><table><tbody>${[['Jugar el partido','+1'],['Ganar','+3'],['Empatar','+1'],['Cada gol','+2'],['Cada asistencia','+1'],['MVP del día','+5'],['Muertazo del día','−2'],['Nota media de 7','+2'],['Nota media de 4','−3']].map(r=>`<tr><td>${r[0]}</td><td class="n"><b>${r[1]}</b></td></tr>`).join('')}</tbody></table></div><h3>Las notas</h3><p>Al acabar, cada jugador puntúa a los demás del 1 al 10, de forma anónima y sin votarse a sí mismo, y elige MVP y muertazo. Las notas salen cuando han votado todos o, como mucho, 1 hora después de apuntar el resultado. Una media de 6 no suma ni resta; por encima suma y por debajo resta. Si alguien puntúa siempre muy distinto al resto, sus votos cuentan menos.</p><h3>La carta</h3><p>La media de la carta sale de todas tus notas: con un 6 de media tienes 75, con un 8, 85. Oro desde 80, plata desde 70 y bronce por debajo.</p><h3>Los equipos</h3><p>Sorteo los hace al azar. Equilibrados reparte según la media de cada uno y las parejas que más ganan juntas.</p></div>`;
+  if(!rows.length)return h+empty('La tabla está vacía','Juega un partido, apunta el resultado y votad. Los puntos aparecen solos.')+rules;
+  const top=(k)=>rows.slice().sort((a,b)=>b[k]-a[k])[0];
+  const aw=[['Líder',rows[0],rows[0].pts+' pts'],['Pichichi',top('g'),top('g').g+(top('g').g===1?' gol':' goles')],['Más MVP',top('mvp'),top('mvp').mvp+' MVP'],['Más muertazos',top('muerto'),top('muerto').muerto+(top('muerto').muerto===1?' vez':' veces')]].filter(a=>a[2]&&!/^0 /.test(a[2]));
+  h+=`<div class="card"><h2>${period==='mes'?'Premios del mes':period==='anio'?'Premios de la temporada':'Premios históricos'}</h2><div class="grid2">${aw.map(a=>`<div class="badge"><i>${esc(a[0][0])}</i><div><b>${esc(a[0])}</b><div>${esc(a[1].name)} · ${esc(a[2])}</div></div></div>`).join('')}</div></div>`;
+  h+=`<div class="card"><h2>Clasificación</h2><div class="scroll"><table><thead><tr><th>#</th><th>Jugador</th><th class="n">PJ</th><th class="n hide-s">G-E-P</th><th class="n">Gol</th><th class="n hide-s">MVP</th><th class="n">Nota</th><th class="n">Pts</th></tr></thead><tbody>
+  ${rows.map((x,i)=>`<tr class="${i===0?'lead':''}" data-act="player" data-pid="${esc(x.id)}" style="cursor:pointer"><td class="pos">${i+1}</td><td>${esc(x.name)}</td><td class="n">${x.pj}</td><td class="n hide-s">${x.w}-${x.d}-${x.l}</td><td class="n">${x.g}</td><td class="n hide-s">${x.mvp}</td><td class="n">${x.avg!=null?x.avg.toFixed(1):'—'}</td><td class="n"><b>${x.pts}</b></td></tr>`).join('')}</tbody></table></div>
+  ${Object.values(wts).some(x=>x<.8)?'<p class="muted" style="margin-top:10px">Ya hay alguien cuyos votos cuentan menos por puntuar muy distinto al resto.</p>':''}</div>`+rules;
+  return h;
+}
+
+function futCard(x,big){
+  const tier=x.ovr==null?'silver':x.ovr>=80?'':x.ovr>=70?'silver':'bronze';
+  return`<button class="fut ${tier}" data-act="player" data-pid="${esc(x.id)}" ${big?'style="max-width:260px;margin:0 auto;display:block"':''}><div class="ovr">${x.ovr??'—'}</div><div class="tr">${esc(x.tr||'')}</div><div class="av">${photoOf(x.id)?`<img src="${esc(photoOf(x.id))}" alt="">`:esc(ini(x.name))}</div><div class="nm">${esc(x.name)}</div><div class="st"><div><b>${x.pj}</b>PJ</div><div><b>${x.g}</b>GOL</div><div><b>${x.mvp}</b>MVP</div></div></button>`;
+}
+function vJugadores(){
+  const{st,infos,pairs}=compute();
+  if(openPlayer&&st[openPlayer])return vPlayer(st[openPlayer],st,pairs,infos);
+  const xs=Object.values(st).map(x=>({...x,tr:trend(x.id,infos)})).sort((a,b)=>(b.ovr??0)-(a.ovr??0)||a.name.localeCompare(b.name));
+  if(!xs.length)return empty('Todavía no hay jugadores','Cada uno se añade desde Inicio con su nombre.',`<button class="pri" data-act="tab" data-t="inicio">Ir a Inicio</button>`);
+  return`<div class="card"><h2>La plantilla</h2><p class="muted">La media sale de las notas que os ponéis: sube o baja cada domingo.</p></div><div class="cards">${xs.map(x=>futCard(x)).join('')}</div>
+  ${isAdmin()?`<form id="fAddP" class="card row" style="margin-top:14px"><input id="pName" maxlength="24" placeholder="Añadir a alguien sin cuenta" autocomplete="off" style="flex:1 1 200px"><button>Añadir</button></form>`:''}`;
+}
+function vPlayer(x,st,pairs,infos){
+  const b=badgesFor(x,st),rv=rivals(x.id,pairs),y=new Date().getFullYear();
+  const yr=compute(m=>m.date.startsWith(String(y))).st[x.id];
+  const fm=x.form.map(r=>`<span class="pill ${r==='w'?'yes':r==='l'?'no':''}">${r==='w'?'V':r==='l'?'D':'E'}</span>`).join(' ');
+  return`<button data-act="back" class="sm" style="margin-bottom:10px">← Plantilla</button>${futCard({...x,tr:trend(x.id,infos)},true)}
+  ${S.players[x.id]?.uid&&S.players[x.id].uid===myUid?`<div class="row" style="justify-content:center;margin-top:12px"><label class="photo-btn" for="photoIn">${photoOf(x.id)?'Cambiar mi foto':'Poner mi foto'}<input type="file" id="photoIn" accept="image/*"></label>${photoOf(x.id)?`<button class="sm" data-act="nophoto">Quitar foto</button>`:''}</div>`:''}
+  <div class="card" style="margin-top:14px"><h2>${esc(x.name)}</h2><div class="grid2"><div><div class="muted">Puntos</div><b style="font-size:26px">${x.pts}</b></div><div><div class="muted">Récord</div><b style="font-size:26px">${x.w}-${x.d}-${x.l}</b></div><div><div class="muted">Asistencias</div><b style="font-size:26px">${x.a}</b></div><div><div class="muted">Muertazos</div><b style="font-size:26px">${x.muerto}</b></div></div>
+  <h3>Últimos partidos</h3><div>${fm||'<span class="muted">Sin partidos aún</span>'}</div>
+  <h3>Rivalidades</h3><p>${rv.socio?`Mejor socio: <b>${esc(nm(rv.socio.id))}</b> (ganáis el ${Math.round(rv.socio.r*100)}% juntos)`:'<span class="muted">Mejor socio: hace falta jugar más juntos.</span>'}<br>${rv.bestia?`Bestia negra: <b>${esc(nm(rv.bestia.id))}</b> (le ganas el ${Math.round(rv.bestia.r*100)}%)`:'<span class="muted">Bestia negra: aún no hay.</span>'}</p>
+  <h3>Logros</h3>${b.length?`<div class="badges">${b.map(a=>`<div class="badge"><i>${esc(a[0])}</i><div><b>${esc(a[1])}</b><div class="muted">${esc(a[2])}</div></div></div>`).join('')}</div>`:'<p class="muted">Ninguno todavía.</p>'}
+  <h3>Su temporada ${y}</h3><p>${yr&&yr.pj?`${yr.pj} partidos, ${yr.g} goles, ${yr.a} asistencias, ${yr.mvp} veces MVP y ${yr.muerto} muertazos. Gana el ${Math.round(yr.w/yr.pj*100)}% de las veces.${x.best?` Su mejor nota: ${x.best.v.toFixed(1)} el ${esc(fdate(x.best.date))}.`:''}`:'<span class="muted">Sin partidos este año.</span>'}</p></div>`;
+}
+
+function vAvisos(){
+  const ns=notifs();
+  if(!ns.length)return empty('Sin avisos','Aquí te llegan las pachangas nuevas, quién se apunta, los equipos y cuándo salen las puntuaciones.');
+  return`<div class="card"><h2>Avisos</h2><ul class="list">${ns.map(n=>`<li class="nt ${n.isNew?'new':''}" ${n.mid&&S.matches[n.mid]?`data-act="open" data-m="${esc(n.mid)}"`:''}><i>${NT[n.type][0]}</i><span style="flex:1">${esc(n.text)}</span><time class="muted">${ago(n.ts)}</time></li>`).join('')}</ul>
+  <p class="muted" style="margin-top:10px">Aquí se guardan todos los avisos de la liga. Si activas los avisos, también te llegan al móvil aunque tengas la app cerrada.</p></div>`;
+}
+function vChat(){
+  const me=meId();const ms=S.chat.slice().reverse();
+  return`<div class="card"><h2>Chat de la liga</h2><div class="chat" id="chatBox">${ms.length?ms.map(c=>`<div class="msg ${c.pid===me?'mine':''}"><small>${esc(nm(c.pid))} · ${ago(c.ts)}</small>${esc(c.text)}</div>`).join(''):'<p class="muted">Nadie ha dicho nada todavía. Empieza tú el pique.</p>'}</div>
+  <form id="fChat" class="row" style="margin-top:10px"><input id="chatIn" maxlength="400" placeholder="${me?'Escribe algo…':'Dinos quién eres para escribir'}" autocomplete="off" style="flex:1 1 200px"><button class="pri">Enviar</button></form></div>`;
+}
+
+function render(){
+  const a=document.activeElement;
+  if(a&&$('#main').contains(a)&&a.matches('input:not([type=range]),textarea,select')){pending=true;return}
+  pending=false;
+  const me=meId();
+  $('#liga').textContent=window.GRP?.name||'Baradicto';
+  $('#lsub').textContent=Object.keys(S.players).length+' jugadores · '+playedMatches().length+' partidos · cambiar grupo ▾';
+  $('#meBtn').textContent=me?nm(me):'¿Quién eres?';
+  {const u=notifs().filter(n=>n.isNew).length,bn=$('#bellN');bn.hidden=!u;bn.textContent=u>9?'9+':u}
+  renderNav();
+  let h=S.offline?`<div class="notice">No se puede conectar con la liga. Revisa tu conexión a internet y vuelve a abrir la app.</div>`:'';
+  if(!S.loaded&&!S.offline)return;
+  h+=({inicio:vInicio,partidos:vPartidos,tabla:vTabla,jugadores:vJugadores,chat:vChat,avisos:vAvisos})[tab]();
+  $('#main').innerHTML=h;
+  if(tab==='chat'){const c=$('#chatBox');if(c)c.scrollTop=c.scrollHeight}
+}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(pending)render()},50));
+
+/* ---------- acciones ---------- */
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,mid=b.dataset.m,pid=b.dataset.pid;
+  if(act==='tab'){tab=b.dataset.t;openMatch=null;openPlayer=null;scrollTo(0,0);return render()}
+  if(act==='whoami'){claimOpen=!claimOpen||tab!=='inicio';tab='inicio';openMatch=null;scrollTo(0,0);return render()}
+  if(act==='new'){showNew=!showNew;tab='partidos';openMatch=null;return render()}
+  if(act==='open'){tab='partidos';openMatch=mid;scrollTo(0,0);return render()}
+  if(act==='back'){openMatch=null;openPlayer=null;return render()}
+  if(act==='player'){tab='jugadores';openPlayer=pid;scrollTo(0,0);return render()}
+  if(act==='per'){period=b.dataset.p;return render()}
+  if(act==='claim'){if(!myUid)return toast('No se te puede identificar en esta vista');const old=meId();
+    if(old&&old!==pid)await w(()=>db.doc('players/'+old).update({uid:null}));
+    if(await w(()=>db.doc('players/'+pid).update({uid:myUid}),'¡Hola, '+nm(pid)+'!')){claimOpen=false;feed(nm(pid)+' ha entrado en la liga')}return render()}
+  if(act==='rsvp'){const me=need();if(!me)return;const m=S.matches[mid];const v=b.dataset.v;
+    if(await w(()=>db.doc('matches/'+mid).update({rsvp:{[me]:v}}))&&v!==m?.rsvp?.[me])feed(nm(me)+(v==='yes'?' se apunta':v==='no'?' no va':' está en duda')+' para el '+fdate(m.date),{type:'rsvp',mid,by:me});return}
+  if(act==='rsvpfor'){const me=need();if(!me||!isAdmin())return;const m=S.matches[mid];const v=b.dataset.v;
+    if(await w(()=>db.doc('matches/'+mid).update({rsvp:{[pid]:v}}))&&v!==m?.rsvp?.[pid])feed(nm(me)+(v==='yes'?' apunta a ':v==='no'?' borra a ':' pone en duda a ')+nm(pid)+' para el '+fdate(m.date),{type:'rsvp',mid,by:me});return}
+  if(act==='teams'){const me=need();if(!me)return;const m=S.matches[mid];if(!ownOk(m))return;const t=makeTeams(going(m),b.dataset.mode);
+    if(await w(()=>db.doc('matches/'+mid).update({teams:{a:t.a,b:t.b},status:'teams'}),'Equipos hechos'))feed('Ya están los equipos del '+fdate(m.date)+(b.dataset.mode==='sorteo'?' (a sorteo)':' (equilibrados)')+'. ¡Mira en cuál te ha tocado!',{mid,by:me});return}
+  if(act==='move'){const m=S.matches[openMatch];if(!m||!m.teams||m.status==='played')return;if(!ownOk(m))return;const a=(m.teams.a||[]).slice(),bb=(m.teams.b||[]).slice();
+    if(a.includes(pid)){a.splice(a.indexOf(pid),1);bb.push(pid)}else{bb.splice(bb.indexOf(pid),1);a.push(pid)}
+    await w(()=>db.doc('matches/'+m.id).update({teams:{a,b:bb}}),nm(pid)+' cambia de equipo');return}
+  if(act==='st'){const d=rDraft[mid];const k=b.dataset.k;d[k][pid]=Math.max(0,(d[k][pid]||0)+(+b.dataset.d));return render()}
+  if(act==='redit'){const m=S.matches[mid];if(!ownOk(m))return;rDraft[mid]={a:+m.score.a,b:+m.score.b,goals:{...(m.goals||{})},assists:{...(m.assists||{})},edit:true};return render()}
+  if(act==='rcancel'){delete rDraft[mid];return render()}
+  if(act==='save'){const me=need();if(!me)return;const d=rDraft[mid];const m=S.matches[mid];if(!ownOk(m))return;const all=[...m.teams.a,...m.teams.b];
+    const goals=Object.fromEntries(all.map(p=>[p,d.goals[p]||0])),assists=Object.fromEntries(all.map(p=>[p,d.assists[p]||0]));
+    const first=m.status!=='played';
+    if(await w(()=>db.doc('matches/'+mid).update(first?{score:{a:+d.a||0,b:+d.b||0},goals,assists,status:'played',playedAt:Date.now()}:{score:{a:+d.a||0,b:+d.b||0},goals,assists}),'Resultado guardado')){delete rDraft[mid];if(first)feed('Final del '+fdate(m.date)+': Equipo A '+(+d.a||0)+' – '+(+d.b||0)+' Equipo B. Ya se puede votar: tenéis 1 hora.',{type:'vote_open',mid,by:me})}return}
+  if(act==='vedit'){const v=S.votes[mid+'_'+meId()];vDraft[mid]={ratings:{...(v?.ratings||{})},mvp:v?.mvp||'',muerto:v?.muerto||'',edit:true};return render()}
+  if(act==='vote'){const me=need();if(!me)return;const d=vDraft[mid];if(!d.mvp||!d.muerto)return toast('Elige MVP y muertazo');if(d.mvp===d.muerto)return toast('El MVP y el muertazo no pueden ser el mismo');
+    const had=!!S.votes[mid+'_'+me];
+    if(await w(()=>db.doc('votes/'+mid+'_'+me).set({mid,voter:me,ratings:d.ratings,mvp:d.mvp,muerto:d.muerto,ts:Date.now()}),'Votos enviados')){d.edit=false;if(!had)feed(nm(me)+' ya ha votado',{by:me});const m=S.matches[mid];
+      if(m&&!m.closed){const ps=[...(m.teams.a||[]),...(m.teams.b||[])].filter(p=>S.players[p]);const vs=new Set(votesOf(mid).map(v=>v.voter));vs.add(me);
+        if(ps.every(p=>vs.has(p)))await publishScores(mid)}render()}return}
+  if(act==='close'){const m=S.matches[mid];if(!ownOk(m))return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='¿Seguro? Ya no contará quien falte por votar';return}await publishScores(mid);return}
+  if(act==='bell'){tab='avisos';openMatch=null;openPlayer=null;scrollTo(0,0);render();if(notifs().some(n=>n.isNew)&&myUid)await w(()=>db.doc('data/users/'+myUid+'/notif').set({seen:Date.now()}));return}
+  if(act==='del'){if(!ownOk(S.matches[mid]))return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='¿Seguro? Toca otra vez para borrarlo';b.style.borderColor='var(--bad)';b.style.color='var(--bad)';return}
+    if(await w(()=>db.doc('matches/'+mid).delete(),'Partido borrado')){openMatch=null;render()}return}
+  if(act==='medit'){if(!ownOk(S.matches[mid]))return;editMatch=editMatch===mid?null:mid;return render()}
+  if(act==='nophoto'){const me=meId();if(!me)return;await w(()=>db.doc('players/'+me).update({photo:null}),'Foto quitada');return}
+  if(act==='groups')return window.Shim?.groups();
+  if(act==='ai')return chronicle(mid);
+});
+document.addEventListener('change',async e=>{if(e.target.id!=='photoIn')return;const f=e.target.files?.[0];if(!f)return;const me=meId();if(!me)return toast('Primero dinos quién eres');
+  let data;try{data=await shrink(f)}catch(err){return toast('No se pudo leer esa imagen. Prueba con otra (JPG o PNG)')}
+  if(await w(()=>db.doc('players/'+me).update({photo:data}),'¡Foto puesta!'))feed(nm(me)+' estrena foto en su carta')});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.v&&t.type==='range'){vDraft[t.dataset.v].ratings[t.dataset.pid]=+t.value;t.nextElementSibling.textContent=t.value}
+  if(t.dataset.vs)vDraft[t.dataset.m][t.dataset.vs]=t.value;
+  if(t.dataset.r&&rDraft[t.dataset.m])rDraft[t.dataset.m][t.dataset.r]=Math.max(0,+t.value||0);
+});
+document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
+  if(f.id==='fAddMe'){const n=$('#meName').value.trim();if(!n)return;if(!myUid)return toast('No se te puede identificar en esta vista');
+    if(Object.values(S.players).some(p=>p.name.toLowerCase()===n.toLowerCase()))return toast('Ese nombre ya está: elígelo de la lista');
+    const old=meId();if(old)await w(()=>db.doc('players/'+old).update({uid:null}));
+    const ref=db.collection('players').doc();if(await w(()=>ref.set({name:n,uid:myUid,ts:Date.now()}),'¡Bienvenido, '+n+'!')){claimOpen=false;feed(n+' se ha unido a la liga');$('#meName')?.blur();render()}}
+  if(f.id==='fAddP'){if(!isAdmin())return;const n=$('#pName').value.trim();if(!n)return;if(Object.values(S.players).some(p=>p.name.toLowerCase()===n.toLowerCase()))return toast('Ya existe');
+    if(await w(()=>db.collection('players').doc().set({name:n,uid:null,ts:Date.now()}),n+' añadido')){const pn=$('#pName');if(pn){pn.value='';pn.blur()}render();feed(n+' entra en la plantilla')}}
+  if(f.id==='fNew'){const me=need();if(!me)return;const date=$('#nDate').value,time=$('#nTime').value,place=$('#nPlace').value.trim();if(!date)return toast('Pon el día');
+    const ref=db.collection('matches').doc();
+    if(await w(()=>ref.set({date,time,place,status:'open',rsvp:{[me]:'yes'},createdBy:me,ts:Date.now()}),'Partido creado')){showNew=false;openMatch=ref.id;document.activeElement?.blur();feed(nm(me)+' ha creado pachanga para el '+fdate(date)+(time?' a las '+time:'')+'. ¡Apuntaos!',{type:'new_match',mid:ref.id,by:me});render()}}
+  if(f.id==='fEdit'){const mid=f.dataset.m,m=S.matches[mid];if(!ownOk(m))return;const date=$('#eDate').value,time=$('#eTime').value,place=$('#ePlace').value.trim();if(!date)return toast('Pon el día');document.activeElement?.blur();
+    if(await w(()=>db.doc('matches/'+mid).update({date,time,place}),'Partido actualizado')){editMatch=null;feed(nm(m.createdBy)+' ha cambiado el partido al '+fdate(date)+(time?' a las '+time:''));render()}}
+  if(f.id==='fChat'){const me=need();if(!me)return;const i=$('#chatIn');const t=i.value.trim();if(!t)return;i.value='';
+    await w(()=>db.collection('chat').doc().set({pid:me,text:t.slice(0,400),ts:Date.now()}))}
+});
+
+async function publishScores(mid){const m=S.matches[mid];if(!m||m.closed)return;
+  if(await w(()=>db.doc('matches/'+mid).update({closed:true}),'¡Puntuaciones publicadas!')){const info=matchInfo({...m,closed:true},voterWeights());
+    feed('Ya están las puntuaciones del '+fdate(m.date)+(info.mvp?'. MVP: '+nm(info.mvp):'')+(info.muerto?'. Muertazo: '+nm(info.muerto):''),{type:'scores',mid})}}
+async function chronicle(mid){
+  const m=S.matches[mid];if(!m)return;
+  if(!sampleApi)return toast('La IA no está disponible en esta vista');
+  const{infos}=compute();const info=infos[mid];
+  const line=p=>{const a=[nm(p)];if(m.goals?.[p])a.push(m.goals[p]+' goles');if(m.assists?.[p])a.push(m.assists[p]+' asist.');if(info?.avg[p]!=null)a.push('nota '+info.avg[p].toFixed(1));return a.join(', ')};
+  const prompt=`Eres un periodista deportivo español con mucha guasa que cubre la pachanga de fútbol de un grupo de amigos. Escribe la crónica del partido en español de España, en 130-180 palabras, con un titular corto en la primera línea, tono de periódico deportivo y pique sano entre colegas (bromas, nada de insultos ni burlas de físico). Menciona al MVP y al muertazo del día y a los que marcaron. No inventes jugadas concretas ni datos que no estén aquí; puedes exagerar con humor el tono.
+
+Fecha: ${fdate(m.date)}${m.place?', '+m.place:''}
+Resultado: Equipo A ${m.score.a} – ${m.score.b} Equipo B
+Equipo A: ${(m.teams.a||[]).map(line).join('; ')}
+Equipo B: ${(m.teams.b||[]).map(line).join('; ')}
+MVP votado: ${info?.mvp?nm(info.mvp):'sin votar aún'}
+Muertazo votado: ${info?.muerto?nm(info.muerto):'sin votar aún'}
+
+Devuelve solo el texto de la crónica, sin markdown.`;
+  aiBusy=true;render();
+  try{const r=await sampleApi(prompt,{modelTier:'default',cache:false});const text=String(r?.text||'').trim().slice(0,3000);
+    if(text&&await w(()=>db.doc('matches/'+mid).update({chronicle:text}),'Crónica lista'))feed('Ya está la crónica del '+fdate(m.date));}
+  catch(e){toast(e?.code==='rate_limited'?'La IA está ocupada, prueba en un rato':e?.code==='not_granted'?'Sin permiso para usar la IA':'No se pudo escribir la crónica')}
+  aiBusy=false;render();
+}
+
+/* ---------- arranque ---------- */
+renderNav();
+(async()=>{
+  const c=window.claude;
+  if(!c?.use){S.offline=true;return render()}
+  const timer=setTimeout(()=>{if(!S.loaded){S.offline=true;render()}},12000);
+  [db,usr]=await Promise.all([c.use('db'),c.use('user')]);
+  if(!db){clearTimeout(timer);S.offline=true;return render()}
+  try{myUid=usr?await usr.id():null}catch(e){myUid=null}
+  try{const v=usr?await usr.me():null;myName=v?.name||''}catch(e){myName=''}
+  c.use('sample').then(x=>{sampleApi=x}).catch(()=>{});
+  const err=e=>{console.error(e);toast('Error de conexión con la liga')};
+  db.collection('players').onSnapshot(s=>{S.players={};s.docs.forEach(d=>S.players[d.id]=d.data());render()},err);
+  db.collection('matches').onSnapshot(s=>{S.matches={};s.docs.forEach(d=>S.matches[d.id]={...d.data(),id:d.id});if(!s.metadata.fromCache){S.loaded=true;S.offline=false;clearTimeout(timer)}render()},e=>{clearTimeout(timer);S.loaded=true;err(e);render()});
+  db.collection('votes').onSnapshot(s=>{S.votes={};s.docs.forEach(d=>S.votes[d.id]=d.data());render()},err);
+  db.collection('chat').orderBy('ts','desc').limit(100).onSnapshot(s=>{S.chat=s.docs.map(d=>d.data());render()},err);
+  db.collection('feed').orderBy('ts','desc').limit(60).onSnapshot(s=>{S.feed=s.docs.map(d=>({...d.data(),id:d.id}));const me=meId();
+    for(const f of S.feed){if(seenFeed.has(f.id))continue;seenFeed.add(f.id);if(NT[f.type]&&f.ts>bootTs&&f.by!==me)toast(f.text)}render()},err);
+  if(myUid)db.doc('data/users/'+myUid+'/notif').onSnapshot(s=>{if(s.exists)S.seen=+s.data().seen||0;else if(!s.metadata.fromCache)S.seen=undefined;render()},()=>{});
+  db.doc('config/liga').onSnapshot(s=>{S.liga=s.exists?s.data():null;render()},()=>{});
+})();
+}
+</script>
+<script>Shim.boot();</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "Baradicto",
+  "short_name": "Baradicto",
+  "description": "La liga de las pachangas de los domingos: partidos, equipos, votos, tabla y chat.",
+  "lang": "es",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#3a2a86",
+  "theme_color": "#3a2a86",
+  "categories": ["sports", "social"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,164 @@
+/* Baradicto: conexión con Supabase, entrada con Google, grupos y avisos al móvil */
+(function(){
+const CFG=window.CFG||{};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const configured=CFG.url&&!/PEGA_AQUI/.test(CFG.url)&&CFG.anon&&!/PEGA_AQUI/.test(CFG.anon);
+const sb=configured&&window.supabase?window.supabase.createClient(CFG.url,CFG.anon,{auth:{persistSession:true,autoRefreshToken:true}}):null;
+let session=null,started=false,profile=null,group=null,groups=[];
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* ---------- datos: imita la API que usa la app ---------- */
+const listeners=new Map();const timers={};
+function bump(col){if(!col)return;clearTimeout(timers[col]);timers[col]=setTimeout(()=>{(listeners.get(col)||new Set()).forEach(f=>f())},120)}
+function listen(col,f){if(!listeners.has(col))listeners.set(col,new Set());listeners.get(col).add(f);f();return()=>listeners.get(col).delete(f)}
+function refetchAll(){listeners.forEach((set)=>set.forEach(f=>f()))}
+const snap=(id,data)=>({id,exists:data!==undefined,data:()=>data,metadata:{fromCache:false,hasPendingWrites:false}});
+const newId=()=>(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)).replace(/-/g,'').slice(0,20);
+function toErr(e){const m=String(e?.message||'');const code=e?.code==='42501'||/row-level security|permission/i.test(m)?'permission_denied':/not_found/.test(m)?'invalid_argument':'unavailable';const x=new Error(m||code);x.code=code;return x}
+function docRef(path){
+  const p=path.split('/'),col=p.slice(0,-1).join('/'),id=p[p.length-1];
+  const ref={id,path,
+    async get(){const{data,error}=await sb.from('docs').select('data').eq('group_id',group.id).eq('col',col).eq('id',id).maybeSingle();if(error)throw toErr(error);return snap(id,data?data.data:undefined)},
+    async set(d){const{error}=await sb.from('docs').upsert({group_id:group.id,col,id,data:d,updated_at:new Date().toISOString()});if(error)throw toErr(error);bump(col)},
+    async update(d){const{error}=await sb.rpc('doc_merge',{p_group:group.id,p_col:col,p_id:id,p_patch:d});if(error)throw toErr(error);bump(col)},
+    async delete(){const{error}=await sb.from('docs').delete().eq('group_id',group.id).eq('col',col).eq('id',id);if(error)throw toErr(error);bump(col)},
+    onSnapshot(next,onErr){return listen(col,async()=>{try{next(await ref.get())}catch(e){onErr&&onErr(e)}})},
+    collection(sub){return collRef(path+'/'+sub)}};
+  return ref;
+}
+function collRef(col,opt){
+  opt=opt||{};
+  const q={path:col,
+    orderBy(field,dir){return collRef(col,{...opt,desc:dir==='desc'})},
+    limit(n){return collRef(col,{...opt,lim:n})},
+    where(){return q},
+    doc(id){return docRef(col+'/'+(id||newId()))},
+    async add(d){const r=docRef(col+'/'+newId());await r.set(d);return r},
+    async get(){let qq=sb.from('docs').select('id,data').eq('group_id',group.id).eq('col',col).order('created_at',{ascending:!opt.desc});if(opt.lim)qq=qq.limit(opt.lim);
+      const{data,error}=await qq;if(error)throw toErr(error);const docs=(data||[]).map(r=>snap(r.id,r.data));return{docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false,hasPendingWrites:false},docChanges:()=>[]}},
+    onSnapshot(next,onErr){return listen(col,async()=>{try{next(await q.get())}catch(e){onErr&&onErr(e)}})}};
+  return q;
+}
+const db={doc:docRef,collection:p=>collRef(p)};
+const user={
+  id:async()=>session?.user?.id||null,
+  me:async()=>{const u=session?.user;const em=u?.email||'';return{id:u?.id||null,name:profile?.name||'',email:em,avatarUrl:'',color:'',isOwner:false,canEdit:true}},
+  isOwner:async()=>false,canEdit:async()=>true,can:async()=>true};
+const sample=async(prompt)=>{const{data,error}=await sb.functions.invoke('cronica',{body:{prompt}});if(error||!data?.text){const x=new Error('ia');x.code=error?'unavailable':'unavailable';throw x}return{text:data.text}};
+window.claude={use:async name=>name==='db'?db:name==='user'?user:name==='sample'?sample:null};
+
+/* ---------- pantalla de entrada ---------- */
+const G_ICON='<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+function gate(inner){$('#gate').hidden=false;$('#gate').innerHTML=`<div style="width:min(420px,100%)"><img src="icons/icon-192.png" alt=""><h1>Baradicto</h1><div class="box">${inner}</div></div>`}
+function showLogin(msg){
+  gate(`<h2>Bienvenido</h2><p class="muted">Organiza las pachangas con tus amigos: partidos, equipos, votos y tabla.</p>
+  <button class="pri" id="gGoogle" style="width:100%;margin-top:12px;display:flex;gap:10px;align-items:center;justify-content:center;background:#fff;color:#1f1f1f;border-color:#dadce0">${G_ICON} Entrar con Google</button>
+  <p class="err" id="gErr">${esc(msg||'')}</p>
+  <button class="sm" id="gPassBtn">Entrar con contraseña</button>
+  <p class="muted" style="margin-top:8px">Al entrar aceptas la <a href="privacy.html">política de privacidad</a>.</p>`);
+}
+function showPass(msg){
+  gate(`<h2>Entrar con contraseña</h2><p class="muted">Solo para la cuenta de revisión de Google Play.</p>
+  <form id="gPass"><label for="gPE">Correo</label><input id="gPE" type="email" autocomplete="username" required><label for="gPP">Contraseña</label><input id="gPP" type="password" autocomplete="current-password" required><button class="pri">Entrar</button><p class="err" id="gErr">${esc(msg||'')}</p></form>
+  <button class="sm" id="gBack">Volver</button>`);
+}
+function showName(msg){
+  const g=(session?.user?.user_metadata?.full_name||session?.user?.user_metadata?.name||'').split(' ')[0];
+  gate(`<h2>¿Cómo te llamamos?</h2><p class="muted">Es el nombre que verán tus compañeros en la carta y en la tabla. Puede ser tu mote.</p>
+  <form id="gName"><label for="gN">Tu nombre</label><input id="gN" maxlength="24" required value="${esc(g)}" autocomplete="nickname"><button class="pri">Seguir</button><p class="err" id="gErr">${esc(msg||'')}</p></form>`);
+}
+function showGroups(msg){
+  const list=groups.map(x=>`<button class="pick" data-g="${esc(x.id)}" style="width:100%;margin:4px 0;justify-content:space-between;display:flex"><span>${esc(x.name)}</span><span class="muted">${x.is_owner?'Admin':''}</span></button>`).join('');
+  gate(`<h2>Hola, ${esc(profile?.name||'')}</h2>
+  ${groups.length?`<p class="muted">Tus grupos:</p>${list}<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">`:'<p class="muted">Todavía no estás en ningún grupo.</p>'}
+  <form id="gJoin"><label for="gJ">Unirme a un grupo</label><input id="gJ" class="code" inputmode="numeric" maxlength="7" required placeholder="000000" autocomplete="off"><button class="pri">Unirme</button></form>
+  <form id="gNew" style="margin-top:14px"><label for="gG">O crea tu grupo</label><input id="gG" maxlength="40" required placeholder="Nombre del grupo"><button>Crear grupo</button></form>
+  <p class="err" id="gErr">${esc(msg||'')}</p>
+  ${group?'<button class="sm" id="gClose">Volver al grupo</button>':''}<button class="sm" id="gOut">Cerrar sesión</button>`);
+}
+document.addEventListener('submit',async e=>{
+  const f=e.target;if(!['gJoin','gPass','gName','gNew'].includes(f.id))return;e.preventDefault();e.stopImmediatePropagation();
+  const btn=f.querySelector('button');btn.disabled=true;
+  try{
+    if(f.id==='gPass'){const{data,error}=await sb.auth.signInWithPassword({email:$('#gPE').value.trim().toLowerCase(),password:$('#gPP').value});if(error)return showPass('Correo o contraseña incorrectos.');session=data.session;afterAuth()}
+    if(f.id==='gName'){const n=$('#gN').value.trim();if(!n)return;const{error}=await sb.from('profiles').upsert({user_id:session.user.id,name:n});if(error)return showName('No se pudo guardar. Inténtalo otra vez.');profile={name:n};afterAuth()}
+    if(f.id==='gJoin'){const c=$('#gJ').value.replace(/\D/g,'');if(c.length!==6)return showGroups('El código tiene 6 cifras.');const{data,error}=await sb.rpc('join_group',{p_code:c});if(error||!data)return showGroups('No hay ningún grupo con ese código.');LS.set('grupo',data);afterAuth()}
+    if(f.id==='gNew'){const{data,error}=await sb.rpc('create_group',{p_name:$('#gG').value.trim()});if(error||!data)return showGroups('No se pudo crear el grupo.');LS.set('grupo',data.id);afterAuth()}
+  }finally{btn.disabled=false}
+},true);
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.id==='gGoogle'){const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)showLogin('No se pudo abrir Google.')}
+  if(t.id==='gPassBtn')showPass();
+  if(t.id==='gBack')showLogin();
+  if(t.id==='gClose')$('#gate').hidden=true;
+  if(t.id==='gOut'){await sb.auth.signOut();location.reload()}
+  if(t.classList.contains('pick')){if(group&&t.dataset.g===group.id){$('#gate').hidden=true;return}LS.set('grupo',t.dataset.g);location.reload()}
+},true);
+
+async function loadGroups(){const{data,error}=await sb.rpc('my_groups');if(error)throw error;groups=data||[]}
+async function afterAuth(){
+  try{
+    if(!profile){const{data}=await sb.from('profiles').select('name').eq('user_id',session.user.id).maybeSingle();profile=data}
+    if(!profile)return showName();
+    await loadGroups();
+  }catch(e){return showLogin('No se puede conectar. Revisa tu conexión.')}
+  const want=LS.get('grupo');const g=groups.find(x=>x.id===want)||(groups.length===1?groups[0]:null);
+  if(!g)return showGroups();
+  if(started){if(g.id!==group.id){LS.set('grupo',g.id);location.reload()}else $('#gate').hidden=true;return}
+  group=g;LS.set('grupo',g.id);
+  window.GRP={id:g.id,name:g.name,code:g.code,isOwner:!!g.is_owner};
+  $('#gate').hidden=true;
+  started=true;
+  sb.channel('docs-'+g.id).on('postgres_changes',{event:'*',schema:'public',table:'docs',filter:'group_id=eq.'+g.id},pl=>bump((pl.new&&pl.new.col)||(pl.old&&pl.old.col))).subscribe();
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refetchAll()});
+  acct();pushBar();
+  startApp();
+}
+
+/* ---------- cuenta ---------- */
+function acct(){
+  let el=$('#acct');if(!el){el=document.createElement('div');el.id='acct';$('main').after(el)}
+  el.innerHTML=`<div>Has entrado como ${esc(session?.user?.email||'')}</div><button class="sm" id="aGroups">Mis grupos</button>${group.is_owner?'':'<button class="sm" id="aLeave">Salir de este grupo</button>'}<button class="sm" id="aOut">Cerrar sesión</button><button class="sm" id="aDel">Borrar mi cuenta</button> · <a href="privacy.html">Privacidad</a>`;
+  $('#aGroups').onclick=()=>showGroups();
+  if($('#aLeave'))$('#aLeave').onclick=async ev=>{const b=ev.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='¿Seguro? Toca otra vez para salir';return}await sb.rpc('leave_group',{g:group.id});LS.set('grupo','');location.reload()};
+  $('#aOut').onclick=async()=>{await sb.auth.signOut();location.reload()};
+  $('#aDel').onclick=async ev=>{const b=ev.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='¿Seguro? Se borra tu cuenta y tu foto. Toca otra vez';b.style.color='var(--bad)';return}
+    const{error}=await sb.rpc('delete_my_account');if(error){b.textContent='No se pudo borrar. Inténtalo más tarde';return}await sb.auth.signOut();location.reload()};
+}
+
+/* ---------- avisos al móvil ---------- */
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function b64(s){const p='='.repeat((4-s.length%4)%4);const r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))}
+async function saveSub(sub){const j=sub.toJSON();await sb.from('push_subs').upsert({endpoint:j.endpoint,user_id:session.user.id,sub:j})}
+async function subscribe(){
+  const perm=await Notification.requestPermission();if(perm!=='granted')return false;
+  const reg=await navigator.serviceWorker.ready;
+  const sub=(await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(CFG.vapid)});
+  await saveSub(sub);return true;
+}
+async function pushBar(){
+  let el=$('#pushBar');if(!el){el=document.createElement('div');el.id='pushBar';$('main').prepend(el)}
+  const dismissed=(()=>{try{return localStorage.getItem('pushDismiss')==='1'}catch(e){return false}})();
+  const hide=()=>{el.innerHTML='';try{localStorage.setItem('pushDismiss','1')}catch(e){}};
+  if(!('serviceWorker' in navigator)||!CFG.vapid)return;
+  if(isIOS&&!standalone){if(!dismissed){el.innerHTML=`<div class="notice">Para recibir avisos en el iPhone: toca Compartir, luego «Añadir a pantalla de inicio», y abre Baradicto desde el icono. <button class="sm" id="pX">Vale</button></div>`;$('#pX').onclick=hide}return}
+  if(!('PushManager' in window)||!('Notification' in window))return;
+  if(Notification.permission==='granted'){try{const reg=await navigator.serviceWorker.ready;const s=await reg.pushManager.getSubscription();if(s)await saveSub(s);else await subscribe()}catch(e){}return}
+  if(Notification.permission==='denied'||dismissed)return;
+  el.innerHTML=`<div class="notice row" style="justify-content:space-between"><span>Activa los avisos para enterarte de pachangas, equipos y puntuaciones aunque tengas la app cerrada.</span><span class="row"><button class="sm pri" id="pOn">Activar avisos</button><button class="sm" id="pX">Ahora no</button></span></div>`;
+  $('#pOn').onclick=async()=>{try{if(await subscribe()){el.innerHTML='<div class="notice">¡Listo! Te llegarán los avisos al móvil.</div>';setTimeout(()=>el.innerHTML='',3000)}else el.innerHTML=''}catch(e){el.innerHTML='<div class="notice">No se pudieron activar los avisos en este móvil.</div>'}};
+  $('#pX').onclick=hide;
+}
+
+/* ---------- arranque ---------- */
+window.Shim={groups:()=>showGroups(),boot:async()=>{
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if(!sb){gate(`<h2>Falta configurar</h2><p>Pon la dirección y la clave de Supabase en <b>config.js</b> (mira la guía).</p>`);return}
+  const{data}=await sb.auth.getSession();session=data.session;
+  sb.auth.onAuthStateChange((_e,s)=>{session=s});
+  if(session)afterAuth();else showLogin();
+}};
+})();
