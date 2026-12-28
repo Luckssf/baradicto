@@ -371,7 +371,7 @@ function teamPitch(xs,val,star,title,sub,starLab='★ MVP'){if(!xs.length)return
    <rect width="340" height="440" fill="url(#ig)"/>${Array.from({length:8},(_,i)=>i%2?`<rect y="${i*55}" width="340" height="55" fill="rgba(255,255,255,.035)"/>`:'').join('')}
    <g fill="none" stroke="rgba(255,215,90,.45)" stroke-width="2"><rect x="12" y="12" width="316" height="416" rx="6"/><path d="M12 12h316"/><path d="M110 12a60 60 0 0 0 120 0"/><rect x="80" y="350" width="180" height="78"/><rect x="128" y="398" width="84" height="30"/></g></svg>`;
   return`<h3>${esc(title)}</h3><p class="muted" style="margin-top:-4px">${esc(sub)}</p><div class="pitchW ideal" role="group" aria-label="${esc(title)}">${field}${cards}</div>`}
-let SPEC_K='',SPEC={},h2hWith=null;
+let SPEC_K='',SPEC={},h2hWith=null;let feedN=5;
 function special(){const k=Object.keys(S.matches).length+':'+Object.keys(S.votes).length+':'+Math.floor(Date.now()/6e4);if(k===SPEC_K)return SPEC;SPEC_K=k;SPEC={};
   const wts=voterWeights();for(const m of playedMatches().slice().reverse()){if(!revealed(m))continue;const info=matchInfo(m,wts);if(info.n){SPEC={mvp:info.mvp,muerto:info.muerto,j:jornada(m)};break}}return SPEC}
 function specCls(id){const sp=special();return id&&id===sp.mvp?'motm':id&&id===sp.muerto?'dead':''}
@@ -520,7 +520,7 @@ function vInicio(){
   if(me&&!photoOf(me))h+=`<div class="notice row" style="justify-content:space-between"><span>Ponte una foto para que salga en tu carta</span><button class="sm" data-act="profile">Poner foto</button></div>`;
   if(me){const pend=playedMatches().filter(m=>sideOf(m,me)&&!S.votes[m.id+'_'+me]&&!revealed(m));
     for(const m of pend)h+=`<div class="notice row" style="justify-content:space-between"><span>Te falta votar el partido del ${esc(fdate(m.date))}${m.playedAt?' · quedan '+cd(m):''}</span><button class="sm" data-act="open" data-m="${esc(m.id)}">Votar</button></div>`}
-  h+=`<div class="card"><h2>Muro de la liga</h2>${S.feed.some(f=>!f.to)?`<ul class="list feed">${S.feed.filter(f=>!f.to).map(f=>`<li><span>${esc(f.text)}</span><time>${ago(f.ts)}</time></li>`).join('')}</ul>`:'<p class="muted">Aquí verás todo lo que pasa: quién se apunta, quién vota, quién marca.</p>'}</div>`;
+  h+=`<div class="card"><h2>Muro de la liga</h2>${S.feed.some(f=>!f.to)?(()=>{const all=S.feed.filter(f=>!f.to),sh=all.slice(0,feedN);return`<ul class="list feed">${sh.map(f=>`<li><span>${esc(f.text)}</span><time>${ago(f.ts)}</time></li>`).join('')}</ul>${all.length>feedN?`<button class="sm" data-act="feedmore" style="width:100%;margin-top:8px">Ver todo (${all.length-feedN} más)</button>`:feedN>5?`<button class="sm" data-act="feedless" style="width:100%;margin-top:8px">Ver menos</button>`:''}`})():'<p class="muted">Aquí verás todo lo que pasa: quién se apunta, quién vota, quién marca.</p>'}</div>`;
   return h;
 }
 
@@ -904,6 +904,8 @@ document.addEventListener('focusout',()=>setTimeout(()=>{if(pending)render()},50
 /* ---------- acciones ---------- */
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,mid=b.dataset.m,pid=b.dataset.pid;
+  if(act==='feedmore'){feedN=1e9;return render()}
+  if(act==='feedless'){feedN=5;return render()}
   if(act==='sharej'){return shareJornada(S.matches[b.dataset.m])}
   if(act==='tab'){tab=b.dataset.t;openMatch=null;openPlayer=null;scrollTo(0,0);return render()}
   if(act==='profile'){tab='perfil';openMatch=null;openPlayer=null;scrollTo(0,0);return render()}
@@ -1043,7 +1045,7 @@ renderNav();
   db.collection('votes').onSnapshot(s=>{S.votes={};s.docs.forEach(d=>S.votes[d.id]=d.data());render()},err);
   db.collection('chat').orderBy('ts','desc').limit(100).onSnapshot(s=>{S.chat=s.docs.map(d=>({...d.data(),_id:d.id}));render()},err);
   db.collection('reads').onSnapshot(s=>{const o={};s.docs.forEach(d=>{o[d.id]=d.data()?.ts||0});const me=meId();if(me&&(S.reads[me]||0)>(o[me]||0))o[me]=S.reads[me];S.reads=o;render()},()=>{});
-  db.collection('feed').orderBy('ts','desc').limit(60).onSnapshot(s=>{S.feed=s.docs.map(d=>({...d.data(),id:d.id}));const me=meId();
+  db.collection('feed').orderBy('ts','desc').limit(400).onSnapshot(s=>{S.feed=s.docs.map(d=>({...d.data(),id:d.id}));const me=meId();
     for(const f of S.feed){if(seenFeed.has(f.id))continue;seenFeed.add(f.id);if(NT[f.type]&&f.ts>bootTs&&f.by!==me&&forMe(f,me))toast(f.text)}render();checkMilestones()},err);
   if(myUid)db.doc('data/users/'+myUid+'/notif').onSnapshot(s=>{if(s.exists)S.seen=+s.data().seen||0;else if(!s.metadata.fromCache)S.seen=undefined;render()},()=>{});
   db.doc('config/liga').onSnapshot(s=>{S.liga=s.exists?s.data():null;render()},()=>{});
