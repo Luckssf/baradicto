@@ -108,7 +108,7 @@ async function ensurePlayer(g){
   showPick(g,free);return false}
 function showPick(g,free,msg){
   const ok=p=>typeof p==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p);
-  const tierCls=t=>({gold:'',silver:'silver',bronze:'bronze',elite:'elite',motm:'motm',dead:'dead'})[t]??'new';
+  const tierCls=t=>({gold:'',silver:'silver',bronze:'bronze',motm:'motm',dead:'dead'})[t]??'silver';
   const card=x=>`<button type="button" class="fut pickp ${tierCls(x.tier)}" data-p="${esc(x.id)}" data-n="${esc(x.name)}" aria-label="Soy ${esc(x.name)}"><div class="sh"></div><div class="rt"><div class="ovr na">—</div><div class="lb">MEDIA</div></div><div class="av">${ok(x.photo)?`<img src="${x.photo}" alt="">`:`<span class="ini">${esc((x.name||'?').trim().charAt(0).toUpperCase())}</span>`}</div><div class="nm">${esc(x.name)}</div><span class="pkok">Toca otra vez para confirmar</span></button>`;
   gate(`<h2>Elige tu jugador</h2><p class="muted">Si el administrador ya te había creado, busca tu carta y tócala dos veces para confirmar. Solo se elige ahora: después no se puede cambiar.</p>
   <div id="pkList" class="cards pkcards">${free.map(card).join('')}</div>

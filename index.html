@@ -752,7 +752,7 @@ function vTabla(){
 const fmtAvg=v=>v==null?'—':v.toFixed(1).replace('.',',');
 function streakOf(x){const f=x?.form||[];if(f.length<3)return'';const l=f.slice(-3);return l.every(r=>r==='w')?'hot':l.every(r=>r==='l')?'cold':''}
 function streakTag(x){const k=streakOf(x);return k?`<span class="stk-${k}" title="${k==='hot'?'3 victorias seguidas':'3 derrotas seguidas'}" aria-label="${k==='hot'?'En racha: 3 victorias seguidas':'Mala racha: 3 derrotas seguidas'}">${k==='hot'?'🔥':'🧊'}</span>`:''}
-function cardTier(x){const lk=x?.id&&S.players[x.id]?.look?.tier;if(x.avg==null&&['elite','gold','silver','bronze'].includes(lk))return lk==='gold'?'':lk;return x.avg==null?'new':x.avg>=8?'':x.avg>=6?'silver':'bronze'}
+function cardTier(x){const lk=x?.id&&S.players[x.id]?.look?.tier;if(x.avg==null&&['elite','gold','silver','bronze'].includes(lk))return lk==='gold'?'':lk;return x.avg==null?'silver':x.avg>=8?'':x.avg>=6?'silver':'bronze'}
 function futCard(x,big){
   const cp=cardPhoto(x.id),ph=cp?.src,tr=x.tr==='▲'?'<span class="tr up" aria-label="Sube">▲</span>':x.tr==='▼'?'<span class="tr dn" aria-label="Baja">▼</span>':'';
   const st=[['PJ',x.pj],['GOL',x.g],['MVP',x.mvp],['ASI',x.a],['VIC',x.w],['MUE',x.muerto]];
