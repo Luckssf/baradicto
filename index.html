@@ -464,6 +464,11 @@ function compute(filter){
 function trend(p,infos){const ms=playedMatches().filter(m=>sideOf(m,p)&&infos[m.id]?.avg[p]!=null);if(ms.length<2)return'';const l=infos[ms.at(-1).id].avg[p],pr=infos[ms.at(-2).id].avg[p];return l>pr+.2?'▲':l<pr-.2?'▼':''}
 function badgesFor(x,st){
   const b=[];const all=Object.values(st);
+  if(x.pj>=1)b.push(['1','Debut','Primer partido jugado']);
+  if(x.g>=10)b.push(['G','Goleador',x.g+' goles']);
+  if(x.a>=10)b.push(['A','Asistidor',x.a+' asistencias']);
+  if(x.best&&x.best.v>=9)b.push(['9','Partidazo','Un '+fmtAvg(x.best.v)+' en un partido']);
+  if(x.pj>=50)b.push(['50','Leyenda','50 partidos']);
   if(x.hat)b.push(['3','Hat-trick',x.hat>1?x.hat+' veces':'Tres goles en un partido']);
   if(x.maxStreak>=3)b.push(['W','En racha',x.maxStreak+' victorias seguidas']);
   if(x.maxAtt>=5)b.push(['F','Fijo',x.maxAtt+' domingos seguidos']);
@@ -473,7 +478,7 @@ function badgesFor(x,st){
   const mu=Math.max(0,...all.map(o=>o.muerto));if(x.muerto>=2&&x.muerto===mu)b.push(['☠','Rey del muertazo',x.muerto+' muertazos']);
   return b;
 }
-const LOGROS=[['Hat-trick','🎩','Mete 3 goles en un partido'],['En racha','🔥','Gana 3 partidos seguidos'],['Fijo','📅','Ve 5 domingos seguidos'],['Crack','⭐','Sé MVP 3 veces'],['Veterano','🎖️','Juega 20 partidos'],['Pichichi','⚽','Sé el máximo goleador del grupo'],['Rey del muertazo','☠️','Lleva más muertazos que nadie (mínimo 2)']];
+const LOGROS=[['Debut','👟','Juega tu primer partido'],['Hat-trick','🎩','Mete 3 goles en un partido'],['En racha','🔥','Gana 3 partidos seguidos'],['Fijo','📅','Ve 5 domingos seguidos'],['Crack','⭐','Sé MVP 3 veces'],['Veterano','🎖️','Juega 20 partidos'],['Pichichi','⚽','Sé el máximo goleador del grupo'],['Rey del muertazo','☠️','Lleva más muertazos que nadie (mínimo 2)'],['Goleador','🥅','Mete 10 goles'],['Asistidor','🎯','Da 10 asistencias'],['Partidazo','💯','Saca un 9 o más de nota en un partido'],['Leyenda','👑','Juega 50 partidos']];
 function myLogros(){const me=meId();const{st}=compute();const x=me&&st[me];const got=x?badgesFor(x,st):[];return LOGROS.map(([t,ic,need])=>{const g=got.find(b=>b[1]===t);return{t,ic,need,ok:!!g,got:g?g[2]:''}})}
 function rivals(p,pairs){
   let socio=null,bestia=null;
