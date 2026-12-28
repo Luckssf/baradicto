@@ -72,6 +72,20 @@ label{font-size:14px;color:var(--mute);display:block;margin-bottom:4px}
 .list li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
 .list li:last-child{border-bottom:0}
 .mrow{cursor:pointer}
+.pitchW{position:relative;width:100%;max-width:440px;margin:8px auto;aspect-ratio:340/600;border-radius:18px;overflow:hidden;box-shadow:0 14px 30px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.08);background:#1d6b35}
+.pitchW .fld{position:absolute;inset:0;width:100%;height:100%}
+.tlab{position:absolute;left:5%;z-index:1;font:800 13px/1 "Barlow Condensed";letter-spacing:.5px;text-transform:uppercase;padding:4px 8px;border-radius:999px}
+.tlab.b{top:calc(50% - 26px);background:rgba(255,255,255,.92);color:#123}.tlab.a{top:calc(50% + 8px);background:#ff7a1a;color:#1b0c00}
+.fut.pc{position:absolute;transform:translate(-50%,-50%);aspect-ratio:.7;z-index:2;filter:drop-shadow(0 6px 6px rgba(0,0,0,.45))}
+.fut.pc:active{transform:translate(-50%,-50%) scale(.94)}
+.fut.pc.ta{filter:drop-shadow(0 0 2.5px #ff7a1a) drop-shadow(0 6px 6px rgba(0,0,0,.45))}
+.fut.pc.tb{filter:drop-shadow(0 0 2.5px #fff) drop-shadow(0 6px 6px rgba(0,0,0,.45))}
+.fut.pc .rt{left:8%;top:6%;width:30%}.fut.pc .ovr{font-size:22cqw}.fut.pc .ovr.na{font-size:18cqw}
+.fut.pc .av{top:9%;right:5%;width:70%;height:58%}
+.fut.pc .nm{top:66%;font-size:17cqw;border:0;left:4%;right:4%;letter-spacing:0}
+.fut.pc .tb{position:absolute;z-index:3;left:50%;top:83%;transform:translateX(-50%);font:800 13cqw/1 "Barlow Condensed";padding:1.5cqw 4cqw;border-radius:6cqw;background:#ff7a1a;color:#1b0c00}
+.fut.pc.tb .tb{background:#fff;color:#123}
+.fut.pc .sh::after{animation-duration:7s}
 .pitch{width:100%;max-width:420px;display:block;margin:6px auto;border-radius:16px;box-shadow:var(--shadow)}
 .teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
 .team{border-radius:14px;padding:10px;border:1px solid var(--line);background:var(--card2)}
@@ -230,6 +244,14 @@ body.in-chat #pushBar{display:none}
 @keyframes blink{50%{opacity:.2}}
 #viewer{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.94);display:grid;place-items:center;padding:calc(env(safe-area-inset-top,0px) + 10px) 10px calc(env(safe-area-inset-bottom,0px) + 10px)}#viewer img{max-width:100%;max-height:100%;border-radius:6px}
 .pickp.pri .muted{color:#fff;opacity:.9}
+#splash{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(120% 80% at 100% 0%,#7a5cf0 0%,transparent 55%),linear-gradient(160deg,#4b33a8,#140f2b);transition:opacity .4s}
+#splash.out{opacity:0;pointer-events:none}
+#splash .spw{perspective:700px;width:42vw;max-width:190px}
+#splash img{width:100%;display:block;animation:spin 1.6s cubic-bezier(.45,.05,.55,.95) infinite;filter:drop-shadow(0 14px 22px rgba(0,0,0,.5));backface-visibility:visible}
+#splash b{font:800 40px/1 "Barlow Condensed",sans-serif;color:#fff;letter-spacing:.5px;animation:pulse 1.6s ease-in-out infinite}
+@keyframes spin{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
+@keyframes pulse{50%{opacity:.6}}
+@media (prefers-reduced-motion:reduce){#splash img{animation:pulse 1.6s ease-in-out infinite}}
 #gate{position:fixed;inset:0;z-index:30;background:radial-gradient(120% 80% at 100% 0%,#7a5cf0 0%,transparent 55%),linear-gradient(160deg,#4b33a8,#140f2b);display:grid;place-items:center;padding:max(5vw,16px);padding-top:calc(env(safe-area-inset-top,0px) + 24px);overflow-y:auto}
 #gate .box{background:var(--card);color:var(--ink);border-radius:24px;padding:22px;width:min(420px,100%);box-shadow:0 16px 40px rgba(0,0,0,.35)}
 #gate h1{font:800 44px/1 "Barlow Condensed",sans-serif;color:#fff;text-align:center;margin:0 0 18px}
@@ -243,6 +265,8 @@ body.in-chat #pushBar{display:none}
 </style>
 </head>
 <body>
+<div id="splash" role="status" aria-label="Cargando Baradicto"><div class="spw"><img src="icons/crest.png" alt=""></div><b>Baradicto</b></div>
+<script>window.__sp0=Date.now();window.hideSplash=function(){var e=document.getElementById('splash');if(!e||e.dataset.out)return;e.dataset.out=1;setTimeout(function(){e.classList.add('out');setTimeout(function(){e.remove()},450)},Math.max(0,900-(Date.now()-window.__sp0)))};setTimeout(window.hideSplash,12000);</script>
 <header><div class="wrap"><img class="logo" src="icons/icon-192.png" alt=""><button class="grp" data-act="groups" aria-label="Cambiar de grupo"><h1 id="liga">Baradicto</h1><span id="lsub">Tu grupo</span></button><div class="hright"><button class="bell" id="bellBtn" data-act="bell" aria-label="Avisos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><b id="bellN" hidden></b></button><button class="me" id="meBtn" data-act="profile" aria-label="Mi perfil">·</button></div></div></header>
 <main class="wrap" id="main"><div class="card empty"><h2>Cargando la liga…</h2><p class="muted">Conectando con los datos del grupo.</p></div></main>
 <nav id="nav"></nav>
@@ -366,21 +390,37 @@ function makeTeams(ids,mode){
 }
 
 /* ---------- campo ---------- */
-function positions(k,bottom){
-  const out=[];if(k<1)return out;out.push({x:170,y:bottom?446:34});
-  const n=k-1;if(!n)return out;const rows=n<=2?1:n<=5?2:n<=8?3:4;
-  const cnt=Array(rows).fill(Math.floor(n/rows));for(let i=0;i<n%rows;i++)cnt[i]++;
-  cnt.forEach((c,r)=>{const t=rows===1?.5:r/(rows-1);const y=bottom?385-t*120:95+t*120;for(let i=0;i<c;i++)out.push({x:340*(i+1)/(c+1),y})});
-  return out;
+function slots(k,bottom){
+  const out=[];if(k<1)return{out,w:17};const n=k-1;const rows=n<=3?1:n<=6?2:n<=9?3:Math.ceil(n/3);
+  const cnt=Array(rows).fill(Math.floor(n/rows));for(let i=0;i<n%rows;i++)cnt[i]++;const maxC=Math.max(1,...cnt);
+  const w=Math.min(rows===1?19:rows===2?16.5:rows===3?11.5:9,88/(maxC+.35));const h=w*.81;
+  const gk=100-1.8-h/2,far=50+h/2+5.5,near=gk-h-2.2;
+  const Y=y=>bottom?y:100-y;out.push({x:50,y:Y(gk),gk:true});
+  cnt.forEach((c,r)=>{const y=rows===1?(near+far)/2+2:near-(near-far)*r/(rows-1);for(let i=0;i<c;i++)out.push({x:100*(i+1)/(c+1),y:Y(y)})});
+  return{out,w};
 }
 function pitch(m){
-  let s=`<svg viewBox="0 0 340 480" class="pitch" role="img" aria-label="Alineación de los dos equipos">`;
-  for(let i=0;i<8;i++)s+=`<rect y="${i*60}" width="340" height="60" fill="${i%2?'#2a8a45':'#32964f'}"/>`;
-  s+=`<g fill="none" stroke="rgba(255,255,255,.75)" stroke-width="2.5"><rect x="12" y="12" width="316" height="456" rx="4"/><line x1="12" y1="240" x2="328" y2="240"/><circle cx="170" cy="240" r="42"/><rect x="95" y="12" width="150" height="62"/><rect x="95" y="406" width="150" height="62"/><rect x="140" y="4" width="60" height="8"/><rect x="140" y="468" width="60" height="8"/></g><circle cx="170" cy="240" r="4" fill="#fff"/>`;
-  const draw=(team,bottom,fill,ink)=>positions(team.length,bottom).map((p,i)=>{const id=team[i];const n=nm(id);const short=n.length>10?n.slice(0,9)+'.':n;
-    return`<g data-act="move" data-pid="${esc(id)}" style="cursor:pointer"><ellipse cx="${p.x}" cy="${p.y+19}" rx="15" ry="4" fill="rgba(0,0,0,.25)"/>${(ph=>ph?`<clipPath id="cp${bottom?'a':'b'}${i}"><circle cx="${p.x}" cy="${p.y}" r="16"/></clipPath><circle cx="${p.x}" cy="${p.y}" r="19" fill="${fill}"/><image href="${esc(ph)}" x="${p.x-16}" y="${p.y-16}" width="32" height="32" preserveAspectRatio="xMidYMid slice" clip-path="url(#cp${bottom?'a':'b'}${i})"/>`:`<circle cx="${p.x}" cy="${p.y}" r="17" fill="${fill}" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/><text x="${p.x}" y="${p.y+5}" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="15" fill="${ink}">${esc(ini(n))}</text>`)(photoOf(id))}<text x="${p.x}" y="${p.y+34}" text-anchor="middle" font-family="Barlow" font-weight="700" font-size="12" fill="#fff" stroke="rgba(0,40,10,.8)" stroke-width="3" paint-order="stroke">${esc(short)}${i===0?' (P)':''}</text></g>`}).join('');
-  s+=draw(m.teams.b||[],false,'#ffffff','#123')+draw(m.teams.a||[],true,'#ff7a1a','#1b0c00');
-  return s+'</svg>';
+  const{st}=compute();
+  const card=(id,p,w,team)=>{const x=st[id]||{id,name:nm(id),avg:null};const ph=photoOf(id);
+    return`<button type="button" class="fut pc ${cardTier(x)} t${team}" data-act="move" data-pid="${esc(id)}" style="left:${p.x}%;top:${p.y}%;width:${w}%" aria-label="${esc(x.name)}, Equipo ${team.toUpperCase()}${p.gk?', portería':''}"><div class="sh"></div>
+    <div class="rt"><div class="ovr ${x.avg==null?'na':''}">${fmtAvg(x.avg)}</div></div>
+    <div class="av">${ph?`<img src="${esc(ph)}" alt="">`:`<span class="ini">${esc(ini(x.name))}</span>`}</div>
+    <div class="nm">${esc(x.name)}</div><span class="tb">${p.gk?'POR':team.toUpperCase()}</span></button>`};
+  const side=(team,bottom,t)=>{const{out,w}=slots(team.length,bottom);return out.map((p,i)=>card(team[i],p,w,t)).join('')};
+  const field=`<svg viewBox="0 0 340 600" preserveAspectRatio="none" class="fld" aria-hidden="true"><defs>
+   <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d6b35"/><stop offset=".5" stop-color="#2b8a48"/><stop offset="1" stop-color="#1d6b35"/></linearGradient>
+   <radialGradient id="fv" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient>
+   <radialGradient id="fa" cx=".5" cy="1" r=".7"><stop offset="0" stop-color="#ff7a1a" stop-opacity=".35"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient>
+   <radialGradient id="fb" cx=".5" cy="0" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+   <rect width="340" height="600" fill="url(#fg)"/>${Array.from({length:10},(_,i)=>i%2?`<rect y="${i*60}" width="340" height="60" fill="rgba(255,255,255,.045)"/>`:'').join('')}
+   <rect width="340" height="300" fill="url(#fb)"/><rect y="300" width="340" height="300" fill="url(#fa)"/>
+   <g fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2.2"><rect x="12" y="12" width="316" height="576" rx="6"/><line x1="12" y1="300" x2="328" y2="300"/><circle cx="170" cy="300" r="48"/><rect x="80" y="12" width="180" height="78"/><rect x="128" y="12" width="84" height="30"/><rect x="80" y="510" width="180" height="78"/><rect x="128" y="558" width="84" height="30"/><path d="M135 90a40 40 0 0 0 70 0M135 510a40 40 0 0 1 70 0"/></g>
+   <mask id="cm" style="mask-type:alpha" maskContentUnits="userSpaceOnUse"><image href="icons/crest-grass.png" x="124" y="257.5" width="92" height="85"/></mask>
+   <pattern id="mw" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="4" height="8" fill="rgba(255,255,255,.10)"/></pattern>
+   <image href="icons/crest-grass.png" x="124" y="257.5" width="92" height="85" preserveAspectRatio="none"/><rect x="124" y="257.5" width="92" height="85" fill="url(#mw)" mask="url(#cm)"/>
+   <rect width="340" height="600" fill="url(#fv)"/></svg>`;
+  const sa=m.status==='played'?` · ${esc(m.score.a)}`:'',sb=m.status==='played'?` · ${esc(m.score.b)}`:'';
+  return`<div class="pitchW" role="group" aria-label="Alineación de los dos equipos">${field}<span class="tlab b">Equipo B${sb}</span><span class="tlab a">Equipo A${sa}</span>${side(m.teams.b||[],false,'b')}${side(m.teams.a||[],true,'a')}</div>`;
 }
 
 /* ---------- vistas ---------- */
@@ -722,6 +762,7 @@ document.addEventListener('paste',e=>{if(e.target.id!=='chatIn')return;const fs=
 document.addEventListener('keydown',e=>{if(e.target.id==='chatIn'&&e.key==='Enter'&&!e.shiftKey&&matchMedia('(hover:hover)').matches){e.preventDefault();$('#fChat').requestSubmit()}});
 
 function render(){
+  window.hideSplash?.();
   const me=meId();
   $('#liga').textContent=window.GRP?.name||'Baradicto';
   $('#lsub').textContent=Object.keys(S.players).length+' jugadores · '+playedMatches().length+' partidos ▾';

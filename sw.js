@@ -1,6 +1,6 @@
 // Service worker de Baradicto: funciona sin conexión lenta y recibe los avisos al móvil
-const CACHE='baradicto-v16';
-const SHELL=['./','index.html','shim.js','config.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
+const CACHE='baradicto-v18';
+const SHELL=['./','index.html','shim.js','config.js','manifest.webmanifest','icons/icon-192.png','icons/crest.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
@@ -18,7 +18,7 @@ self.addEventListener('fetch',e=>{
 self.addEventListener('push',e=>{
   let d={};try{d=e.data?e.data.json():{}}catch(err){d={body:e.data&&e.data.text()}}
   e.waitUntil(self.registration.showNotification(d.title||'Baradicto',{
-    body:d.body||'',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:d.tag||undefined,data:{url:d.url||'./'}
+    body:d.body||'',icon:'icons/icon-192.png','icons/crest.png',badge:'icons/icon-192.png','icons/crest.png',tag:d.tag||undefined,data:{url:d.url||'./'}
   }));
 });
 
