@@ -140,7 +140,7 @@ async function subscribe(){
   await saveSub(sub);return true;
 }
 async function pushBar(){
-  let el=$('#pushBar');if(!el){el=document.createElement('div');el.id='pushBar';$('main').prepend(el)}
+  let el=$('#pushBar');if(!el){el=document.createElement('div');el.id='pushBar';el.className='wrap';el.style.paddingTop='14px';$('main').before(el)}
   const dismissed=(()=>{try{return localStorage.getItem('pushDismiss')==='1'}catch(e){return false}})();
   const hide=()=>{el.innerHTML='';try{localStorage.setItem('pushDismiss','1')}catch(e){}};
   if(!('serviceWorker' in navigator)||!CFG.vapid)return;

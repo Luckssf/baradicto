@@ -23,7 +23,7 @@ html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
 .wrap{max-width:860px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
-header{background:linear-gradient(160deg,#16823f,#0f4a24);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:18px;position:relative;overflow:hidden}
+header{background:linear-gradient(160deg,#16823f,#0f4a24);color:#fff;padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:18px;position:relative;overflow:hidden}
 header:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 60px,transparent 60px 120px);pointer-events:none}
 header .wrap{position:relative;z-index:1;display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
 header h1{font-size:clamp(30px,7vw,46px);font-weight:800;letter-spacing:.3px}
@@ -439,7 +439,7 @@ function vPlayer(x,st,pairs,infos){
 
 function vAvisos(){
   const ns=notifs();
-  if(!ns.length)return empty('Sin avisos','Aquí te llegan las pachangas nuevas, quién se apunta, los equipos y cuándo salen las puntuaciones.');
+  if(!ns.length)return empty('Sin avisos','Aquí te llegan las pachangas nuevas, quién se apunta, cuándo se puede votar y cuándo salen las puntuaciones.');
   return`<div class="card"><h2>Avisos</h2><ul class="list">${ns.map(n=>`<li class="nt ${n.isNew?'new':''}" ${n.mid&&S.matches[n.mid]?`data-act="open" data-m="${esc(n.mid)}"`:''}><i>${NT[n.type][0]}</i><span style="flex:1">${esc(n.text)}</span><time class="muted">${ago(n.ts)}</time></li>`).join('')}</ul>
   <p class="muted" style="margin-top:10px">Aquí se guardan todos los avisos de la liga. Si activas los avisos, también te llegan al móvil aunque tengas la app cerrada.</p></div>`;
 }
