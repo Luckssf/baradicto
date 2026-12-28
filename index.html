@@ -754,8 +754,8 @@ async function shareJornada(m){if(!m)return;const info=compute().infos[m.id];if(
 
 function vAvisos(){
   const ns=notifs();
-  if(!ns.length)return empty('Sin avisos','Aquí te llegan las pachangas nuevas, quién se apunta, cuándo se puede votar y cuándo salen las puntuaciones.');
-  return`<div class="card"><h2>Avisos</h2><ul class="list">${ns.map(n=>`<li class="nt ${n.isNew?'new':''}" ${n.mid&&S.matches[n.mid]?`data-act="open" data-m="${esc(n.mid)}"`:''}><i>${NT[n.type][0]}</i><span style="flex:1">${esc(n.text)}</span><time class="muted">${ago(n.ts)}</time></li>`).join('')}</ul>
+  if(!ns.length)return'<button data-act="profile" class="sm" style="margin-bottom:10px">← Volver</button>'+empty('Sin avisos','Aquí te llegan las pachangas nuevas, quién se apunta, cuándo se puede votar y cuándo salen las puntuaciones.');
+  return`<button data-act="profile" class="sm" style="margin-bottom:10px">← Volver</button><div class="card"><h2>Avisos</h2><ul class="list">${ns.map(n=>`<li class="nt ${n.isNew?'new':''}" ${n.mid&&S.matches[n.mid]?`data-act="open" data-m="${esc(n.mid)}"`:''}><i>${NT[n.type][0]}</i><span style="flex:1">${esc(n.text)}</span><time class="muted">${ago(n.ts)}</time></li>`).join('')}</ul>
   <p class="muted" style="margin-top:10px">Aquí se guardan todos los avisos de la liga. Si activas los avisos, también te llegan al móvil aunque tengas la app cerrada.</p></div>`;
 }
 function vPerfil(){
