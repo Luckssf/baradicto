@@ -202,6 +202,9 @@ tr.lead .pos{color:var(--gold)}
 .logro.ok i{filter:none;opacity:1;background:linear-gradient(160deg,#3a2a86,#140f2b);border-color:var(--gold);box-shadow:0 0 12px rgba(226,177,60,.35)}
 .logro i u{position:absolute;right:-4px;bottom:-4px;font-size:14px;text-decoration:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line)}
 .logro b{font-size:12px;line-height:1.15;text-align:center;color:var(--mute)}.logro.ok b{color:inherit}
+.actv{margin-top:16px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card2);display:flex;flex-direction:column;gap:2px}
+.actv b{font-size:15px;color:var(--mute)}.actv span{font-size:13px;color:var(--mute)}
+.actv.on{border-color:rgba(53,208,127,.5);background:rgba(53,208,127,.1)}.actv.on b{color:#35d07f}
 .sortrow{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:-6px 0 14px}.sortrow label{color:var(--mute);font-size:14px;white-space:nowrap}.sortrow select{width:auto;min-width:150px}
 .clubhd{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 18px}
 .clubhd img{width:64px;height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
@@ -732,7 +735,8 @@ function vPlayer(x,st,pairs,infos){
   <h3>Rivalidades</h3><p>${rv.socio?`Mejor socio: <b>${esc(nm(rv.socio.id))}</b> (ganáis el ${Math.round(rv.socio.r*100)}% juntos)`:'<span class="muted">Mejor socio: hace falta jugar más juntos.</span>'}<br>${rv.bestia?`Bestia negra: <b>${esc(nm(rv.bestia.id))}</b> (le ganas el ${Math.round(rv.bestia.r*100)}%)`:'<span class="muted">Bestia negra: aún no hay.</span>'}</p>
   ${h2h(x,st,pairs)}
   <h3>Logros</h3>${b.length?`<div class="badges">${b.map(a=>`<div class="badge"><i>${esc(a[0])}</i><div><b>${esc(a[1])}</b><div class="muted">${esc(a[2])}</div></div></div>`).join('')}</div>`:'<p class="muted">Ninguno todavía.</p>'}
-  <h3>Su ${y}</h3><p>${yr&&yr.pj?`${yr.pj} partidos, ${yr.g} goles, ${yr.a} asistencias, ${yr.mvp} veces MVP y ${yr.muerto} muertazos. Gana el ${Math.round(yr.w/yr.pj*100)}% de las veces.${x.best?` Su mejor nota: ${x.best.v.toFixed(1)} el ${esc(fdate(x.best.date))}.`:''}`:'<span class="muted">Sin partidos este año.</span>'}</p></div>`;
+  <h3>Su ${y}</h3><p>${yr&&yr.pj?`${yr.pj} partidos, ${yr.g} goles, ${yr.a} asistencias, ${yr.mvp} veces MVP y ${yr.muerto} muertazos. Gana el ${Math.round(yr.w/yr.pj*100)}% de las veces.${x.best?` Su mejor nota: ${x.best.v.toFixed(1)} el ${esc(fdate(x.best.date))}.`:''}`:'<span class="muted">Sin partidos este año.</span>'}</p>
+  ${S.players[x.id]?.uid?'<div class="actv on"><b>✓ Jugador activado</b><span>Ya ha entrado en la app con su cuenta.</span></div>':'<div class="actv"><b>Sin activar</b><span>Su carta está creada, pero todavía no ha entrado en la app.</span></div>'}</div>`;
 }
 
 function noteChart(id,infos){
