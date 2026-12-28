@@ -113,7 +113,7 @@ async function afterAuth(){
   started=true;
   sb.channel('docs-'+g.id).on('postgres_changes',{event:'*',schema:'public',table:'docs',filter:'group_id=eq.'+g.id},pl=>bump((pl.new&&pl.new.col)||(pl.old&&pl.old.col))).subscribe();
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refetchAll()});
-  acct();pushBar();
+  pushBar();
   startApp();
 }
 
@@ -154,7 +154,16 @@ async function pushBar(){
 }
 
 /* ---------- arranque ---------- */
-window.Shim={groups:()=>showGroups(),boot:async()=>{
+function pushState(){if(!('serviceWorker' in navigator)||!CFG.vapid)return'none';if(isIOS&&!standalone)return'ios';if(!('PushManager' in window)||!('Notification' in window))return'none';return Notification.permission}
+window.Shim={groups:()=>showGroups(),
+  info:()=>({email:session?.user?.email||'',push:pushState()}),
+  enablePush:async()=>{try{const ok=await subscribe();const el=$('#pushBar');if(ok&&el)el.innerHTML='';return ok}catch(e){return false}},
+  rename:async n=>{try{await sb.from('profiles').upsert({user_id:session.user.id,name:n});profile={name:n}}catch(e){}},
+  removeMember:async(uid,pid)=>{const{error}=await sb.rpc('remove_member',{g:group.id,u:uid,p:pid});return !error},
+  logout:async()=>{await sb.auth.signOut();location.reload()},
+  leave:async()=>{await sb.rpc('leave_group',{g:group.id});LS.set('grupo','');location.reload()},
+  deleteAccount:async()=>{const{error}=await sb.rpc('delete_my_account');if(error)return false;await sb.auth.signOut();location.reload()},
+  boot:async()=>{
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
   if(!sb){gate(`<h2>Falta configurar</h2><p>Pon la dirección y la clave de Supabase en <b>config.js</b> (mira la guía).</p>`);return}
   const{data}=await sb.auth.getSession();session=data.session;
