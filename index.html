@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Baradicto</title>
 <meta name="description" content="La liga de las pachangas de los domingos: partidos, equipos, votos, tabla y chat.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -15,7 +15,9 @@
 <meta name="apple-mobile-web-app-title" content="Baradicto">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>[hidden]{display:none!important}
+<style>
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}*{touch-action:manipulation}input,textarea,select{font-size:16px!important}
+[hidden]{display:none!important}
 :root{color-scheme:light dark;--bg:light-dark(#f3f1fa,#100d1c);--card:light-dark(#ffffff,#1b1630);--card2:light-dark(#f7f5fd,#231d3c);--ink:light-dark(#17122b,#f1eefb);--mute:light-dark(#6a6385,#a49cc4);--line:light-dark(#e4dff3,#2d2649);--grass:#5b3fd1;--deep:#2a1f5c;--peto:#ff7a1a;--gold:#fdbf33;--bad:#e5484d;--good:#2fb36d;--shadow:light-dark(0 6px 20px rgba(43,31,92,.08),0 6px 20px rgba(0,0,0,.35))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -855,5 +857,6 @@ renderNav();
 }
 </script>
 <script>Shim.boot();</script>
+<script>['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});</script>
 </body>
 </html>

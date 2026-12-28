@@ -1,5 +1,5 @@
 // Service worker de Baradicto: funciona sin conexión lenta y recibe los avisos al móvil
-const CACHE='baradicto-v10';
+const CACHE='baradicto-v11';
 const SHELL=['./','index.html','shim.js','config.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
