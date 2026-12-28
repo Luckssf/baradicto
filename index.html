@@ -236,6 +236,9 @@ nav button.on{color:var(--grass);font-weight:700;background:color-mix(in srgb,va
 .rxbar button{font-size:28px;min-height:48px;width:48px;padding:0;border:0;background:none;border-radius:50%}
 .rxbar button.on{background:light-dark(#d8ccff,#4a379e)}
 .plist{list-style:none;margin:0;padding:0}.plist li{display:flex;align-items:center;gap:10px;padding:6px 0}.plist.dim{opacity:.6}
+.m:not(.mine){margin-left:38px}
+.cav{position:absolute;left:-38px;top:0;width:31px;height:31px;border-radius:50%;overflow:hidden;display:grid;place-items:center;color:#fff;font:800 13px/1 "Barlow Condensed",sans-serif;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.cav img{width:100%;height:100%;object-fit:cover}
 .chatv{position:fixed;left:0;right:0;top:var(--hh,70px);bottom:calc(68px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;z-index:2;background:light-dark(#efeae2,#0b141a)}
 body.in-chat #pushBar{display:none}
 .chatbg{flex:1;overflow-y:auto;padding:8px max(3vw,10px) 8px;background-image:radial-gradient(light-dark(rgba(0,0,0,.06),rgba(255,255,255,.04)) 1px,transparent 1.4px);background-size:20px 20px;display:flex;flex-direction:column;gap:2px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
@@ -762,19 +765,20 @@ function msgHTML(c,prev,me){
   if(newDay)out+=`<div class="day"><span>${esc(dayLabel(c.ts))}</span></div>`;
   const first=newDay||!prev||prev.pid!==c.pid;
   const name=!mine&&first?`<div class="who" style="color:${colorOf(c.pid)}">${esc(nm(c.pid))}</div>`:'';
+  const ph=!mine&&first?photoOf(c.pid):'';const av=!mine&&first?`<span class="cav" style="background:${colorOf(c.pid)}" aria-hidden="true">${ph?`<img src="${esc(ph)}" alt="">`:esc(ini(nm(c.pid)))}</span>`:'';
   const rd=mine?readInfo(c):null;
   const tick=rd?`<span class="tk ${rd.all?'all':''}" aria-label="${rd.all?'Leído por todos':rd.by.length?'Leído por '+rd.by.length:'Enviado'}">${rd.by.length?'✓✓':'✓'}</span>`:'';
   const tm=`<span class="tm">${hm(c.ts)}${tick}</span>`;
   const rx=rxHTML(c,me);const mid=c._id?` data-mid="${esc(c._id)}"`:'';
   if(kind==='sticker'){const u=c.emoji?'':urlFor(c.path);
-    return out+`<div class="m stk ${mine?'mine':''} ${rx?'hasrx':''}"${mid}>${name}${c.emoji?`<span class="emo">${esc(c.emoji)}</span>`:(u?`<img src="${esc(u)}" alt="Sticker">`:'<div class="ph">…</div>')}${tm}${rx}</div>`}
+    return out+`<div class="m stk ${mine?'mine':''} ${rx?'hasrx':''}"${mid}>${av}${name}${c.emoji?`<span class="emo">${esc(c.emoji)}</span>`:(u?`<img src="${esc(u)}" alt="Sticker">`:'<div class="ph">…</div>')}${tm}${rx}</div>`}
   const mentionsMe=me&&kind==='text'&&new RegExp('@'+escRe(nm(me))+'(?![\\wáéíóúñü])','i').test(c.text||'');
   let body='';
   if(kind==='image'){const u=urlFor(c.path);body=`<button type="button" class="media" data-act="view" data-path="${esc(c.path)}" aria-label="Ver foto">${u?`<img src="${esc(u)}" alt="Foto">`:'<div class="ph">Cargando foto…</div>'}</button>`}
   else if(kind==='video'){const u=urlFor(c.path);body=u?`<video src="${esc(u)}#t=0.1" controls playsinline preload="metadata"></video>`:'<div class="ph">Cargando vídeo…</div>'}
   else if(kind==='audio'){const u=urlFor(c.path);body=`<div class="aud"><span class="avm" style="background:${colorOf(c.pid)}">${esc(ini(nm(c.pid)))}</span>${u?`<audio src="${esc(u)}" controls preload="metadata"></audio>`:'<span class="ph">Cargando audio…</span>'}</div>`}
   if(c.text)body+=`<div class="tx">${fmtText(c.text)}</div>`;
-  return out+`<div class="m ${mine?'mine':''} ${first?'first':''} ${mentionsMe?'me-men':''} ${kind!=='text'?'has-media':''} ${rx?'hasrx':''}"${mid}>${name}${body}${tm}${rx}</div>`;
+  return out+`<div class="m ${mine?'mine':''} ${first?'first':''} ${mentionsMe?'me-men':''} ${kind!=='text'?'has-media':''} ${rx?'hasrx':''}"${mid}>${av}${name}${body}${tm}${rx}</div>`;
 }
 const RX=['👍','❤️','😂','😮','😢','🔥','⚽','🐐'];
 const accounts=()=>Object.entries(S.players).filter(([,p])=>p.uid).map(([id])=>id);
