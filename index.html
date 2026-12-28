@@ -191,9 +191,10 @@ tr.lead .pos{color:var(--gold)}
 .phmenu{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);z-index:6;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:6px;display:flex;flex-direction:column;min-width:170px;box-shadow:0 10px 24px rgba(0,0,0,.35)}
 .phopt{display:block;text-align:left;padding:11px 12px;border-radius:10px;border:0;background:none;font:600 15px Barlow,sans-serif;color:inherit;cursor:pointer;min-height:44px}
 .phopt:hover{background:var(--card)}.phopt input{display:none}.phopt.danger{color:var(--bad)}
+.sortrow{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:-6px 0 14px}.sortrow label{color:var(--mute);font-size:14px;white-space:nowrap}.sortrow select{width:auto;min-width:150px}
 .clubhd{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 18px}
 .clubhd img{width:64px;height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
-.clubhd h2{margin:0;white-space:nowrap;font:800 38px/1 "Barlow Condensed",sans-serif;letter-spacing:.5px;text-transform:uppercase;background:linear-gradient(180deg,#fff3c4,#e2b13c 60%,#a5761a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.clubhd h2{margin:0;white-space:nowrap;font:800 min(38px,8.5vw)/1 "Barlow Condensed",sans-serif;letter-spacing:.5px;text-transform:uppercase;background:linear-gradient(180deg,#fff3c4,#e2b13c 60%,#a5761a);-webkit-background-clip:text;background-clip:text;color:transparent}
 .clubhd span{color:var(--mute);font-size:14px}
 .nmrow{display:flex;align-items:center;justify-content:center;gap:6px}
 .pen{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--card2);border:1px solid var(--line);color:inherit}
@@ -401,7 +402,7 @@ function teamPitch(xs,val,star,title,sub,starLab='★ MVP'){if(!xs.length)return
    <rect width="340" height="440" fill="url(#ig)"/>${Array.from({length:8},(_,i)=>i%2?`<rect y="${i*55}" width="340" height="55" fill="rgba(255,255,255,.035)"/>`:'').join('')}
    <g fill="none" stroke="rgba(255,215,90,.45)" stroke-width="2"><rect x="12" y="12" width="316" height="416" rx="6"/><path d="M12 12h316"/><path d="M110 12a60 60 0 0 0 120 0"/><rect x="80" y="350" width="180" height="78"/><rect x="128" y="398" width="84" height="30"/></g></svg>`;
   return`<h3>${esc(title)}</h3><p class="muted" style="margin-top:-4px">${esc(sub)}</p><div class="pitchW ideal" role="group" aria-label="${esc(title)}">${field}${cards}</div>`}
-let admOpen=false,avOpen=false,phMenu=false;let SPEC_K='',SPEC={},h2hWith=null,ONLINE=[],editName=false,prefsOpen=false;let feedN=5;
+let admOpen=false,avOpen=false,phMenu=false,sortBy='media';let SPEC_K='',SPEC={},h2hWith=null,ONLINE=[],editName=false,prefsOpen=false;let feedN=5;
 function special(){const k=Object.keys(S.matches).length+':'+Object.keys(S.votes).length+':'+Math.floor(Date.now()/6e4);if(k===SPEC_K)return SPEC;SPEC_K=k;SPEC={};
   const wts=voterWeights();for(const m of playedMatches().slice().reverse()){if(!revealed(m))continue;const info=matchInfo(m,wts);if(info.n){SPEC={mvp:info.mvp,muerto:info.muerto,j:jornada(m)};break}}return SPEC}
 function specCls(id){const sp=special();return id&&id===sp.mvp?'motm':id&&id===sp.muerto?'dead':''}
@@ -679,9 +680,11 @@ function futCard(x,big){
 function vJugadores(){
   const{st,infos,pairs}=compute();
   if(openPlayer&&st[openPlayer])return vPlayer(st[openPlayer],st,pairs,infos);
-  const xs=Object.values(st).map(x=>({...x,tr:trend(x.id,infos)})).sort((a,b)=>(b.ovr??0)-(a.ovr??0)||a.name.localeCompare(b.name));
+  const SK={media:['Media',x=>x.avg??-1],nombre:['Nombre (A-Z)',null],goles:['Goles',x=>x.g],asis:['Asistencias',x=>x.a],mvp:['MVP',x=>x.mvp],pj:['Partidos',x=>x.pj],pts:['Puntos',x=>x.pts],vic:['Victorias',x=>x.w],mue:['Muertazos',x=>x.muerto]};
+  const sk=SK[sortBy]||SK.media;const xs=Object.values(st).map(x=>({...x,tr:trend(x.id,infos)})).sort((a,b)=>(sk[1]?sk[1](b)-sk[1](a):0)||a.name.localeCompare(b.name,'es'));
   if(!xs.length)return empty('Todavía no hay jugadores','Cada uno se añade desde Inicio con su nombre.',`<button class="pri" data-act="tab" data-t="inicio">Ir a Inicio</button>`);
-  return`<div class="clubhd"><img src="icons/crest.png" alt=""><div><h2>Baradicto FC</h2><span>${xs.length} jugadores</span></div></div><div class="cards">${xs.map(x=>futCard(x)).join('')}</div>
+  return`<div class="clubhd"><img src="icons/crest.png" alt=""><div><h2>Baradicto FC</h2><span>${xs.length} jugadores</span></div></div>
+  <div class="sortrow"><label for="sortSel">Ordenar por</label><select id="sortSel" data-sort="1">${Object.entries(SK).map(([k,[t]])=>`<option value="${k}" ${k===sortBy?'selected':''}>${t}</option>`).join('')}</select></div><div class="cards">${xs.map(x=>futCard(x)).join('')}</div>
   <div class="card" style="margin-top:18px">${isAdmin()?'<form id="fAddP" class="row"><input id="pName" maxlength="24" placeholder="Nombre de alguien sin la app" autocomplete="off" style="flex:1 1 180px"><button class="pri">Añadir jugador</button></form><p class="muted">Solo tú, como administrador, puedes añadir jugadores. Cuando esa persona entre con su cuenta, podrá elegir su ficha. Para borrar a alguien, toca su carta.</p>':''}<p class="muted" style="margin-bottom:0">La media es la nota que os ponéis después de cada partido (de 1 a 10). Bronce por debajo de 6, plata desde 6, oro desde 7 y élite desde 8.</p></div>
 `;
 }
@@ -725,6 +728,7 @@ function h2h(x,st,pairs){const others=Object.values(st).filter(o=>o.id!==x.id).s
   h+=`<div class="h2h"><div class="h2hh"><b>${esc(x.name)}</b><span>vs</span><b>${esc(y.name)}</b></div>${rows.map(([k,a,b,na,nb])=>`<div class="h2hr"><span class="${na>nb?'win':''}">${a}</span><i>${k}</i><span class="${nb>na?'win':''}">${b}</span></div>`).join('')}</div>
   <p style="margin-top:10px">${o.vs?`En contra: <b>${o.vs}</b> ${o.vs===1?'partido':'partidos'}. ${esc(x.name)} ganó <b>${o.vw}</b>, ${esc(y.name)} ganó <b>${o2.vw}</b>${o.vs-o.vw-o2.vw>0?` y empataron <b>${o.vs-o.vw-o2.vw}</b>`:''}.`:'Todavía no han jugado en contra.'}<br>${o.with?`Juntos: <b>${o.with}</b> ${o.with===1?'partido':'partidos'}, ganaron <b>${o.ww}</b>.`:'Todavía no han jugado en el mismo equipo.'}</p>`;
   return h}
+document.addEventListener('change',e=>{if(e.target.dataset?.sort){sortBy=e.target.value;e.target.blur();return render()}});
 document.addEventListener('change',e=>{if(!e.target.dataset?.h2h)return;h2hWith=e.target.value||null;e.target.blur();render()});
 
 async function shareJornada(m){if(!m)return;const info=compute().infos[m.id];if(!info)return;toast('Preparando imagen…');
