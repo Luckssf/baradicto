@@ -88,7 +88,7 @@ label{font-size:14px;color:var(--mute);display:block;margin-bottom:4px}
 .fut.pc.ta{filter:drop-shadow(0 0 2.5px #ff7a1a) drop-shadow(0 6px 6px rgba(0,0,0,.45))}
 .fut.pc.tb{filter:drop-shadow(0 0 2.5px #fff) drop-shadow(0 6px 6px rgba(0,0,0,.45))}
 .fut.pc .rt{left:8%;top:6%;width:30%}.fut.pc .ovr{font-size:22cqw}.fut.pc .ovr.na{font-size:18cqw}
-.fut.pc .av{top:0;right:0;width:74%;height:64%}
+.fut.pc .av{top:7%;right:6%;width:68%;height:58%}
 .fut.pc .nm{top:66%;font-size:17cqw;border:0;left:4%;right:4%;letter-spacing:0}
 .fut.pc .tb{position:absolute;z-index:3;left:50%;top:83%;transform:translateX(-50%);font:800 13cqw/1 "Barlow Condensed";padding:1.5cqw 4cqw;border-radius:6cqw;background:#ff7a1a;color:#1b0c00}
 .fut.pc.tb .tb{background:#fff;color:#123}
@@ -133,10 +133,10 @@ tr.lead .pos{color:var(--gold)}
 .fut .lb{font:800 5.4cqw/1 "Barlow Condensed";letter-spacing:.4cqw;opacity:.8}
 .fut .tr{font:800 7cqw/1 Barlow;margin-top:.5cqw}.fut .tr.up{color:#0f8a3c}.fut .tr.dn{color:#c0262d}
 .fut .crest{width:15cqw;height:15cqw;border-radius:3cqw;margin-top:2cqw;box-shadow:0 .8cqw 1.6cqw rgba(0,0,0,.25)}
-.fut .av{position:absolute;z-index:2;right:0;top:0;width:72%;height:60%;display:grid;place-items:end center;overflow:hidden;
- clip-path:polygon(0 0,87.5% 0,100% 10%,100% 100%,0 100%);
- -webkit-mask-image:linear-gradient(#000 70%,transparent),linear-gradient(90deg,transparent,#000 24%);-webkit-mask-composite:source-in;
- mask-image:linear-gradient(#000 70%,transparent),linear-gradient(90deg,transparent,#000 24%);mask-composite:intersect}
+.fut .av{position:absolute;z-index:2;right:7.5%;top:5.5%;width:63%;height:54%;display:grid;place-items:end center;overflow:hidden;
+ -webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
+.fut .av.cut{-webkit-mask-image:linear-gradient(#000 85%,transparent);mask-image:linear-gradient(#000 85%,transparent)}
+.fut .av.cut img{object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 1.5cqw 2cqw rgba(0,0,0,.35))}
 .fut .av img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;border-radius:0}
 .fut .av .ini{width:100%;height:100%;display:grid;place-items:center;font:800 30cqw/1 "Barlow Condensed";color:var(--ink);opacity:.22}
 .fut .nm{position:absolute;z-index:3;left:8%;right:8%;top:57%;font:800 10.5cqw/1 "Barlow Condensed";text-transform:uppercase;letter-spacing:.3cqw;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-bottom:1.6cqw;border-bottom:.6cqw solid var(--line)}
@@ -345,6 +345,8 @@ const nextSunday=()=>{const d=new Date();d.setDate(d.getDate()+((7-d.getDay())%7
 const ago=ts=>{const s=(Date.now()-ts)/1000;if(s<60)return'ahora';if(s<3600)return Math.floor(s/60)+' min';if(s<86400)return Math.floor(s/3600)+' h';return Math.floor(s/86400)+' d'};
 const ini=n=>String(n||'?').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
 const nm=id=>S.players[id]?.name||'Alguien';
+const cardPhoto=id=>{const p=S.players[id];const c=p?.cut,ph=photoOf(id);if(ph&&typeof c==='string'&&p.cutFor===photoSig(ph)&&/^data:image\/(png|webp);base64,[A-Za-z0-9+/=]+$/.test(c))return{src:c,cut:true};return ph?{src:ph,cut:false}:null};
+const photoSig=d=>d?d.length+':'+d.slice(-24):'';
 const photoOf=id=>{const p=S.players[id]?.photo;return typeof p==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p)?p:null};
 async function shrink(file){const url=URL.createObjectURL(file);try{const img=new Image();await new Promise((r,j)=>{img.onload=r;img.onerror=j;img.src=url});const s=Math.min(img.naturalWidth,img.naturalHeight);const c=document.createElement('canvas');c.width=c.height=220;c.getContext('2d').drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,0,0,220,220);return c.toDataURL('image/jpeg',.74)}finally{URL.revokeObjectURL(url)}}
 const meId=()=>{if(!myUid)return null;for(const id in S.players)if(S.players[id].uid===myUid)return id;return null};
@@ -370,9 +372,9 @@ function teamPitch(xs,val,star,title,sub,starLab='★ MVP'){if(!xs.length)return
   const k=xs.length,n=k-1,rows=n?Math.ceil(n/3):0,cnt=Array(rows).fill(rows?Math.floor(n/rows):0);for(let i=0;i<(rows?n%rows:0);i++)cnt[i]++;const maxC=Math.max(1,...cnt);
   const w=Math.min(21,85/(rows+1)/1.104-2,88/(maxC+.35)),h=w*1.104,gk=100-2-h/2,top=6+h/2,near=gk-h-2.5;
   const pos=[];cnt.forEach((c,r)=>{const y=rows===1?(top+near)/2:top+(near-top)*r/(rows-1);for(let i=0;i<c;i++)pos.push({x:100*(i+1)/(c+1),y})});pos.push({x:50,y:gk,gk:true});
-  const cards=xs.map((id,i)=>{const p=pos[i],v=val(id),ph=photoOf(id),x={avg:v};const lab=id===star?starLab:p.gk?'POR':'';
+  const cards=xs.map((id,i)=>{const p=pos[i],v=val(id),cp=cardPhoto(id),ph=cp?.src,x={avg:v};const lab=id===star?starLab:p.gk?'POR':'';
     return`<button type="button" class="fut pc ideal ${cardTier(x)}" data-act="player" data-pid="${esc(id)}" style="left:${p.x}%;top:${p.y}%;width:${w}%" aria-label="${esc(nm(id))}, nota ${fmtAvg(v)}"><div class="sh"></div>
-    <div class="rt"><div class="ovr">${fmtAvg(v)}</div></div><div class="av">${ph?`<img src="${esc(ph)}" alt="">`:`<span class="ini">${esc(ini(nm(id)))}</span>`}</div>
+    <div class="rt"><div class="ovr">${fmtAvg(v)}</div></div><div class="av ${cp?.cut?'cut':''}">${ph?`<img src="${esc(ph)}" alt="">`:`<span class="ini">${esc(ini(nm(id)))}</span>`}</div>
     <div class="nm">${esc(nm(id))}</div>${lab?`<span class="tb">${lab}</span>`:''}</button>`}).join('');
   const field=`<svg viewBox="0 0 340 440" preserveAspectRatio="none" class="fld" aria-hidden="true"><defs><linearGradient id="ig" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a86"/><stop offset="1" stop-color="#140f2b"/></linearGradient></defs>
    <rect width="340" height="440" fill="url(#ig)"/>${Array.from({length:8},(_,i)=>i%2?`<rect y="${i*55}" width="340" height="55" fill="rgba(255,255,255,.035)"/>`:'').join('')}
@@ -470,10 +472,10 @@ function slots(k,bottom){
 }
 function pitch(m){
   const{st}=compute();
-  const card=(id,p,w,team)=>{const x=st[id]||{id,name:nm(id),avg:null};const ph=photoOf(id);
+  const card=(id,p,w,team)=>{const x=st[id]||{id,name:nm(id),avg:null};const cp=cardPhoto(id),ph=cp?.src;
     return`<button type="button" class="fut pc ${specCls(id)||cardTier(x)} t${team}" data-act="move" data-pid="${esc(id)}" style="left:${p.x}%;top:${p.y}%;width:${w}%" aria-label="${esc(x.name)}, Equipo ${team.toUpperCase()}${p.gk?', portería':''}"><div class="sh"></div>
     <div class="rt"><div class="ovr ${x.avg==null?'na':''}">${fmtAvg(x.avg)}</div></div>
-    <div class="av">${ph?`<img src="${esc(ph)}" alt="">`:`<span class="ini">${esc(ini(x.name))}</span>`}</div>
+    <div class="av ${cp?.cut?'cut':''}">${ph?`<img src="${esc(ph)}" alt="">`:`<span class="ini">${esc(ini(x.name))}</span>`}</div>
     <div class="nm">${esc(x.name)}</div><span class="tb">${p.gk?'POR':team.toUpperCase()}</span>${specTag(id,true)}${streakTag(x)}</button>`};
   const side=(team,bottom,t)=>{const{out,w}=slots(team.length,bottom);return out.map((p,i)=>card(team[i],p,w,t)).join('')};
   const field=`<svg viewBox="0 0 340 600" preserveAspectRatio="none" class="fld" aria-hidden="true"><defs>
@@ -644,11 +646,11 @@ function streakOf(x){const f=x?.form||[];if(f.length<3)return'';const l=f.slice(
 function streakTag(x){const k=streakOf(x);return k?`<span class="stk-${k}" title="${k==='hot'?'3 victorias seguidas':'3 derrotas seguidas'}" aria-label="${k==='hot'?'En racha: 3 victorias seguidas':'Mala racha: 3 derrotas seguidas'}">${k==='hot'?'🔥':'🧊'}</span>`:''}
 function cardTier(x){return x.avg==null?'new':x.avg>=8?'elite':x.avg>=7?'':x.avg>=6?'silver':'bronze'}
 function futCard(x,big){
-  const ph=photoOf(x.id),tr=x.tr==='▲'?'<span class="tr up" aria-label="Sube">▲</span>':x.tr==='▼'?'<span class="tr dn" aria-label="Baja">▼</span>':'';
+  const cp=cardPhoto(x.id),ph=cp?.src,tr=x.tr==='▲'?'<span class="tr up" aria-label="Sube">▲</span>':x.tr==='▼'?'<span class="tr dn" aria-label="Baja">▼</span>':'';
   const st=[['PJ',x.pj],['GOL',x.g],['MVP',x.mvp],['ASI',x.a],['VIC',x.w],['MUE',x.muerto]];
   return`<button class="fut ${specCls(x.id)||cardTier(x)} ${big?'big':''}" data-act="player" data-pid="${esc(x.id)}" aria-label="${esc(x.name)}, media ${fmtAvg(x.avg)}${specCls(x.id)==='motm'?', MVP de la última jornada':specCls(x.id)==='dead'?', muertazo de la última jornada':''}"><div class="sh"></div>${specTag(x.id)}${streakTag(x)}
   <div class="rt"><div class="ovr ${x.avg==null?'na':''}">${fmtAvg(x.avg)}</div><div class="lb">MEDIA</div>${tr}<img class="crest" src="icons/icon-192.png" alt=""></div>
-  <div class="av">${ph?`<img src="${esc(ph)}" alt="">`:`<span class="ini">${esc(ini(x.name))}</span>`}</div>
+  <div class="av ${cp?.cut?'cut':''}">${ph?`<img src="${esc(ph)}" alt="">`:`<span class="ini">${esc(ini(x.name))}</span>`}</div>
   <div class="nm">${esc(x.name)}</div><div class="vs"></div>
   <div class="st">${st.map(([k,v])=>`<div><b>${v}</b>${k}</div>`).join('')}</div></button>`;
 }
@@ -722,7 +724,7 @@ async function shareJornada(m){if(!m)return;const info=compute().infos[m.id];if(
   // equipo ideal
   g.fillStyle='#f6d77a';g.font=F(800,46);g.fillText('EQUIPO IDEAL',W/2,630);
   const xs=idealTeam(m,info),cols=xs.length<=4?xs.length:Math.ceil(xs.length/2),rowsN=xs.length<=4?1:2,cw=Math.min(196,(W-120)/cols-20),ch=cw*1.3;
-  const photos=await Promise.all(xs.map(id=>load(photoOf(id))));
+  const photos=await Promise.all(xs.map(id=>load(cardPhoto(id)?.src)));
   xs.forEach((id,i)=>{const r=rowsN===1?0:(i<cols?0:1),inRow=rowsN===1?xs.length:(r===0?cols:xs.length-cols),k=r===0?i:i-cols;
     const x=W/2+(k-(inRow-1)/2)*(cw+22)-cw/2,y=680+r*(ch+30);const v=info.avg[id];
     g.save();g.beginPath();g.moveTo(x+cw*.09,y);g.lineTo(x+cw*.91,y);g.lineTo(x+cw,y+ch*.06);g.lineTo(x+cw,y+ch*.86);g.lineTo(x+cw/2,y+ch);g.lineTo(x,y+ch*.86);g.lineTo(x,y+ch*.06);g.closePath();
@@ -973,13 +975,23 @@ document.addEventListener('click',async e=>{
   if(act==='del'){if(!ownOk(S.matches[mid]))return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='¿Seguro? Toca otra vez para borrarlo';b.style.borderColor='var(--bad)';b.style.color='var(--bad)';return}
     if(await w(()=>db.doc('matches/'+mid).delete(),'Partido borrado')){openMatch=null;render()}return}
   if(act==='medit'){if(!ownOk(S.matches[mid]))return;editMatch=editMatch===mid?null:mid;return render()}
-  if(act==='nophoto'){const me=meId();if(!me)return;await w(()=>db.doc('players/'+me).update({photo:null}),'Foto quitada');return}
+  if(act==='nophoto'){const me=meId();if(!me)return;await w(()=>db.doc('players/'+me).update({photo:null,cut:null,cutFor:null}),'Foto quitada');return}
   if(act==='groups')return window.Shim?.groups();
   if(act==='ai')return chronicle(mid);
 });
 document.addEventListener('change',async e=>{if(e.target.id!=='photoIn')return;const f=e.target.files?.[0];if(!f)return;const me=meId();if(!me)return toast('Primero dinos quién eres');
   let data;try{data=await shrink(f)}catch(err){return toast('No se pudo leer esa imagen. Prueba con otra (JPG o PNG)')}
-  if(await w(()=>db.doc('players/'+me).update({photo:data}),'¡Foto puesta!'))feed(nm(me)+' estrena foto en su carta')});
+  if(await w(()=>db.doc('players/'+me).update({photo:data,cut:null,cutFor:null}),'¡Foto puesta!')){feed(nm(me)+' estrena foto en su carta');makeCut(me,data,true)}});
+let cutBusy=false;
+async function makeCut(pid,photo,loud){if(cutBusy||!photo)return;cutBusy=true;if(loud)toast('Quitando el fondo para tu carta… (unos segundos)');
+  try{const{removeBackground}=await import('./bg/bgr.js');const blob=await (await fetch(photo)).blob();
+    const out=await removeBackground(blob,{publicPath:new URL('bg/',location.href).href,model:'small',output:{format:'image/png'}});
+    const img=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=URL.createObjectURL(out)});
+    const k=Math.min(1,360/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);const cx=c.getContext('2d');cx.drawImage(img,0,0,c.width,c.height);const id=cx.getImageData(0,0,c.width,c.height),px=id.data;for(let i=3;i<px.length;i+=4){const v=px[i];px[i]=v<110?0:v>200?255:Math.round((v-110)/90*255)}cx.putImageData(id,0,0);
+    let d=c.toDataURL('image/webp',.85);if(!d.startsWith('data:image/webp'))d=c.toDataURL('image/png');
+    if(S.players[pid]?.photo!==photo)return;await db.doc('players/'+pid).update({cut:d,cutFor:photoSig(photo)});if(loud)toast('¡Listo! Tu carta ya sale sin fondo')}
+  catch(e){console.error(e);if(loud)toast('No se pudo quitar el fondo; la carta usa la foto tal cual')}finally{cutBusy=false}}
+setTimeout(()=>{const me=meId();const p=me&&S.players[me];const ph=me&&photoOf(me);if(ph&&p.cutFor!==photoSig(ph))makeCut(me,ph,false)},6000);
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset.pref)return;const off=[...document.querySelectorAll('[data-pref]')].filter(x=>!x.checked).map(x=>x.dataset.pref);window.Shim?.setPrefs?.(off);toast(t.checked?'Aviso activado':'Aviso desactivado')});
 navigator.serviceWorker?.addEventListener?.('message',e=>{if(e.data?.tab){tab=e.data.tab;openMatch=null;openPlayer=null;render()}});
 if(location.hash==='#chat')tab='chat';
