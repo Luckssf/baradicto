@@ -134,7 +134,7 @@ tr.lead .pos{color:var(--gold)}
 .fut .ovr.na{font-size:14cqw;opacity:.6}
 .fut .lb{font:800 5.4cqw/1 "Barlow Condensed";letter-spacing:.4cqw;opacity:.8}
 .fut .tr{font:800 7cqw/1 Barlow;margin-top:.5cqw}.fut .tr.up{color:#0f8a3c}.fut .tr.dn{color:#c0262d}
-.fut .crest{width:15cqw;height:15cqw;border-radius:3cqw;margin-top:2cqw;box-shadow:0 .8cqw 1.6cqw rgba(0,0,0,.25)}
+.fut .crest{width:16cqw;height:auto;margin-top:2cqw;filter:drop-shadow(0 .8cqw 1.2cqw rgba(0,0,0,.35))}
 .fut .av{position:absolute;z-index:2;right:7.5%;top:5.5%;width:85%;height:54%;display:grid;place-items:end center;overflow:hidden;
  -webkit-mask-image:linear-gradient(#000 72%,transparent),linear-gradient(90deg,transparent 2%,#000 40%);-webkit-mask-composite:source-in;mask-image:linear-gradient(#000 72%,transparent),linear-gradient(90deg,transparent 2%,#000 40%);mask-composite:intersect}
 .fut .av.cut{right:5%;top:4.5%;width:72%;height:57%;-webkit-mask-image:linear-gradient(#000 85%,transparent);mask-image:linear-gradient(#000 85%,transparent)}
@@ -757,7 +757,7 @@ function futCard(x,big){
   const cp=cardPhoto(x.id),ph=cp?.src,tr=x.tr==='▲'?'<span class="tr up" aria-label="Sube">▲</span>':x.tr==='▼'?'<span class="tr dn" aria-label="Baja">▼</span>':'';
   const st=[['PJ',x.pj],['GOL',x.g],['MVP',x.mvp],['ASI',x.a],['VIC',x.w],['MUE',x.muerto]];
   return`<button class="fut ${specCls(x.id)||cardTier(x)} ${big?'big':''}" data-act="player" data-pid="${esc(x.id)}" aria-label="${esc(x.name)}, media ${fmtAvg(x.avg)}${specCls(x.id)==='motm'?', MVP de la última jornada':specCls(x.id)==='dead'?', muertazo de la última jornada':''}"><div class="sh"></div>${specTag(x.id)}${streakTag(x)}
-  <div class="rt"><div class="ovr ${x.avg==null?'na':''}">${fmtAvg(x.avg)}</div><div class="lb">MEDIA</div>${tr}<img class="crest" src="icons/icon-192.png" alt=""></div>
+  <div class="rt"><div class="ovr ${x.avg==null?'na':''}">${fmtAvg(x.avg)}</div><div class="lb">MEDIA</div>${tr}<img class="crest" src="icons/crest.png" alt=""></div>
   <div class="av ${cp?.cut?'cut':''}">${ph?`<img src="${esc(ph)}" alt="">`:`<span class="ini">${esc(ini(x.name))}</span>`}</div>
   <div class="nm">${esc(x.name)}</div><div class="vs"></div>
   <div class="st">${st.map(([k,v])=>`<div><b>${v}</b>${k}</div>`).join('')}</div></button>`;
