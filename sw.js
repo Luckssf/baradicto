@@ -1,5 +1,5 @@
 // Service worker de Baradicto: funciona sin conexión lenta y recibe los avisos al móvil
-const CACHE='baradicto-v6';
+const CACHE='baradicto-v7';
 const SHELL=['./','index.html','shim.js','config.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
@@ -23,7 +23,8 @@ self.addEventListener('notificationclick',e=>{
   e.notification.close();
   const url=new URL((e.notification.data&&e.notification.data.url)||'./',self.registration.scope).href;
   e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{
-    for(const c of cs){if(c.url.startsWith(self.registration.scope)&&'focus' in c)return c.focus()}
+    const tab=url.includes('#chat')?'chat':null;
+    for(const c of cs){if(c.url.startsWith(self.registration.scope)&&'focus' in c){if(tab)c.postMessage({tab});return c.focus()}}
     return self.clients.openWindow(url);
   }));
 });

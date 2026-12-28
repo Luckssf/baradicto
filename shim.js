@@ -100,7 +100,7 @@ document.addEventListener('click',async e=>{
 async function loadGroups(){const{data,error}=await sb.rpc('my_groups');if(error)throw error;groups=data||[]}
 async function afterAuth(){
   try{
-    if(!profile){const{data}=await sb.from('profiles').select('name').eq('user_id',session.user.id).maybeSingle();profile=data}
+    if(!profile){const{data}=await sb.from('profiles').select('name,prefs').eq('user_id',session.user.id).maybeSingle();profile=data}
     if(!profile)return showName();
     await loadGroups();
   }catch(e){return showLogin('No se puede conectar. Revisa tu conexión.')}
@@ -156,9 +156,10 @@ async function pushBar(){
 /* ---------- arranque ---------- */
 function pushState(){if(!('serviceWorker' in navigator)||!CFG.vapid)return'none';if(isIOS&&!standalone)return'ios';if(!('PushManager' in window)||!('Notification' in window))return'none';return Notification.permission}
 window.Shim={groups:()=>showGroups(),
-  info:()=>({email:session?.user?.email||'',push:pushState()}),
+  info:()=>({email:session?.user?.email||'',push:pushState(),off:profile?.prefs?.off||[]}),
+  setPrefs:async off=>{profile={...profile,prefs:{...(profile?.prefs||{}),off}};try{await sb.from('profiles').update({prefs:profile.prefs}).eq('user_id',session.user.id)}catch(e){}},
   enablePush:async()=>{try{const ok=await subscribe();const el=$('#pushBar');if(ok&&el)el.innerHTML='';return ok}catch(e){return false}},
-  rename:async n=>{try{await sb.from('profiles').upsert({user_id:session.user.id,name:n});profile={name:n}}catch(e){}},
+  rename:async n=>{try{await sb.from('profiles').update({name:n}).eq('user_id',session.user.id);profile={...profile,name:n}}catch(e){}},
   removeMember:async(uid,pid)=>{const{error}=await sb.rpc('remove_member',{g:group.id,u:uid,p:pid});return !error},
   logout:async()=>{await sb.auth.signOut();location.reload()},
   leave:async()=>{await sb.rpc('leave_group',{g:group.id});LS.set('grupo','');location.reload()},
