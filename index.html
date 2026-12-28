@@ -146,6 +146,18 @@ nav button.on{color:var(--grass);font-weight:700;background:color-mix(in srgb,va
 @media(max-width:600px){table{font-size:14px}th,td{padding:8px 4px}.hide-s{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
+.tk{margin-left:4px;letter-spacing:-4px;padding-right:4px;color:light-dark(#7a6fa8,#d6ccff);font-size:13px;font-weight:700}.tk.all{color:#53bdeb}
+.m.hasrx{margin-bottom:16px}
+.rx{position:absolute;bottom:-17px;left:8px;min-height:0;height:26px;padding:0 7px;border-radius:13px;border:2px solid light-dark(#efeae2,#0b141a);background:light-dark(#fff,#2a3942);font-size:14px;display:flex;align-items:center;gap:1px;box-shadow:0 1px 2px rgba(0,0,0,.2);color:inherit}
+.m.mine .rx{left:auto;right:8px}.rx small{font-size:12px;margin-left:3px;opacity:.75}
+.m{cursor:pointer;-webkit-user-select:none;user-select:none;transition:transform .15s}.m.pop{transform:scale(1.05)}
+#msheet{position:fixed;inset:0;z-index:15;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:100%;max-width:560px;max-height:75vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px))}
+.sheet h4{margin:14px 0 6px;font-size:14px}
+.rxbar{display:flex;justify-content:space-between;gap:2px;background:light-dark(#f2eefc,#2a2350);border-radius:30px;padding:4px}
+.rxbar button{font-size:28px;min-height:48px;width:48px;padding:0;border:0;background:none;border-radius:50%}
+.rxbar button.on{background:light-dark(#d8ccff,#4a379e)}
+.plist{list-style:none;margin:0;padding:0}.plist li{display:flex;align-items:center;gap:10px;padding:6px 0}.plist.dim{opacity:.6}
 .chatv{position:fixed;left:0;right:0;top:var(--hh,70px);bottom:calc(68px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;z-index:2;background:light-dark(#efeae2,#0b141a)}
 body.in-chat #pushBar{display:none}
 .chatbg{flex:1;overflow-y:auto;padding:8px max(3vw,10px) 8px;background-image:radial-gradient(light-dark(rgba(0,0,0,.06),rgba(255,255,255,.04)) 1px,transparent 1.4px);background-size:20px 20px;display:flex;flex-direction:column;gap:2px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
@@ -215,7 +227,7 @@ body.in-chat #pushBar{display:none}
 function startApp(){
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const S={players:{},matches:{},votes:{},chat:[],feed:[],liga:null,loaded:false,offline:false,seen:undefined};
+const S={reads:{},players:{},matches:{},votes:{},chat:[],feed:[],liga:null,loaded:false,offline:false,seen:undefined};
 const NT={new_match:['+','Nuevo partido'],rsvp:['✓','Encuesta'],teams:['⇄','Equipos'],short:['!','Falta gente'],remind_day:['⏰','Recordatorio'],remind_hour:['⏰','En una hora'],vote_open:['✎','A votar'],vote10:['⏳','Quedan 10 min'],scores:['★','Puntuaciones'],milestone:['🏅','Logro']};
 const PREFS=[['chat','Mensajes del chat','Agrupados: si alguien escribe varios seguidos, suena una vez'],['mention','Cuando te mencionan','Cuando alguien escribe @'+'tu nombre en el chat'],['new_match','Partido nuevo',''],['rsvp','Encuesta','Cada vez que alguien dice si va o no'],['teams','Equipos hechos','Y en cuál te ha tocado'],['remind_day','Recordatorio el día antes','Si aún no has contestado'],['remind_hour','Una hora antes','Si vas al partido'],['short','Falta gente','Si alguien se baja y estás en duda'],['vote_open','Ya se puede votar',''],['vote10','Quedan 10 minutos para votar','Si aún no has votado'],['scores','Puntuaciones','MVP y muertazo'],['milestone','Tus logros','Logros nuevos y cuando tu carta sube a oro']];
 const forMe=(f,me)=>!f.to||(me&&f.to.includes(me));
@@ -560,17 +572,44 @@ function msgHTML(c,prev,me){
   if(newDay)out+=`<div class="day"><span>${esc(dayLabel(c.ts))}</span></div>`;
   const first=newDay||!prev||prev.pid!==c.pid;
   const name=!mine&&first?`<div class="who" style="color:${colorOf(c.pid)}">${esc(nm(c.pid))}</div>`:'';
-  const tm=`<span class="tm">${hm(c.ts)}</span>`;
+  const rd=mine?readInfo(c):null;
+  const tick=rd?`<span class="tk ${rd.all?'all':''}" aria-label="${rd.all?'Leído por todos':rd.by.length?'Leído por '+rd.by.length:'Enviado'}">${rd.by.length?'✓✓':'✓'}</span>`:'';
+  const tm=`<span class="tm">${hm(c.ts)}${tick}</span>`;
+  const rx=rxHTML(c,me);const mid=c._id?` data-mid="${esc(c._id)}"`:'';
   if(kind==='sticker'){const u=c.emoji?'':urlFor(c.path);
-    return out+`<div class="m stk ${mine?'mine':''}">${name}${c.emoji?`<span class="emo">${esc(c.emoji)}</span>`:(u?`<img src="${esc(u)}" alt="Sticker">`:'<div class="ph">…</div>')}${tm}</div>`}
+    return out+`<div class="m stk ${mine?'mine':''} ${rx?'hasrx':''}"${mid}>${name}${c.emoji?`<span class="emo">${esc(c.emoji)}</span>`:(u?`<img src="${esc(u)}" alt="Sticker">`:'<div class="ph">…</div>')}${tm}${rx}</div>`}
   const mentionsMe=me&&kind==='text'&&new RegExp('@'+escRe(nm(me))+'(?![\\wáéíóúñü])','i').test(c.text||'');
   let body='';
   if(kind==='image'){const u=urlFor(c.path);body=`<button type="button" class="media" data-act="view" data-path="${esc(c.path)}" aria-label="Ver foto">${u?`<img src="${esc(u)}" alt="Foto">`:'<div class="ph">Cargando foto…</div>'}</button>`}
   else if(kind==='video'){const u=urlFor(c.path);body=u?`<video src="${esc(u)}#t=0.1" controls playsinline preload="metadata"></video>`:'<div class="ph">Cargando vídeo…</div>'}
   else if(kind==='audio'){const u=urlFor(c.path);body=`<div class="aud"><span class="avm" style="background:${colorOf(c.pid)}">${esc(ini(nm(c.pid)))}</span>${u?`<audio src="${esc(u)}" controls preload="metadata"></audio>`:'<span class="ph">Cargando audio…</span>'}</div>`}
   if(c.text)body+=`<div class="tx">${fmtText(c.text)}</div>`;
-  return out+`<div class="m ${mine?'mine':''} ${first?'first':''} ${mentionsMe?'me-men':''} ${kind!=='text'?'has-media':''}">${name}${body}${tm}</div>`;
+  return out+`<div class="m ${mine?'mine':''} ${first?'first':''} ${mentionsMe?'me-men':''} ${kind!=='text'?'has-media':''} ${rx?'hasrx':''}"${mid}>${name}${body}${tm}${rx}</div>`;
 }
+const RX=['👍','❤️','😂','😮','😢','🔥','⚽','🐐'];
+const accounts=()=>Object.entries(S.players).filter(([,p])=>p.uid).map(([id])=>id);
+function readInfo(c){const me=meId();const others=accounts().filter(id=>id!==me&&id!==c.pid);const by=others.filter(id=>(S.reads[id]||0)>=c.ts);return{by,others,all:others.length>0&&by.length===others.length}}
+function rxList(c){const g={};for(const[pid,e]of Object.entries(c.reactions||{}))if(e&&S.players[pid]!==undefined)(g[e]=g[e]||[]).push(pid);return Object.entries(g).sort((a,b)=>b[1].length-a[1].length)}
+function rxHTML(c,me){const l=rxList(c);if(!l.length)return'';return`<button type="button" class="rx" data-act="rxinfo" data-mid="${esc(c._id||'')}" aria-label="Reacciones">${l.slice(0,4).map(([e])=>e).join('')}${l.reduce((n,x)=>n+x[1].length,0)>1?`<small>${l.reduce((n,x)=>n+x[1].length,0)}</small>`:''}</button>`}
+async function react(mid,e){const me=need();if(!me)return;const c=S.chat.find(x=>x._id===mid);if(!c)return;const cur=c.reactions?.[me]||'';const v=cur===e?'':e;
+  c.reactions={...(c.reactions||{}),[me]:v};renderChatMsgs(true);closeSheet();
+  try{await db.collection('chat').doc(mid).update({reactions:{[me]:v}})}catch(err){toast('No se pudo reaccionar')}}
+function markRead(){const me=meId();if(!me||tab!=='chat'||document.visibilityState!=='visible'||!$('#chatShell'))return;const last=S.chat[0]?.ts||0;if(last<=(S.reads[me]||0))return;S.reads[me]=last;db.collection('reads').doc(me).set({ts:last}).catch(()=>{})}
+document.addEventListener('visibilitychange',markRead);
+function closeSheet(){$('#msheet')?.remove()}
+function openSheet(mid){closeSheet();const c=S.chat.find(x=>x._id===mid);if(!c)return;const me=meId();const mine=c.pid===me;
+  const people=ids=>ids.map(id=>`<li><span class="mini">${photoOf(id)?`<img src="${esc(photoOf(id))}" alt="">`:esc(ini(nm(id)))}</span><b>${esc(nm(id))}</b></li>`).join('');
+  let h=`<div class="sheet" role="dialog" aria-label="Mensaje"><div class="rxbar">${RX.map(e=>`<button type="button" data-act="react" data-mid="${esc(mid)}" data-e="${e}" class="${c.reactions?.[me]===e?'on':''}" aria-label="Reaccionar ${e}">${e}</button>`).join('')}</div>`;
+  const l=rxList(c);if(l.length)h+=`<h4>Reacciones</h4><ul class="plist">${l.map(([e,ids])=>ids.map(id=>`<li><span class="mini">${photoOf(id)?`<img src="${esc(photoOf(id))}" alt="">`:esc(ini(nm(id)))}</span><b>${esc(nm(id))}</b><span style="margin-left:auto;font-size:22px">${e}</span></li>`).join('')).join('')}</ul>`;
+  if(mine){const r=readInfo(c);const pend=r.others.filter(id=>!r.by.includes(id));
+    h+=`<h4><span class="tk all">✓✓</span> Leído por ${r.by.length} de ${r.others.length}</h4>${r.by.length?`<ul class="plist">${people(r.by)}</ul>`:'<p class="muted">Nadie lo ha leído todavía.</p>'}
+    ${pend.length?`<h4>Sin leer</h4><ul class="plist dim">${people(pend)}</ul>`:''}`}
+  h+=`<button type="button" class="sm" data-act="closesheet" style="width:100%;margin-top:10px">Cerrar</button></div>`;
+  const d=document.createElement('div');d.id='msheet';d.innerHTML=h;d.addEventListener('click',e=>{if(e.target===d)closeSheet()});document.body.appendChild(d)}
+let tapT=null,tapId=null;
+document.addEventListener('click',e=>{const m=e.target.closest('#chatBox .m[data-mid]');if(!m||e.target.closest('a,button,audio,video'))return;const id=m.dataset.mid;
+  if(tapId===id&&tapT){clearTimeout(tapT);tapT=null;tapId=null;const c=S.chat.find(x=>x._id===id);if(c&&c.reactions?.[meId()]!=='👍')react(id,'👍');m.classList.add('pop');setTimeout(()=>m.classList.remove('pop'),400);return}
+  tapId=id;clearTimeout(tapT);tapT=setTimeout(()=>{tapT=null;tapId=null;openSheet(id)},260)});
 function vChat(){
   return`<div id="chatShell" class="chatv"><div class="chatbg" id="chatBox"></div>
   <div id="menBox" class="menbox" hidden></div><div id="stkBox" class="stkbox" hidden></div>
@@ -585,7 +624,7 @@ addEventListener('resize',setChatH);
 function renderChatMsgs(keep){const box=$('#chatBox');if(!box)return;const me=meId();const ms=S.chat.slice().reverse();
   const atBottom=box.scrollHeight-box.scrollTop-box.clientHeight<120;
   box.innerHTML=ms.length?ms.map((c,i)=>msgHTML(c,ms[i-1],me)).join(''):'<div class="day"><span>Nadie ha escrito todavía. ¡Empieza el pique!</span></div>';
-  if(!keep||atBottom)box.scrollTop=box.scrollHeight}
+  if(!keep||atBottom)box.scrollTop=box.scrollHeight;markRead()}
 document.addEventListener('load',e=>{const box=$('#chatBox');if(box&&box.contains(e.target)&&box.scrollHeight-box.scrollTop-box.clientHeight<400)box.scrollTop=box.scrollHeight},true);
 function renderStk(){const el=$('#stkBox');const r=recent();
   el.innerHTML=`<div class="stkgrid">${STK.map(e=>`<button type="button" data-act="sendemo" data-e="${e}" aria-label="Sticker ${e}">${e}</button>`).join('')}</div>
@@ -626,6 +665,9 @@ async function startRec(){
   mr.start(250);$('#recBar').hidden=false;$('#fChat').hidden=true;$('#stkBox').hidden=true;$('#menBox').hidden=true}
 function stopRec(send){if(!rec)return;rec.send=send;try{rec.mr.stop()}catch(e){}}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='react')return react(b.dataset.mid,b.dataset.e);
+  if(a==='rxinfo')return openSheet(b.dataset.mid);
+  if(a==='closesheet')return closeSheet();
   if(a==='attach')return $('#fileIn').click();
   if(a==='cam')return $('#camIn').click();
   if(a==='mkstk')return $('#stkIn').click();
@@ -803,7 +845,8 @@ renderNav();
   db.collection('players').onSnapshot(s=>{S.players={};s.docs.forEach(d=>S.players[d.id]=d.data());render()},err);
   db.collection('matches').onSnapshot(s=>{S.matches={};s.docs.forEach(d=>S.matches[d.id]={...d.data(),id:d.id});if(!s.metadata.fromCache){S.loaded=true;S.offline=false;clearTimeout(timer)}render()},e=>{clearTimeout(timer);S.loaded=true;err(e);render()});
   db.collection('votes').onSnapshot(s=>{S.votes={};s.docs.forEach(d=>S.votes[d.id]=d.data());render()},err);
-  db.collection('chat').orderBy('ts','desc').limit(100).onSnapshot(s=>{S.chat=s.docs.map(d=>d.data());render()},err);
+  db.collection('chat').orderBy('ts','desc').limit(100).onSnapshot(s=>{S.chat=s.docs.map(d=>({...d.data(),_id:d.id}));render()},err);
+  db.collection('reads').onSnapshot(s=>{const o={};s.docs.forEach(d=>{o[d.id]=d.data()?.ts||0});const me=meId();if(me&&(S.reads[me]||0)>(o[me]||0))o[me]=S.reads[me];S.reads=o;render()},()=>{});
   db.collection('feed').orderBy('ts','desc').limit(60).onSnapshot(s=>{S.feed=s.docs.map(d=>({...d.data(),id:d.id}));const me=meId();
     for(const f of S.feed){if(seenFeed.has(f.id))continue;seenFeed.add(f.id);if(NT[f.type]&&f.ts>bootTs&&f.by!==me&&forMe(f,me))toast(f.text)}render();checkMilestones()},err);
   if(myUid)db.doc('data/users/'+myUid+'/notif').onSnapshot(s=>{if(s.exists)S.seen=+s.data().seen||0;else if(!s.metadata.fromCache)S.seen=undefined;render()},()=>{});
