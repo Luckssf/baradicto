@@ -779,7 +779,7 @@ function vPlayer(x,st,pairs,infos){
   const yr=compute(m=>m.date.startsWith(String(y))).st[x.id];
   const fm=x.form.map(r=>`<span class="pill ${r==='w'?'yes':r==='l'?'no':''}">${r==='w'?'V':r==='l'?'D':'E'}</span>`).join(' ');
   return`<button data-act="back" class="sm" style="margin-bottom:10px">← Plantilla</button>${futCard({...x,tr:trend(x.id,infos)},true)}<p class="muted" style="text-align:center;margin:8px 0 0;font-size:13px">PJ partidos · GOL goles · MVP · ASI asistencias · VIC victorias · MUE muertazos</p>
-  ${S.players[x.id]?.uid&&S.players[x.id].uid===myUid?`<div class="row" style="justify-content:center;margin-top:12px"><label class="photo-btn" for="photoIn">${photoOf(x.id)?'Cambiar mi foto':'Poner mi foto'}<input type="file" id="photoIn" accept="image/*"></label>${photoOf(x.id)?`<button class="sm" data-act="nophoto">Quitar foto</button>`:''}</div>`:''}
+  ${S.players[x.id]?.uid&&S.players[x.id].uid===myUid?`<div class="row" style="justify-content:center;margin-top:12px"><label class="photo-btn" for="photoIn">${photoOf(x.id)?'Cambiar mi foto':'Poner mi foto'}<input type="file" id="photoIn" accept="image/*"></label>${photoOf(x.id)?`<button class="sm" data-act="nophoto">Quitar foto</button>`:''}</div>`:isAdmin()&&S.players[x.id]?`<div class="row" style="justify-content:center;margin-top:12px"><label class="photo-btn" for="photoInO">${photoOf(x.id)?'Cambiar su foto':'Poner su foto'}<input type="file" id="photoInO" data-pid="${esc(x.id)}" accept="image/*"></label>${photoOf(x.id)?`<button class="sm" data-act="nophotoO" data-pid="${esc(x.id)}">Quitar su foto</button>`:''}</div>`:''}
   ${isAdmin()&&S.players[x.id]&&x.id!==meId()?`<div class="row" style="justify-content:center;margin-top:12px"><button class="sm danger" data-act="kick" data-pid="${esc(x.id)}">Borrar jugador del grupo</button></div>`:''}
   <div class="card" style="margin-top:14px"><h2>${esc(x.name)}</h2><div class="grid2"><div><div class="muted">Puntos</div><b style="font-size:26px">${x.pts}</b></div><div><div class="muted">Récord</div><b style="font-size:26px">${x.w}-${x.d}-${x.l}</b></div><div><div class="muted">Asistencias</div><b style="font-size:26px">${x.a}</b></div><div><div class="muted">Muertazos</div><b style="font-size:26px">${x.muerto}</b></div></div>
   ${noteChart(x.id,infos)}
@@ -1063,6 +1063,7 @@ document.addEventListener('click',async e=>{
   if(act==='editname'){editName=true;render();setTimeout(()=>$('#nameIn')?.focus(),50);return}
   if(act==='canceln'){editName=false;return render()}
   if(act==='avopen'){avOpen=!avOpen;render();if(avOpen&&notifs().some(n=>n.isNew)&&myUid)await w(()=>db.doc('data/users/'+myUid+'/notif').set({seen:Date.now()}));return}
+  if(act==='nophotoO'){const pid=b.dataset.pid;if(!isAdmin()||!S.players[pid])return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Toca otra vez para quitarla';return}return w(()=>db.doc('players/'+pid).update({photo:null,cardPh:null,cut:null,cutFor:null}),'Foto quitada')}
   if(act==='phmenu'){phMenu=!phMenu;return render()}
   if(act==='logro'){const l=myLogros().find(x=>x.t===b.dataset.t);if(l)logSel=l.t+': '+(l.ok?'¡conseguido! '+l.got:l.need);return render()}
   if(act==='logopen'){logOpen=!logOpen;return render()}
@@ -1125,6 +1126,9 @@ document.addEventListener('click',async e=>{
   if(act==='groups')return window.Shim?.groups();
   if(act==='ai')return chronicle(mid);
 });
+document.addEventListener('change',async e=>{if(e.target.id!=='photoInO')return;const pid=e.target.dataset.pid,f=e.target.files?.[0];e.target.value='';if(!f||!isAdmin()||!S.players[pid])return;
+  let res;try{res=await cropPhoto(f)}catch(err){return toast('No se pudo leer esa imagen. Prueba con otra (JPG o PNG)')}if(!res)return;
+  await w(()=>db.doc('players/'+pid).update({photo:res.profile,cardPh:res.card,cut:null,cutFor:null}),'Foto de '+nm(pid)+' puesta')});
 document.addEventListener('change',async e=>{if(e.target.id!=='photoIn')return;phMenu=false;const f=e.target.files?.[0];if(!f)return;const me=meId();if(!me)return toast('Primero dinos quién eres');
   let res;try{res=await cropPhoto(f)}catch(err){return toast('No se pudo leer esa imagen. Prueba con otra (JPG o PNG)')}
   if(!res)return;
