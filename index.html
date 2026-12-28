@@ -158,8 +158,7 @@ tr.lead .pos{color:var(--gold)}
 
 .fut .spark{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(circle at 20% 30%,#fff 0 .6cqw,transparent 1cqw),radial-gradient(circle at 82% 18%,#fff 0 .5cqw,transparent .9cqw),radial-gradient(circle at 70% 62%,#fff 0 .5cqw,transparent .9cqw),radial-gradient(circle at 30% 78%,#fff 0 .4cqw,transparent .8cqw);animation:twinkle 2.4s ease-in-out infinite;clip-path:polygon(9% 0,91% 0,100% 6%,100% 86%,50% 100%,0 86%,0 6%)}
 @keyframes twinkle{0%,100%{opacity:.15}50%{opacity:1}}
-.fut.dead{--ink:#3b3a1f;--line:rgba(40,35,10,.45);filter:drop-shadow(0 10px 14px rgba(0,0,0,.45)) saturate(.85);transform:rotate(-1.5deg)}
-.fut.pc.dead{transform:translate(-50%,-50%) rotate(-3deg)}
+.fut.dead{--ink:#3b3a1f;--line:rgba(40,35,10,.45);filter:drop-shadow(0 10px 14px rgba(0,0,0,.45)) saturate(.85)}
 .fut.dead .sh{background:radial-gradient(40% 25% at 25% 70%,rgba(70,55,20,.55),transparent 70%),radial-gradient(35% 22% at 78% 38%,rgba(90,110,30,.5),transparent 70%),radial-gradient(30% 18% at 60% 85%,rgba(60,40,15,.5),transparent 70%),linear-gradient(170deg,#a7ad66,#8a8445 50%,#77693a 80%,#5e4f28)}
 .fut.dead .st,.fut.dead .lb{color:#1f1c08}.fut.dead .av .ini{opacity:.35}
 .fut.dead .sh::after{animation:none;display:none}
@@ -226,7 +225,6 @@ tr.lead .pos{color:var(--gold)}
 .fut.mini2 .mr{position:absolute;left:12%;top:8%;z-index:3;font:800 22cqw/1 "Barlow Condensed",sans-serif;color:var(--ink)}
 .fut.mini2 .msil{position:absolute;right:10%;top:14%;width:52%;z-index:2;fill:var(--ink);opacity:.28}
 .fut.mini2 .mt{position:absolute;left:0;right:0;top:62%;text-align:center;font:800 14cqw/1 "Barlow Condensed",sans-serif;z-index:3;color:var(--ink)}
-.fut.mini2.dead{transform:rotate(-4deg)}
 .sortrow{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:-6px 0 14px}.sortrow label{color:var(--mute);font-size:14px;white-space:nowrap}.sortrow select{width:auto;min-width:150px}
 .clubhd{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 18px}
 .clubhd img{width:64px;height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
@@ -720,7 +718,7 @@ function vTabla(){
   <div class="rex"><span class="muted">Ejemplo</span><div class="reqn"><span>Te votan <b>9</b></span><span>3 goles, 1 asist., ganas y MVP → <b>10</b></span></div><div class="reqr">9 × 0,8 + 10 × 0,2 = <b>9,2</b></div></div>
   <h3 class="rh">3 · Tu carta</h3>
   <p class="rsub">Es la media de todas tus notas.</p>
-  <div class="mcards">${[['bronze','Bronce','Media menor de 6'],['silver','Plata','Media de 6 a 6,9'],['','Oro','Media de 7 o más'],['motm','MVP','Ser el MVP de la última jornada'],['dead','Muertazo','Ser el muertazo de la última jornada']].map(([c,t,d],i)=>`<div class="mc"><div class="fut mini2 ${c}"><div class="sh"></div><span class="mr">${['5,4','6,5','7,5','9,1','3,2'][i]}</span><svg class="msil" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="13" r="7"/><path d="M6 38c1-9 7-14 14-14s13 5 14 14z"/></svg><span class="mt">${c==='motm'?'★ MVP':c==='dead'?'☠':''}</span></div><b>${t}</b><small>${d}</small></div>`).join('')}</div>
+  <div class="mcards">${[['bronze','Bronce','Media menor de 6'],['silver','Plata','Media de 6 a 7,9'],['','Oro','Media de 8 o más'],['motm','MVP','Ser el MVP de la última jornada'],['dead','Muertazo','Ser el muertazo de la última jornada']].map(([c,t,d],i)=>`<div class="mc"><div class="fut mini2 ${c}"><div class="sh"></div><span class="mr">${['5,4','7,1','8,5','9,1','3,2'][i]}</span><svg class="msil" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="13" r="7"/><path d="M6 38c1-9 7-14 14-14s13 5 14 14z"/></svg><span class="mt">${c==='motm'?'★ MVP':c==='dead'?'☠':''}</span></div><b>${t}</b><small>${d}</small></div>`).join('')}</div>
   <h3 class="rh">4 · Puntos de la clasificación</h3>
   <div class="rchips">${[['👟','Jugar','+1'],['✅','Ganar','+3'],['🤝','Empatar','+1'],['⚽','Gol','+2'],['🎯','Asistencia','+1'],['⭐','MVP','+5'],['☠️','Muertazo','−2']].map(([i,t,v])=>`<div><i>${i}</i><span>${t}</span><b class="${v.startsWith('−')?'neg':''}">${v}</b></div>`).join('')}</div>
   <p class="rsub">Además, tu nota del partido suma o resta: un 6 te deja igual, un 7 suma 2 y un 4 resta 3.</p>
@@ -742,7 +740,7 @@ function vTabla(){
 const fmtAvg=v=>v==null?'—':v.toFixed(1).replace('.',',');
 function streakOf(x){const f=x?.form||[];if(f.length<3)return'';const l=f.slice(-3);return l.every(r=>r==='w')?'hot':l.every(r=>r==='l')?'cold':''}
 function streakTag(x){const k=streakOf(x);return k?`<span class="stk-${k}" title="${k==='hot'?'3 victorias seguidas':'3 derrotas seguidas'}" aria-label="${k==='hot'?'En racha: 3 victorias seguidas':'Mala racha: 3 derrotas seguidas'}">${k==='hot'?'🔥':'🧊'}</span>`:''}
-function cardTier(x){const lk=x?.id&&S.players[x.id]?.look?.tier;if(x.avg==null&&['elite','gold','silver','bronze'].includes(lk))return lk==='gold'?'':lk;return x.avg==null?'new':x.avg>=7?'':x.avg>=6?'silver':'bronze'}
+function cardTier(x){const lk=x?.id&&S.players[x.id]?.look?.tier;if(x.avg==null&&['elite','gold','silver','bronze'].includes(lk))return lk==='gold'?'':lk;return x.avg==null?'new':x.avg>=8?'':x.avg>=6?'silver':'bronze'}
 function futCard(x,big){
   const cp=cardPhoto(x.id),ph=cp?.src,tr=x.tr==='▲'?'<span class="tr up" aria-label="Sube">▲</span>':x.tr==='▼'?'<span class="tr dn" aria-label="Baja">▼</span>':'';
   const st=[['PJ',x.pj],['GOL',x.g],['MVP',x.mvp],['ASI',x.a],['VIC',x.w],['MUE',x.muerto]];
@@ -760,7 +758,7 @@ function vJugadores(){
   if(!xs.length)return empty('Todavía no hay jugadores','Cada uno se añade desde Inicio con su nombre.',`<button class="pri" data-act="tab" data-t="inicio">Ir a Inicio</button>`);
   return`<div class="clubhd"><img src="icons/crest.png" alt=""><div><h2>Baradicto FC</h2><span>${xs.length} jugadores</span></div></div>
   <div class="sortrow"><label for="sortSel">Ordenar por</label><select id="sortSel" data-sort="1">${Object.entries(SK).map(([k,[t]])=>`<option value="${k}" ${k===sortBy?'selected':''}>${t}</option>`).join('')}</select></div><div class="cards">${xs.map(x=>futCard(x)).join('')}</div>
-  <div class="card" style="margin-top:18px">${isAdmin()?'<form id="fAddP" class="row"><input id="pName" maxlength="24" placeholder="Nombre de alguien sin la app" autocomplete="off" style="flex:1 1 180px"><button class="pri">Añadir jugador</button></form><p class="muted">Solo tú, como administrador, puedes añadir jugadores. Cuando esa persona entre con su cuenta, podrá elegir su ficha. Para borrar a alguien, toca su carta.</p>':''}<p class="muted" style="margin-bottom:0">La media es la nota que os ponéis después de cada partido (de 1 a 10). Bronce por debajo de 6, plata desde 6 y oro desde 7. Además, el MVP y el muertazo de la última jornada llevan su carta especial.</p></div>
+  <div class="card" style="margin-top:18px">${isAdmin()?'<form id="fAddP" class="row"><input id="pName" maxlength="24" placeholder="Nombre de alguien sin la app" autocomplete="off" style="flex:1 1 180px"><button class="pri">Añadir jugador</button></form><p class="muted">Solo tú, como administrador, puedes añadir jugadores. Cuando esa persona entre con su cuenta, podrá elegir su ficha. Para borrar a alguien, toca su carta.</p>':''}<p class="muted" style="margin-bottom:0">La media es la nota que os ponéis después de cada partido (de 1 a 10). Bronce por debajo de 6, plata desde 6 y oro desde 8. Además, el MVP y el muertazo de la última jornada llevan su carta especial.</p></div>
 `;
 }
 function vPlayer(x,st,pairs,infos){
@@ -784,7 +782,7 @@ function noteChart(id,infos){
   const pts=playedMatches().map(m=>({m,v:infos?.[m.id]?.avg?.[id]})).filter(p=>p.v!=null);
   if(!pts.length)return'';const W=320,H=150,L=26,Rr=10,T=12,B=26,n=pts.length;
   const X=i=>n===1?(L+W-Rr)/2:L+(W-L-Rr)*i/(n-1),Y=v=>T+(H-T-B)*(10-v)/9;
-  const col=v=>v>=7?'#e2b13c':v>=6?'#aeb8c1':'#cd8a5c';
+  const col=v=>v>=8?'#e2b13c':v>=6?'#aeb8c1':'#cd8a5c';
   const avg=pts.reduce((s2,p)=>s2+p.v,0)/n;
   const path=pts.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p.v).toFixed(1)).join(' ');
   const step=Math.ceil(n/8);
@@ -831,7 +829,7 @@ async function shareJornada(m){if(!m)return;const info=compute().infos[m.id];if(
   xs.forEach((id,i)=>{const r=rowsN===1?0:(i<cols?0:1),inRow=rowsN===1?xs.length:(r===0?cols:xs.length-cols),k=r===0?i:i-cols;
     const x=W/2+(k-(inRow-1)/2)*(cw+22)-cw/2,y=680+r*(ch+30);const v=info.avg[id];
     g.save();g.beginPath();g.moveTo(x+cw*.09,y);g.lineTo(x+cw*.91,y);g.lineTo(x+cw,y+ch*.06);g.lineTo(x+cw,y+ch*.86);g.lineTo(x+cw/2,y+ch);g.lineTo(x,y+ch*.86);g.lineTo(x,y+ch*.06);g.closePath();
-    const t=id===info.mvp?['#2b2b2b','#000']:v>=7?['#fff3c4','#a8741a']:v>=6?['#ffffff','#7d8891']:['#ffd9b8','#7c4322'];
+    const t=id===info.mvp?['#2b2b2b','#000']:v>=8?['#fff3c4','#a8741a']:v>=6?['#ffffff','#7d8891']:['#ffd9b8','#7c4322'];
     const cg=g.createLinearGradient(x,y,x+cw*.4,y+ch);cg.addColorStop(0,t[0]);cg.addColorStop(1,t[1]);g.fillStyle=cg;g.fill();g.clip();
     const ink=id===info.mvp?'#f6d77a':'#2a1d00';
     if(photos[i]){const im=photos[i],s2=Math.max(cw*.62/im.width,ch*.5/im.height);g.drawImage(im,x+cw*.34,y+ch*.06,im.width*s2,im.height*s2)}
@@ -1168,7 +1166,7 @@ async function checkMilestones(){
     const before=compute(x=>x.id!==m.id).st,after=compute().st;const ps=[...(m.teams.a||[]),...(m.teams.b||[])].filter(p=>S.players[p]?.uid);
     for(const p of ps){const b0=new Set(badgesFor(before[p],before).map(x=>x[1])),b1=badgesFor(after[p],after).filter(x=>!b0.has(x[1]));
       const msgs=b1.map(x=>'Logro nuevo: '+x[1]+' ('+x[2]+')');
-      if((after[p].avg??0)>=7&&(before[p].avg??0)<7)msgs.unshift('¡Tu carta sube a ORO! Ya tienes '+fmtAvg(after[p].avg)+' de media');
+      if((after[p].avg??0)>=8&&(before[p].avg??0)<8)msgs.unshift('¡Tu carta sube a ORO! Ya tienes '+fmtAvg(after[p].avg)+' de media');
       if(msgs.length)feed(msgs.join('. '),{type:'milestone',mid:m.id,to:[p]})}
   }}finally{msBusy=false}
 }
