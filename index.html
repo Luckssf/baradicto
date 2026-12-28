@@ -509,7 +509,7 @@ function vJugadores(){
   if(openPlayer&&st[openPlayer])return vPlayer(st[openPlayer],st,pairs,infos);
   const xs=Object.values(st).map(x=>({...x,tr:trend(x.id,infos)})).sort((a,b)=>(b.ovr??0)-(a.ovr??0)||a.name.localeCompare(b.name));
   if(!xs.length)return empty('Todavía no hay jugadores','Cada uno se añade desde Inicio con su nombre.',`<button class="pri" data-act="tab" data-t="inicio">Ir a Inicio</button>`);
-  return`<div class="card"><h2>La plantilla</h2><p class="muted">La media sale de las notas que os ponéis: sube o baja cada domingo.</p></div><div class="cards">${xs.map(x=>futCard(x)).join('')}</div>
+  return`<div class="card"><h2>La plantilla</h2><p class="muted">La media sale de las notas que os ponéis: sube o baja cada domingo.</p>${isAdmin()?'<p class="muted" style="margin-bottom:0">Como administrador, toca a un jugador para borrarlo del grupo.</p>':''}</div><div class="cards">${xs.map(x=>futCard(x)).join('')}</div>
 `;
 }
 function vPlayer(x,st,pairs,infos){
@@ -518,6 +518,7 @@ function vPlayer(x,st,pairs,infos){
   const fm=x.form.map(r=>`<span class="pill ${r==='w'?'yes':r==='l'?'no':''}">${r==='w'?'V':r==='l'?'D':'E'}</span>`).join(' ');
   return`<button data-act="back" class="sm" style="margin-bottom:10px">← Plantilla</button>${futCard({...x,tr:trend(x.id,infos)},true)}
   ${S.players[x.id]?.uid&&S.players[x.id].uid===myUid?`<div class="row" style="justify-content:center;margin-top:12px"><label class="photo-btn" for="photoIn">${photoOf(x.id)?'Cambiar mi foto':'Poner mi foto'}<input type="file" id="photoIn" accept="image/*"></label>${photoOf(x.id)?`<button class="sm" data-act="nophoto">Quitar foto</button>`:''}</div>`:''}
+  ${isAdmin()&&S.players[x.id]&&x.id!==meId()?`<div class="row" style="justify-content:center;margin-top:12px"><button class="sm danger" data-act="kick" data-pid="${esc(x.id)}">Borrar jugador del grupo</button></div>`:''}
   <div class="card" style="margin-top:14px"><h2>${esc(x.name)}</h2><div class="grid2"><div><div class="muted">Puntos</div><b style="font-size:26px">${x.pts}</b></div><div><div class="muted">Récord</div><b style="font-size:26px">${x.w}-${x.d}-${x.l}</b></div><div><div class="muted">Asistencias</div><b style="font-size:26px">${x.a}</b></div><div><div class="muted">Muertazos</div><b style="font-size:26px">${x.muerto}</b></div></div>
   <h3>Últimos partidos</h3><div>${fm||'<span class="muted">Sin partidos aún</span>'}</div>
   <h3>Rivalidades</h3><p>${rv.socio?`Mejor socio: <b>${esc(nm(rv.socio.id))}</b> (ganáis el ${Math.round(rv.socio.r*100)}% juntos)`:'<span class="muted">Mejor socio: hace falta jugar más juntos.</span>'}<br>${rv.bestia?`Bestia negra: <b>${esc(nm(rv.bestia.id))}</b> (le ganas el ${Math.round(rv.bestia.r*100)}%)`:'<span class="muted">Bestia negra: aún no hay.</span>'}</p>
@@ -717,8 +718,8 @@ document.addEventListener('click',async e=>{
   if(act==='logout')return window.Shim?.logout?.();
   if(act==='leave'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='¿Seguro? Toca otra vez';return}return window.Shim?.leave?.()}
   if(act==='delacct'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='¿Seguro? Se borra tu cuenta. Toca otra vez';return}return window.Shim?.deleteAccount?.()}
-  if(act==='kick'){if(!isAdmin())return;const x=S.players[pid];if(!x)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='¿Quitar a '+x.name+'?';return}
-    const ok=x.uid?await window.Shim?.removeMember?.(x.uid,pid):await w(()=>db.doc('players/'+pid).delete());if(ok!==false){toast(x.name+' ya no está en el grupo');feed(x.name+' ha salido del grupo')}return}
+  if(act==='kick'){if(!isAdmin())return;const x=S.players[pid];if(!x)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Pulsa otra vez para borrar a '+x.name;return}
+    const ok=x.uid?await window.Shim?.removeMember?.(x.uid,pid):await w(()=>db.doc('players/'+pid).delete());if(ok!==false){toast(x.name+' ya no está en el grupo');feed(x.name+' ha salido del grupo');if(openPlayer===pid){openPlayer=null;render()}}return}
   if(act==='whoami'){claimOpen=!claimOpen||tab!=='inicio';tab='inicio';openMatch=null;scrollTo(0,0);return render()}
   if(act==='new'){showNew=!showNew;tab='partidos';openMatch=null;return render()}
   if(act==='open'){tab='partidos';openMatch=mid;scrollTo(0,0);return render()}
