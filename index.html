@@ -192,6 +192,10 @@ tr.lead .pos{color:var(--gold)}
 .phopt{display:block;text-align:left;padding:11px 12px;border-radius:10px;border:0;background:none;font:600 15px Barlow,sans-serif;color:inherit;cursor:pointer;min-height:44px}
 .phopt:hover{background:var(--card)}.phopt input{display:none}.phopt.danger{color:var(--bad)}
 .badge i.awi{width:40px;height:40px;font-size:22px;font-style:normal;background:linear-gradient(160deg,#3a2a86,#140f2b);box-shadow:inset 0 0 0 1.5px rgba(226,177,60,.55)}
+.awb{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:0}
+.awsheet table{width:100%}.awhd{display:flex;align-items:center;gap:10px;margin-bottom:8px}.awhd h3{margin:0;flex:1}.awhd small{display:block;color:var(--mute);font-size:13px;font-weight:500}
+.awi2{font-size:28px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,#3a2a86,#140f2b);box-shadow:inset 0 0 0 1.5px rgba(226,177,60,.55);flex:none}
+.xbtn{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;font-size:18px;flex:none}
 .sortrow{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:-6px 0 14px}.sortrow label{color:var(--mute);font-size:14px;white-space:nowrap}.sortrow select{width:auto;min-width:150px}
 .clubhd{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 18px}
 .clubhd img{width:64px;height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
@@ -655,8 +659,9 @@ function vTabla(){
   if(!rows.length)return h+empty('La tabla está vacía','Juega un partido, apunta el resultado y votad. Los puntos aparecen solos.')+rules;
   const top=(k)=>rows.slice().sort((a,b)=>b[k]-a[k])[0];
   const minPJ=Math.max(1,Math.ceil(Math.max(...rows.map(x=>x.pj))/3));const rated=rows.filter(x=>x.avg!=null&&x.pj>=minPJ).sort((a,b)=>b.avg-a.avg);
-  const aw=[['Líder',rows[0],rows[0].pts+' pts'],...(rated[0]?[['Balón de oro',rated[0],'media '+fmtAvg(rated[0].avg)]]:[]),['Máximo asistente',top('a'),top('a').a+(top('a').a===1?' asistencia':' asistencias')],['Pichichi',top('g'),top('g').g+(top('g').g===1?' gol':' goles')],['Más MVP',top('mvp'),top('mvp').mvp+' MVP'],['Más Muertazos',top('muerto'),top('muerto').muerto+(top('muerto').muerto===1?' vez':' veces')]].filter(a=>a[2]&&!/^0 /.test(a[2]));
-  h+=`<div class="card"><h2>${period!=='todo'?'Premios '+period:'Premios históricos'}</h2><div class="grid2">${aw.map(a=>`<div class="badge"><i class="awi">${({'Líder':'👑','Balón de oro':'🏆','Máximo asistente':'🎯','Pichichi':'⚽','Más MVP':'⭐','Más Muertazos':'☠️'})[a[0]]||'🏅'}</i><div><b>${esc(a[0])}</b><div>${esc(a[1].name)} · ${esc(a[2])}</div></div></div>`).join('')}</div>
+  const AW=[['a','Máximo asistente','🎯',v=>v+(v===1?' asistencia':' asistencias')],['g','Pichichi','⚽',v=>v+(v===1?' gol':' goles')],['mvp','Más MVP','⭐',v=>v+' MVP'],['muerto','Más Muertazos','☠️',v=>v+(v===1?' vez':' veces')]];
+  const aw=AW.map(([k,t,ic,f])=>{const x=top(k);return{k,t,ic,txt:x&&x[k]>0?esc(x.name)+' · '+esc(f(x[k])):'Nadie todavía'}});
+  h+=`<div class="card"><h2>${period!=='todo'?'Premios '+period:'Premios históricos'}</h2><div class="grid2">${aw.map(a=>`<button type="button" class="badge awb" data-act="awrank" data-k="${a.k}" aria-label="Ver la tabla de ${a.t}"><i class="awi">${a.ic}</i><div><b>${a.t}</b><div>${a.txt}</div></div></button>`).join('')}</div><p class="muted" style="margin:10px 0 0;font-size:13px">Toca un premio para ver la tabla completa.</p>
   ${(()=>{const ms=playedMatches().filter(m=>!f||f(m));const k=ms.length?Math.round(ms.reduce((s2,m)=>s2+Math.max((m.teams.a||[]).length,(m.teams.b||[]).length),0)/ms.length):0;const xs=rated.slice(0,k).map(x=>x.id);
     return xs.length?teamPitch(xs,id=>st[id].avg,rated[0]?.id,period!=='todo'?'Equipo ideal '+period:'Equipo ideal histórico',`Los ${xs.length} con mejor media (mínimo ${minPJ} ${minPJ===1?'partido':'partidos'}).`,'★ MEJOR'):''})()}</div>`;
   h+=`<div class="card"><h2>Clasificación</h2><div class="scroll"><table><thead><tr><th>#</th><th>Jugador</th><th class="n">PJ</th><th class="n hide-s">G-E-P</th><th class="n">Gol</th><th class="n hide-s">MVP</th><th class="n">Nota</th><th class="n">Pts</th></tr></thead><tbody>
@@ -979,6 +984,11 @@ document.addEventListener('click',async e=>{
   if(act==='prefs'){prefsOpen=!prefsOpen;return render()}
   if(act==='copycode'){const c=window.GRP?.code||'';try{await navigator.clipboard.writeText(c);toast('Código copiado')}catch(e){toast('Código: '+c)}return}
   if(act==='sharecode'){const c=window.GRP?.code||'';const t=`Únete a ${window.GRP?.name||'nuestro grupo'} en Baradicto con el código ${c}: ${location.origin+location.pathname}`;try{if(navigator.share)return await navigator.share({text:t})}catch(e){return}try{await navigator.clipboard.writeText(t);toast('Invitación copiada')}catch(e){toast(t)}return}
+  if(act==='awrank'){const k=b.dataset.k;const M={a:['Máximo asistente','🎯','Asist.'],g:['Pichichi','⚽','Goles'],mvp:['Más MVP','⭐','MVP'],muerto:['Más Muertazos','☠️','Muertazos']}[k];
+    const yrs=period;const f=period!=='todo'?m=>m.date.startsWith(period):null;const{st}=compute(f);const rs=Object.values(st).filter(x=>x.pj).sort((x,y)=>y[k]-x[k]||x.name.localeCompare(y.name,'es'));
+    const d=document.createElement('div');d.id='msheet';d.innerHTML=`<div class="sheet awsheet" role="dialog" aria-label="${M[0]}"><div class="awhd"><span class="awi2">${M[1]}</span><h3>${M[0]}<small>${period!=='todo'?period:'Histórico'}</small></h3><button type="button" class="xbtn" data-act="closesheet" aria-label="Cerrar">✕</button></div>
+      ${rs.length?`<table><thead><tr><th>#</th><th>Jugador</th><th class="n">PJ</th><th class="n">${M[2]}</th></tr></thead><tbody>${rs.map((x,i)=>`<tr class="${i===0&&x[k]>0?'lead':''}"><td class="pos">${i+1}</td><td>${esc(x.name)}</td><td class="n">${x.pj}</td><td class="n"><b>${x[k]}</b></td></tr>`).join('')}</tbody></table>`:'<p class="muted">Todavía no hay partidos.</p>'}</div>`;
+    d.addEventListener('click',e=>{if(e.target===d)d.remove()});document.body.appendChild(d);return}
   if(act==='feedmore'){feedN=1e9;return render()}
   if(act==='feedless'){feedN=5;return render()}
   if(act==='sharej'){return shareJornada(S.matches[b.dataset.m])}
