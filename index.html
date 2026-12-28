@@ -22,6 +22,8 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}*{touch-action
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
+html{height:100%;overflow:hidden;overscroll-behavior:none}
+body{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:none}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;letter-spacing:.2px}
 .wrap{max-width:760px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
@@ -1047,7 +1049,7 @@ document.addEventListener('focusout',()=>setTimeout(()=>{if(pending)render()},50
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,mid=b.dataset.m,pid=b.dataset.pid;
   if(act==='online'){const ids=ONLINE.length?ONLINE:[meId()].filter(Boolean);const d=document.createElement('div');d.id='msheet';d.innerHTML=`<div class="sheet" role="dialog" aria-label="En línea"><h4 style="margin-top:0"><span class="ondot"></span> En línea ahora · ${ids.length}</h4><ul class="plist">${ids.map(id=>`<li><span class="mini">${photoOf(id)?`<img src="${esc(photoOf(id))}" alt="">`:esc(ini(nm(id)))}</span><b>${esc(nm(id))}${id===meId()?' (tú)':''}</b></li>`).join('')}</ul><button type="button" class="sm" data-act="closesheet" style="width:100%;margin-top:10px">Cerrar</button></div>`;d.addEventListener('click',e=>{if(e.target===d)d.remove()});document.body.appendChild(d);return}
-  if(act==='grupo'){tab='grupo';openMatch=null;openPlayer=null;scrollTo(0,0);return render()}
+  if(act==='grupo'){tab='grupo';openMatch=null;openPlayer=null;document.body.scrollTo(0,0);return render()}
   if(act==='editname'){editName=true;render();setTimeout(()=>$('#nameIn')?.focus(),50);return}
   if(act==='canceln'){editName=false;return render()}
   if(act==='avopen'){avOpen=!avOpen;render();if(avOpen&&notifs().some(n=>n.isNew)&&myUid)await w(()=>db.doc('data/users/'+myUid+'/notif').set({seen:Date.now()}));return}
@@ -1065,19 +1067,19 @@ document.addEventListener('click',async e=>{
   if(act==='feedmore'){feedN=1e9;return render()}
   if(act==='feedless'){feedN=5;return render()}
   if(act==='sharej'){return shareJornada(S.matches[b.dataset.m])}
-  if(act==='tab'){tab=b.dataset.t;openMatch=null;openPlayer=null;scrollTo(0,0);return render()}
-  if(act==='profile'){tab='perfil';openMatch=null;openPlayer=null;scrollTo(0,0);return render()}
+  if(act==='tab'){tab=b.dataset.t;openMatch=null;openPlayer=null;document.body.scrollTo(0,0);return render()}
+  if(act==='profile'){tab='perfil';openMatch=null;openPlayer=null;document.body.scrollTo(0,0);return render()}
   if(act==='pushon'){const ok=await window.Shim?.enablePush?.();toast(ok?'¡Avisos activados!':'No se pudieron activar');return render()}
   if(act==='logout')return window.Shim?.logout?.();
   if(act==='leave'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='¿Seguro? Toca otra vez';return}return window.Shim?.leave?.()}
   if(act==='delacct'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='¿Seguro? Se borra tu cuenta. Toca otra vez';return}return window.Shim?.deleteAccount?.()}
   if(act==='kick'){if(!isAdmin())return;const x=S.players[pid];if(!x)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Pulsa otra vez para borrar a '+x.name;return}
     const ok=x.uid?await window.Shim?.removeMember?.(x.uid,pid):await w(()=>db.doc('players/'+pid).delete());if(ok!==false){toast(x.name+' ya no está en el grupo');feed(x.name+' ha salido del grupo');if(openPlayer===pid){openPlayer=null;render()}}return}
-  if(act==='whoami'){claimOpen=!claimOpen||tab!=='inicio';tab='inicio';openMatch=null;scrollTo(0,0);return render()}
+  if(act==='whoami'){claimOpen=!claimOpen||tab!=='inicio';tab='inicio';openMatch=null;document.body.scrollTo(0,0);return render()}
   if(act==='new'){showNew=!showNew;tab='partidos';openMatch=null;return render()}
-  if(act==='open'){tab='partidos';openMatch=mid;scrollTo(0,0);return render()}
+  if(act==='open'){tab='partidos';openMatch=mid;document.body.scrollTo(0,0);return render()}
   if(act==='back'){openMatch=null;openPlayer=null;return render()}
-  if(act==='player'){tab='jugadores';openPlayer=pid;scrollTo(0,0);return render()}
+  if(act==='player'){tab='jugadores';openPlayer=pid;document.body.scrollTo(0,0);return render()}
   if(act==='per'){period=b.dataset.p;return render()}
   if(act==='claim'){if(!myUid)return toast('No se te puede identificar en esta vista');const old=meId();
     if(old&&old!==pid)await w(()=>db.doc('players/'+old).update({uid:null}));
@@ -1105,7 +1107,7 @@ document.addEventListener('click',async e=>{
       if(m&&!m.closed){const ps=[...(m.teams.a||[]),...(m.teams.b||[])].filter(p=>S.players[p]);const vs=new Set(votesOf(mid).map(v=>v.voter));vs.add(me);
         if(ps.every(p=>vs.has(p)))await publishScores(mid)}render()}return}
   if(act==='close'){const m=S.matches[mid];if(!ownOk(m))return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='¿Seguro? Ya no contará quien falte por votar';return}await publishScores(mid);return}
-  if(act==='bell'){tab='avisos';openMatch=null;openPlayer=null;scrollTo(0,0);render();if(notifs().some(n=>n.isNew)&&myUid)await w(()=>db.doc('data/users/'+myUid+'/notif').set({seen:Date.now()}));return}
+  if(act==='bell'){tab='avisos';openMatch=null;openPlayer=null;document.body.scrollTo(0,0);render();if(notifs().some(n=>n.isNew)&&myUid)await w(()=>db.doc('data/users/'+myUid+'/notif').set({seen:Date.now()}));return}
   if(act==='del'){if(!ownOk(S.matches[mid]))return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='¿Seguro? Toca otra vez para borrarlo';b.style.borderColor='var(--bad)';b.style.color='var(--bad)';return}
     if(await w(()=>db.doc('matches/'+mid).delete(),'Partido borrado')){openMatch=null;render()}return}
   if(act==='medit'){if(!ownOk(S.matches[mid]))return;editMatch=editMatch===mid?null:mid;return render()}
