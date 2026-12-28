@@ -82,6 +82,9 @@ label{font-size:14px;color:var(--mute);display:block;margin-bottom:4px}
 .pitchW.ideal{aspect-ratio:340/440;max-width:400px;margin:6px auto 14px;box-shadow:0 14px 30px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,215,90,.25)}
 .fut.pc.ideal{filter:drop-shadow(0 0 3px rgba(255,215,90,.6)) drop-shadow(0 6px 6px rgba(0,0,0,.45))}
 .fut.pc.ideal .tb{background:var(--gold);color:#2a1f5c}
+.refrow{display:flex;align-items:center;gap:10px;margin:4px 0 10px}.refrow label{white-space:nowrap;font-weight:700}.refrow select{flex:1;min-width:0}
+.fut.pc.tr{filter:drop-shadow(0 0 3px #ffd400) drop-shadow(0 6px 6px rgba(0,0,0,.45))}
+.fut.pc .refb{position:absolute;z-index:4;left:50%;top:83%;transform:translateX(-50%);font:800 13cqw/1 "Barlow Condensed",sans-serif;padding:1.5cqw 4cqw;border-radius:6cqw;background:#ffd400;color:#111}
 .pitchW .fld{position:absolute;inset:0;width:100%;height:100%}
 .tlab{position:absolute;left:5%;z-index:1;font:800 13px/1 "Barlow Condensed";letter-spacing:.5px;text-transform:uppercase;padding:4px 8px;border-radius:999px}
 .tlab.b{top:calc(50% - 26px);background:rgba(255,255,255,.92);color:#123}.tlab.a{top:calc(50% + 8px);background:#ff7a1a;color:#1b0c00}
@@ -583,7 +586,9 @@ function pitch(m){
    <image href="icons/crest-grass.png" x="110" y="245" width="120" height="111" preserveAspectRatio="none"/><rect x="110" y="245" width="120" height="111" fill="url(#mw)" mask="url(#cm)"/>
    <rect width="340" height="600" fill="url(#fv)"/></svg>`;
   const sa=m.status==='played'?` · ${esc(m.score.a)}`:'',sb=m.status==='played'?` · ${esc(m.score.b)}`:'';
-  return`<div class="pitchW" role="group" aria-label="Alineación de los dos equipos">${field}<span class="tlab b">Equipo B${sb}</span><span class="tlab a">Equipo A${sa}</span>${side(m.teams.b||[],false,'b')}${side(m.teams.a||[],true,'a')}</div>`;
+  const refW=Math.min(slots((m.teams.a||[]).length,true).w,slots((m.teams.b||[]).length,false).w,15);
+  const refC=m.ref&&S.players[m.ref]?card(m.ref,{x:100-refW/2-2.5,y:50},refW,'r').replace('Equipo R','árbitro').replace('</button>','<span class="refb">ÁRB</span></button>').replace(/<span class="tb">[^<]*<\/span>/,''):'';
+  return`<div class="pitchW" role="group" aria-label="Alineación de los dos equipos">${field}<span class="tlab b">Equipo B${sb}</span><span class="tlab a">Equipo A${sa}</span>${side(m.teams.b||[],false,'b')}${side(m.teams.a||[],true,'a')}${refC}</div>`;
 }
 
 /* ---------- vistas ---------- */
@@ -656,6 +661,8 @@ function vMatch(m){
   h+=`<div class="card"><h2>Equipos</h2>`;
   if(!played&&!own)h+=`<p class="muted">Los equipos los hace ${esc(nm(m.createdBy))}, que creó el partido.</p>`;
   if(!played&&own)h+=`<div class="row" style="margin-bottom:8px"><button data-act="teams" data-mode="sorteo" data-m="${esc(m.id)}" ${g.length<2?'disabled':''}>Sorteo</button><button class="pri" data-act="teams" data-mode="nivel" data-m="${esc(m.id)}" ${g.length<2?'disabled':''}>Equilibrados por nivel</button></div><p class="muted">${hasHist?'Equilibrados usa la media de cada uno y las parejas que mejor funcionan.':'Hasta que haya votaciones, los equilibrados salen casi a sorteo.'}${g.length<2?' Hacen falta al menos 2 apuntados.':''}</p>`;
+  if(!played&&own)h+=`<div class="refrow"><label for="refSel">🟨 Árbitro</label><select id="refSel" data-ref="${esc(m.id)}"><option value="">Sin árbitro</option>${Object.entries(S.players).sort((a,b)=>a[1].name.localeCompare(b[1].name,'es')).map(([id,p])=>`<option value="${esc(id)}" ${m.ref===id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>`;
+  else if(m.ref&&S.players[m.ref])h+=`<p class="muted" style="margin:0 0 8px">🟨 Árbitro: <b>${esc(nm(m.ref))}</b></p>`;
   if(m.teams){
     h+=pitch(m)+`<div class="teams"><div class="team a"><b>Equipo A${played?' · '+esc(m.score.a):''}</b>${(m.teams.a||[]).map(p=>`<span class="chip" data-act="move" data-pid="${esc(p)}">${esc(nm(p))}</span>`).join('')}</div><div class="team"><b>Equipo B${played?' · '+esc(m.score.b):''}</b>${(m.teams.b||[]).map(p=>`<span class="chip" data-act="move" data-pid="${esc(p)}">${esc(nm(p))}</span>`).join('')}</div></div>${played?'':own?'<p class="muted">Toca a un jugador para cambiarlo de equipo. El de la portería es solo para el dibujo: rotáis.</p>':'<p class="muted">El de la portería es solo para el dibujo: rotáis.</p>'}`;
   }
@@ -815,6 +822,9 @@ function h2h(x,st,pairs){const others=Object.values(st).filter(o=>o.id!==x.id).s
   h+=`<div class="h2h"><div class="h2hh"><b>${esc(x.name)}</b><span>vs</span><b>${esc(y.name)}</b></div>${rows.map(([k,a,b,na,nb])=>`<div class="h2hr"><span class="${na>nb?'win':''}">${a}</span><i>${k}</i><span class="${nb>na?'win':''}">${b}</span></div>`).join('')}</div>
   <p style="margin-top:10px">${o.vs?`En contra: <b>${o.vs}</b> ${o.vs===1?'partido':'partidos'}. ${esc(x.name)} ganó <b>${o.vw}</b>, ${esc(y.name)} ganó <b>${o2.vw}</b>${o.vs-o.vw-o2.vw>0?` y empataron <b>${o.vs-o.vw-o2.vw}</b>`:''}.`:'Todavía no han jugado en contra.'}<br>${o.with?`Juntos: <b>${o.with}</b> ${o.with===1?'partido':'partidos'}, ganaron <b>${o.ww}</b>.`:'Todavía no han jugado en el mismo equipo.'}</p>`;
   return h}
+document.addEventListener('change',async e=>{const mid=e.target.dataset?.ref;if(mid===undefined)return;const m=S.matches[mid];if(!m||!ownOk(m))return;const r=e.target.value||null;e.target.blur();
+  const up={ref:r};if(r&&m.teams)up.teams={a:(m.teams.a||[]).filter(p=>p!==r),b:(m.teams.b||[]).filter(p=>p!==r)};
+  await w(()=>db.doc('matches/'+mid).update(up),r?nm(r)+' será el árbitro':'Sin árbitro')});
 document.addEventListener('change',e=>{if(e.target.dataset?.sort){sortBy=e.target.value;e.target.blur();return render()}});
 document.addEventListener('change',e=>{if(!e.target.dataset?.h2h)return;h2hWith=e.target.value||null;e.target.blur();render()});
 
@@ -1099,7 +1109,7 @@ document.addEventListener('click',async e=>{
     if(await w(()=>db.doc('matches/'+mid).update({rsvp:{[me]:v}}))&&v!==was){feed(nm(me)+(v==='yes'?' se apunta':v==='no'?' no va':' está en duda')+' para el '+fdate(m.date),{type:'rsvp',mid,by:me});shortCheck(m,me,was,v,me)}return}
   if(act==='rsvpfor'){const me=need();if(!me||!isAdmin())return;const m=S.matches[mid];const v=b.dataset.v;
     const was=m?.rsvp?.[pid];if(await w(()=>db.doc('matches/'+mid).update({rsvp:{[pid]:v}}))&&v!==was&&!shortCheck(m,pid,was,v,me))feed(nm(me)+(v==='yes'?' apunta a ':v==='no'?' borra a ':' pone en duda a ')+nm(pid)+' para el '+fdate(m.date),{type:'rsvp',mid,by:me});return}
-  if(act==='teams'){const me=need();if(!me)return;const m=S.matches[mid];if(!ownOk(m))return;const t=makeTeams(going(m),b.dataset.mode);
+  if(act==='teams'){const me=need();if(!me)return;const m=S.matches[mid];if(!ownOk(m))return;const t=makeTeams(going(m).filter(p=>p!==m.ref),b.dataset.mode);
     if(await w(()=>db.doc('matches/'+mid).update({teams:{a:t.a,b:t.b},status:'teams'}),'Equipos hechos'))feed('Ya están los equipos del '+fdate(m.date)+(b.dataset.mode==='sorteo'?' (a sorteo)':' (equilibrados)')+'. ¡Mira en cuál te ha tocado!',{type:'teams',mid,by:me});return}
   if(act==='move'){const m=S.matches[openMatch];if(!m||!m.teams||m.status==='played')return;if(!ownOk(m))return;const a=(m.teams.a||[]).slice(),bb=(m.teams.b||[]).slice();
     if(a.includes(pid)){a.splice(a.indexOf(pid),1);bb.push(pid)}else{bb.splice(bb.indexOf(pid),1);a.push(pid)}
