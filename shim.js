@@ -102,23 +102,25 @@ const normN=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u0
 async function ensurePlayer(g){
   const{data,error}=await sb.from('docs').select('id,data').eq('group_id',g.id).eq('col','players');if(error)throw error;
   const uid=session.user.id;if((data||[]).some(r=>r.data?.uid===uid))return true;
-  const free=(data||[]).filter(r=>!r.data?.uid).map(r=>({id:r.id,name:r.data?.name||''}));
+  const free=(data||[]).filter(r=>!r.data?.uid).map(r=>({id:r.id,name:r.data?.name||'',photo:r.data?.photo||'',tier:r.data?.look?.tier||''}));
   if(!free.length){const{error:e2}=await sb.rpc('create_my_player',{g:g.id,n:profile?.name||''});if(e2)throw e2;return true}
   const me=normN(profile?.name);free.sort((a,b)=>(normN(b.name)===me)-(normN(a.name)===me)||a.name.localeCompare(b.name));
   showPick(g,free);return false}
 function showPick(g,free,msg){
-  gate(`<h2>¿Ya tienes ficha en ${esc(g.name)}?</h2><p class="muted">El administrador puede haberte creado antes. Si ves tu nombre, tócalo. Si no, crea tu ficha.</p>
-  <p class="muted" style="font-weight:600">Solo se elige ahora: luego no se puede cambiar.</p>
-  <div id="pkList">${free.map(x=>`<button class="pickp" data-p="${esc(x.id)}" data-n="${esc(x.name)}" style="width:100%;margin:4px 0;display:flex;justify-content:space-between"><span>${esc(x.name)}</span><span class="muted">Soy yo</span></button>`).join('')}</div>
-  <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
-  <form id="gMine"><label for="gMN">No estoy en la lista: crear mi ficha</label><input id="gMN" maxlength="24" required value="${esc(profile?.name||'')}"><button class="pri">Crear mi ficha</button></form>
+  const ok=p=>typeof p==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p);
+  const tierCls=t=>({gold:'',silver:'silver',bronze:'bronze',elite:'elite',motm:'motm',dead:'dead'})[t]??'new';
+  const card=x=>`<button type="button" class="fut pickp ${tierCls(x.tier)}" data-p="${esc(x.id)}" data-n="${esc(x.name)}" aria-label="Soy ${esc(x.name)}"><div class="sh"></div><div class="rt"><div class="ovr na">—</div><div class="lb">MEDIA</div></div><div class="av">${ok(x.photo)?`<img src="${x.photo}" alt="">`:`<span class="ini">${esc((x.name||'?').trim().charAt(0).toUpperCase())}</span>`}</div><div class="nm">${esc(x.name)}</div><span class="pkok">Toca otra vez para confirmar</span></button>`;
+  gate(`<h2>Elige tu jugador</h2><p class="muted">Si el administrador ya te había creado, busca tu carta y tócala dos veces para confirmar. Solo se elige ahora: después no se puede cambiar.</p>
+  <div id="pkList" class="cards pkcards">${free.map(card).join('')}</div>
+  <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+  <form id="gMine"><h3 style="margin:0 0 4px">¿No estás aquí?</h3><p class="muted" style="margin:0 0 10px">Crea ahora tu perfil: escribe tu nombre y entra al grupo.</p><label for="gMN">Tu nombre</label><input id="gMN" maxlength="24" required value="${esc(profile?.name||'')}"><button class="pri" style="margin-top:8px;width:100%">Crear mi perfil</button></form>
   <p class="err" id="gErr">${esc(msg||'')}</p><button class="sm" id="gBackG">Volver</button>`);
   pickCtx={g,free}}
 let pickCtx=null;
 document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t||!pickCtx)return;
   if(t.id==='gBackG'){pickCtx=null;group=null;return showGroups()}
   if(!t.classList.contains('pickp'))return;
-  if(t.dataset.sure!=='1'){document.querySelectorAll('.pickp').forEach(b=>{b.dataset.sure='';b.classList.remove('pri');b.lastElementChild.textContent='Soy yo'});t.dataset.sure='1';t.classList.add('pri');t.lastElementChild.textContent='Toca otra vez para confirmar';return}
+  if(t.dataset.sure!=='1'){document.querySelectorAll('.pickp').forEach(b=>{b.dataset.sure='';b.classList.remove('sel')});t.dataset.sure='1';t.classList.add('sel');return}
   t.disabled=true;const{data,error}=await sb.rpc('claim_player',{g:pickCtx.g.id,p:t.dataset.p});
   if(error||!data)return showPick(pickCtx.g,pickCtx.free.filter(x=>x.id!==t.dataset.p),'Esa ficha ya la ha cogido otra persona.');
   pickCtx=null;afterAuth()},true);
