@@ -707,8 +707,8 @@ function vTabla(){
   let h=`<div class="seg">${[['todo','Histórico'],...yrs.map(v=>[v,v])].map(([k,t])=>`<button class="sm ${period===k?'on':''}" data-act="per" data-p="${k}">${t}</button>`).join('')}</div>`;
   const rules=`<div class="card" id="reglas"><h2>Cómo se puntúa</h2>
   <h3 class="rh">1 · Tu nota de cada partido</h3>
-  <div class="rbar"><div class="rv"><b>80%</b><span>Lo que te votan</span><small>del 1 al 10</small></div><div class="rf"><b>20%</b><span>Lo que haces</span><small>del 0 al 10</small></div></div>
-  <p class="rsub">Lo que haces en el campo suma (máximo 10):</p>
+  <div class="rbar"><div class="rv"><b>80%</b><span>Lo que te votan</span><small>del 1 al 10</small></div><div class="rf"><b>20%</b><span>Estadísticas</span><small>del 0 al 10</small></div></div>
+  <p class="rsub">Las estadísticas suman (máximo 10):</p>
   <div class="rchips">${[['⚽','Gol','+2'],['🎯','Asistencia','+1'],['✅','Ganar','+3'],['🤝','Empatar','+1,5'],['⭐','MVP','+2']].map(([i,t,v])=>`<div><i>${i}</i><span>${t}</span><b>${v}</b></div>`).join('')}</div>
   <div class="rex"><span class="muted">Ejemplo</span><div class="reqn"><span>Te votan <b>9</b></span><span>3 goles, 1 asist., ganas y MVP → <b>10</b></span></div><div class="reqr">9 × 0,8 + 10 × 0,2 = <b>9,2</b></div></div>
   <h3 class="rh">2 · Tu carta</h3>
