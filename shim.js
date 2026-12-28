@@ -141,6 +141,7 @@ async function afterAuth(){
   group=g;LS.set('grupo',g.id);
   try{if(!(await ensurePlayer(g)))return}catch(e){return showLogin('No se puede conectar. Revisa tu conexión.')}
   window.GRP={id:g.id,name:g.name,code:g.code,isOwner:!!g.is_owner};
+  {const ps=pushState();if((ps==='default'||ps==='ios')&&!LS.get('pushAsked')){await askPush(ps);}}
   $('#gate').hidden=true;
   started=true;
   sb.channel('docs-'+g.id).on('postgres_changes',{event:'*',schema:'public',table:'docs',filter:'group_id=eq.'+g.id},pl=>bump((pl.new&&pl.new.col)||(pl.old&&pl.old.col))).subscribe();
@@ -186,6 +187,15 @@ async function pushBar(){
 }
 
 /* ---------- arranque ---------- */
+function askPush(ps){return new Promise(res=>{
+  const done=()=>{LS.set('pushAsked','1');res()};
+  gate(ps==='ios'?`<h2>🔔 Activa las notificaciones</h2><p class="muted">Para que te avisen de partidos, equipos y votaciones, en iPhone hay que abrir Baradicto desde la pantalla de inicio:</p><ol style="padding-left:20px;line-height:1.6"><li>En Safari, toca <b>Compartir</b></li><li>Elige <b>Añadir a pantalla de inicio</b></li><li>Abre Baradicto desde el icono y actívalas</li></ol><button class="pri" id="pkOk" style="width:100%">Entendido</button>`
+    :`<h2>🔔 Activa las notificaciones</h2><p class="muted">Te avisaremos cuando se cree un partido, cuando falte gente, cuando se hagan los equipos y cuando toque votar. Puedes elegir cuáles en tu perfil.</p><button class="pri" id="pkOn" style="width:100%">Activar notificaciones</button><button class="sm" id="pkNo" style="width:100%;margin-top:8px">Ahora no</button><p class="err" id="pkErr"></p>`);
+  const on=$('#pkOn'),no=$('#pkNo'),ok=$('#pkOk');
+  if(ok)ok.onclick=done;if(no)no.onclick=done;
+  if(on)on.onclick=async()=>{on.disabled=true;on.textContent='Activando…';let r=false;try{r=await subscribe()}catch(e){}
+    if(r||Notification.permission!=='default')return done();on.disabled=false;on.textContent='Activar notificaciones';$('#pkErr').textContent='No se han podido activar. Puedes hacerlo luego desde tu perfil.'};
+})}
 function pushState(){if(!('serviceWorker' in navigator)||!CFG.vapid)return'none';if(isIOS&&!standalone)return'ios';if(!('PushManager' in window)||!('Notification' in window))return'none';return Notification.permission}
 let presCh=null;
 window.Shim={groups:()=>showGroups(),
