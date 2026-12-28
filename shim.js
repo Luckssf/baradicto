@@ -97,6 +97,35 @@ document.addEventListener('click',async e=>{
   if(t.classList.contains('pick')){if(group&&t.dataset.g===group.id){$('#gate').hidden=true;return}LS.set('grupo',t.dataset.g);location.reload()}
 },true);
 
+/* ---------- elegir tu ficha al entrar en un grupo (solo una vez) ---------- */
+const normN=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+async function ensurePlayer(g){
+  const{data,error}=await sb.from('docs').select('id,data').eq('group_id',g.id).eq('col','players');if(error)throw error;
+  const uid=session.user.id;if((data||[]).some(r=>r.data?.uid===uid))return true;
+  const free=(data||[]).filter(r=>!r.data?.uid).map(r=>({id:r.id,name:r.data?.name||''}));
+  if(!free.length){const{error:e2}=await sb.rpc('create_my_player',{g:g.id,n:profile?.name||''});if(e2)throw e2;return true}
+  const me=normN(profile?.name);free.sort((a,b)=>(normN(b.name)===me)-(normN(a.name)===me)||a.name.localeCompare(b.name));
+  showPick(g,free);return false}
+function showPick(g,free,msg){
+  gate(`<h2>¿Ya tienes ficha en ${esc(g.name)}?</h2><p class="muted">El administrador puede haberte creado antes. Si ves tu nombre, tócalo. Si no, crea tu ficha.</p>
+  <p class="muted" style="font-weight:600">Solo se elige ahora: luego no se puede cambiar.</p>
+  <div id="pkList">${free.map(x=>`<button class="pickp" data-p="${esc(x.id)}" data-n="${esc(x.name)}" style="width:100%;margin:4px 0;display:flex;justify-content:space-between"><span>${esc(x.name)}</span><span class="muted">Soy yo</span></button>`).join('')}</div>
+  <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+  <form id="gMine"><label for="gMN">No estoy en la lista: crear mi ficha</label><input id="gMN" maxlength="24" required value="${esc(profile?.name||'')}"><button class="pri">Crear mi ficha</button></form>
+  <p class="err" id="gErr">${esc(msg||'')}</p><button class="sm" id="gBackG">Volver</button>`);
+  pickCtx={g,free}}
+let pickCtx=null;
+document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t||!pickCtx)return;
+  if(t.id==='gBackG'){pickCtx=null;group=null;return showGroups()}
+  if(!t.classList.contains('pickp'))return;
+  if(t.dataset.sure!=='1'){document.querySelectorAll('.pickp').forEach(b=>{b.dataset.sure='';b.classList.remove('pri');b.lastElementChild.textContent='Soy yo'});t.dataset.sure='1';t.classList.add('pri');t.lastElementChild.textContent='Toca otra vez para confirmar';return}
+  t.disabled=true;const{data,error}=await sb.rpc('claim_player',{g:pickCtx.g.id,p:t.dataset.p});
+  if(error||!data)return showPick(pickCtx.g,pickCtx.free.filter(x=>x.id!==t.dataset.p),'Esa ficha ya la ha cogido otra persona.');
+  pickCtx=null;afterAuth()},true);
+document.addEventListener('submit',async e=>{if(e.target.id!=='gMine')return;e.preventDefault();e.stopImmediatePropagation();const n=$('#gMN').value.trim();if(!n||!pickCtx)return;
+  if(pickCtx.free.some(x=>normN(x.name)===normN(n)))return showPick(pickCtx.g,pickCtx.free,'Ya hay una ficha con ese nombre. Si eres tú, tócala arriba; si no, pon otro nombre o mote.');
+  const{error}=await sb.rpc('create_my_player',{g:pickCtx.g.id,n});if(error)return showPick(pickCtx.g,pickCtx.free,'No se pudo crear. Inténtalo otra vez.');pickCtx=null;afterAuth()},true);
+
 async function loadGroups(){const{data,error}=await sb.rpc('my_groups');if(error)throw error;groups=data||[]}
 async function afterAuth(){
   try{
@@ -108,6 +137,7 @@ async function afterAuth(){
   if(!g)return showGroups();
   if(started){if(g.id!==group.id){LS.set('grupo',g.id);location.reload()}else $('#gate').hidden=true;return}
   group=g;LS.set('grupo',g.id);
+  try{if(!(await ensurePlayer(g)))return}catch(e){return showLogin('No se puede conectar. Revisa tu conexión.')}
   window.GRP={id:g.id,name:g.name,code:g.code,isOwner:!!g.is_owner};
   $('#gate').hidden=true;
   started=true;

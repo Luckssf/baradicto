@@ -204,6 +204,7 @@ body.in-chat #pushBar{display:none}
 .recbar .dot{width:12px;height:12px;border-radius:50%;background:var(--bad);animation:blink 1s infinite;flex:none}
 @keyframes blink{50%{opacity:.2}}
 #viewer{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.94);display:grid;place-items:center;padding:calc(env(safe-area-inset-top,0px) + 10px) 10px calc(env(safe-area-inset-bottom,0px) + 10px)}#viewer img{max-width:100%;max-height:100%;border-radius:6px}
+.pickp.pri .muted{color:#fff;opacity:.9}
 #gate{position:fixed;inset:0;z-index:30;background:radial-gradient(120% 80% at 100% 0%,#7a5cf0 0%,transparent 55%),linear-gradient(160deg,#4b33a8,#140f2b);display:grid;place-items:center;padding:max(5vw,16px);padding-top:calc(env(safe-area-inset-top,0px) + 24px);overflow-y:auto}
 #gate .box{background:var(--card);color:var(--ink);border-radius:24px;padding:22px;width:min(420px,100%);box-shadow:0 16px 40px rgba(0,0,0,.35)}
 #gate h1{font:800 44px/1 "Barlow Condensed",sans-serif;color:#fff;text-align:center;margin:0 0 18px}
@@ -509,7 +510,7 @@ function vJugadores(){
   if(openPlayer&&st[openPlayer])return vPlayer(st[openPlayer],st,pairs,infos);
   const xs=Object.values(st).map(x=>({...x,tr:trend(x.id,infos)})).sort((a,b)=>(b.ovr??0)-(a.ovr??0)||a.name.localeCompare(b.name));
   if(!xs.length)return empty('Todavía no hay jugadores','Cada uno se añade desde Inicio con su nombre.',`<button class="pri" data-act="tab" data-t="inicio">Ir a Inicio</button>`);
-  return`<div class="card"><h2>La plantilla</h2><p class="muted">La media sale de las notas que os ponéis: sube o baja cada domingo.</p>${isAdmin()?'<p class="muted" style="margin-bottom:0">Como administrador, toca a un jugador para borrarlo del grupo.</p>':''}</div><div class="cards">${xs.map(x=>futCard(x)).join('')}</div>
+  return`<div class="card"><h2>La plantilla</h2><p class="muted">La media sale de las notas que os ponéis: sube o baja cada domingo.</p>${isAdmin()?'<form id="fAddP" class="row" style="margin-top:10px"><input id="pName" maxlength="24" placeholder="Nombre de alguien sin la app" autocomplete="off" style="flex:1 1 180px"><button class="pri">Añadir jugador</button></form><p class="muted" style="margin-bottom:0">Solo tú, como administrador, puedes añadir jugadores. Cuando esa persona entre con su cuenta, podrá elegir su ficha. Para borrar a alguien, toca su carta.</p>':''}</div><div class="cards">${xs.map(x=>futCard(x)).join('')}</div>
 `;
 }
 function vPlayer(x,st,pairs,infos){
