@@ -205,6 +205,17 @@ tr.lead .pos{color:var(--gold)}
 .actv{margin-top:16px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card2);display:flex;flex-direction:column;gap:2px}
 .actv b{font-size:15px;color:var(--mute)}.actv span{font-size:13px;color:var(--mute)}
 .actv.on{border-color:rgba(53,208,127,.5);background:rgba(53,208,127,.1)}.actv.on b{color:#35d07f}
+.rh{margin:18px 0 8px;font-size:17px}.rsub{margin:10px 0 6px;font-size:14px}
+.rbar{display:grid;grid-template-columns:3fr 1.4fr;border-radius:14px;overflow:hidden;color:#fff;text-align:center}
+.rbar>div{padding:10px 6px;display:flex;flex-direction:column;gap:1px;min-width:0}.rbar b{font:800 26px/1 "Barlow Condensed",sans-serif}.rbar span{font-size:13px;font-weight:600}.rbar small{font-size:11px;opacity:.75}
+.rv{background:linear-gradient(160deg,#5b3fc4,#3a2a86)}.rf{background:linear-gradient(160deg,#e2b13c,#a5761a);color:#2a1d00}
+.rchips{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}
+.rchips div{display:flex;align-items:center;gap:6px;padding:8px;border-radius:12px;background:var(--card2);border:1px solid var(--line);min-width:0}
+.rchips i{font-style:normal}.rchips span{flex:1;font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rchips b{font:800 17px "Barlow Condensed",sans-serif;color:#35d07f}.rchips b.neg{color:var(--bad)}
+.rex{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px dashed var(--line)}.reqn{display:flex;flex-direction:column;gap:2px;font-size:14px;margin:4px 0}.reqr{font:700 18px "Barlow Condensed",sans-serif}.reqr b{color:var(--gold);font-size:22px}
+.rtiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}
+.rtiers div{padding:10px 4px;border-radius:10px;font:800 16px "Barlow Condensed",sans-serif;display:flex;flex-direction:column}.rtiers small{font:500 11px Barlow,sans-serif;opacity:.8}
+.rtiers .bronze{background:linear-gradient(160deg,#ffd9b8,#cd8a5c);color:#2a1206}.rtiers .silver{background:linear-gradient(160deg,#fff,#aeb8c1);color:#1c252c}.rtiers .gold{background:linear-gradient(160deg,#fff3c4,#e2b13c);color:#2a1d00}.rtiers .elite{background:linear-gradient(160deg,#7b5cff,#3a2a86);color:#ffe28a}
 .sortrow{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:-6px 0 14px}.sortrow label{color:var(--mute);font-size:14px;white-space:nowrap}.sortrow select{width:auto;min-width:150px}
 .clubhd{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 18px}
 .clubhd img{width:64px;height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
@@ -436,10 +447,15 @@ function voterWeights(){
 function matchInfo(m,wts){
   const vs=revealed(m)?votesOf(m.id):[],avg={},mv={},mu={};const acc={};
   for(const v of vs){const wt=wts[v.voter]??1;for(const t in v.ratings||{}){const a=acc[t]=acc[t]||{s:0,w:0};a.s+=v.ratings[t]*wt;a.w+=wt}if(v.mvp)mv[v.mvp]=(mv[v.mvp]||0)+1;if(v.muerto)mu[v.muerto]=(mu[v.muerto]||0)+1}
-  for(const t in acc)avg[t]=acc[t].s/acc[t].w;
+  const vavg={};for(const t in acc)vavg[t]=acc[t].s/acc[t].w;Object.assign(avg,vavg);
   const top=o=>{let b=null;for(const k in o)if(!b||o[k]>o[b]||(o[k]===o[b]&&(avg[k]||0)>(avg[b]||0)))b=k;return b};
   const bot=o=>{let b=null;for(const k in o)if(!b||o[k]>o[b]||(o[k]===o[b]&&(avg[k]||10)<(avg[b]||10)))b=k;return b};
-  return{avg,mvp:top(mv),muerto:bot(mu),mvpV:mv,muV:mu,n:vs.length,voters:new Set(vs.map(v=>v.voter))};
+  const mvp=top(mv),muerto=bot(mu),field={};
+  // Nota del partido: 80% lo que te votan + 20% lo que haces en el campo (sobre 10)
+  for(const t in vavg){const sd=sideOf(m,t);let f=2*(+m.goals?.[t]||0)+(+m.assists?.[t]||0)+(t===mvp?2:0);
+    if(sd&&m.score){const a=+m.score[sd],o=+m.score[sd==='a'?'b':'a'];if(a>o)f+=3;else if(a===o)f+=1.5}
+    field[t]=Math.min(10,f);avg[t]=Math.round((vavg[t]*.8+field[t]*.2)*100)/100}
+  return{avg,vavg,field,mvp,muerto,mvpV:mv,muV:mu,n:vs.length,voters:new Set(vs.map(v=>v.voter))};
 }
 function ptsFor(m,p,info){
   const s=sideOf(m,p);if(!s)return 0;const mine=+m.score[s],oth=+m.score[s==='a'?'b':'a'];
@@ -683,7 +699,19 @@ function vTabla(){
   const{st,wts}=compute(f);
   const rows=Object.values(st).sort((a,b)=>b.pts-a.pts||b.w-a.w||b.g-a.g||a.name.localeCompare(b.name,'es'));
   let h=`<div class="seg">${[['todo','Histórico'],...yrs.map(v=>[v,v])].map(([k,t])=>`<button class="sm ${period===k?'on':''}" data-act="per" data-p="${k}">${t}</button>`).join('')}</div>`;
-  const rules=`<div class="card" id="reglas"><h2>Cómo se puntúa</h2><div class="scroll"><table><tbody>${[['Jugar el partido','+1'],['Ganar','+3'],['Empatar','+1'],['Cada gol','+2'],['Cada asistencia','+1'],['MVP del día','+5'],['Muertazo del día','−2'],['Nota media de 7','+2'],['Nota media de 4','−3']].map(r=>`<tr><td>${r[0]}</td><td class="n"><b>${r[1]}</b></td></tr>`).join('')}</tbody></table></div><h3>Las notas</h3><p>Al acabar, cada jugador puntúa a los demás del 1 al 10, de forma anónima y sin votarse a sí mismo, y elige MVP y muertazo. Las notas salen cuando han votado todos o, como mucho, 1 hora después de apuntar el resultado. Una media de 6 no suma ni resta; por encima suma y por debajo resta. Si alguien puntúa siempre muy distinto al resto, sus votos cuentan menos.</p><h3>La carta</h3><p>La media de la carta sale de todas tus notas: con un 6 de media tienes 75, con un 8, 85. Oro desde 80, plata desde 70 y bronce por debajo.</p><h3>Los equipos</h3><p>Sorteo los hace al azar. Equilibrados reparte según la media de cada uno y las parejas que más ganan juntas.</p></div>`;
+  const rules=`<div class="card" id="reglas"><h2>Cómo se puntúa</h2>
+  <h3 class="rh">1 · Tu nota de cada partido</h3>
+  <div class="rbar"><div class="rv"><b>80%</b><span>Lo que te votan</span><small>del 1 al 10</small></div><div class="rf"><b>20%</b><span>Lo que haces</span><small>del 0 al 10</small></div></div>
+  <p class="rsub">Lo que haces en el campo suma (máximo 10):</p>
+  <div class="rchips">${[['⚽','Gol','+2'],['🎯','Asistencia','+1'],['✅','Ganar','+3'],['🤝','Empatar','+1,5'],['⭐','MVP','+2']].map(([i,t,v])=>`<div><i>${i}</i><span>${t}</span><b>${v}</b></div>`).join('')}</div>
+  <div class="rex"><span class="muted">Ejemplo</span><div class="reqn"><span>Te votan <b>9</b></span><span>3 goles, 1 asist., ganas y MVP → <b>10</b></span></div><div class="reqr">9 × 0,8 + 10 × 0,2 = <b>9,2</b></div></div>
+  <h3 class="rh">2 · Tu carta</h3>
+  <p class="rsub">Es la media de todas tus notas.</p>
+  <div class="rtiers"><div class="bronze">Bronce<small>menos de 6</small></div><div class="silver">Plata<small>desde 6</small></div><div class="gold">Oro<small>desde 7</small></div><div class="elite">Élite<small>desde 8</small></div></div>
+  <h3 class="rh">3 · Puntos de la tabla</h3>
+  <div class="rchips">${[['👟','Jugar','+1'],['✅','Ganar','+3'],['🤝','Empatar','+1'],['⚽','Gol','+2'],['🎯','Asistencia','+1'],['⭐','MVP','+5'],['☠️','Muertazo','−2']].map(([i,t,v])=>`<div><i>${i}</i><span>${t}</span><b class="${v.startsWith('−')?'neg':''}">${v}</b></div>`).join('')}</div>
+  <p class="rsub">Y tu nota del partido: un 6 deja igual, un 7 suma 2 y un 4 resta 3.</p>
+  <p class="muted" style="font-size:13px;margin-bottom:0">Votos anónimos, nadie se vota a sí mismo. Si alguien puntúa siempre muy distinto al resto, sus votos cuentan menos. Las notas salen cuando han votado todos o 1 hora después del resultado.</p></div>`;
   if(!rows.length)return h+empty('La tabla está vacía','Juega un partido, apunta el resultado y votad. Los puntos aparecen solos.')+rules;
   const top=(k)=>rows.slice().sort((a,b)=>b[k]-a[k])[0];
   const minPJ=Math.max(1,Math.ceil(Math.max(0,...rows.map(x=>x.pj))/3));const rated=rows.filter(x=>x.avg!=null&&x.pj>=minPJ).sort((a,b)=>b.avg-a.avg);
