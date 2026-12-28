@@ -180,6 +180,17 @@ tr.lead .pos{color:var(--gold)}
 .h2hh{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:10px 12px;background:linear-gradient(90deg,#3a2a86,#140f2b);color:#fff;text-align:center}.h2hh span{color:var(--gold);font-weight:800}
 .h2hr{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;padding:8px 12px;border-top:1px solid var(--line);text-align:center;align-items:center}
 .h2hr i{font-style:normal;color:var(--mute);font-size:13px;min-width:88px}.h2hr span{font:800 20px "Barlow Condensed"}.h2hr span.win{color:var(--gold)}
+.onl{display:flex;align-items:center;gap:6px;height:40px;min-height:0;padding:0 12px;border-radius:20px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font:800 16px "Barlow Condensed",sans-serif}
+.onl i,.ondot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#35d07f;box-shadow:0 0 0 3px rgba(53,208,127,.25);animation:onp 2s ease-in-out infinite}
+@keyframes onp{50%{box-shadow:0 0 0 5px rgba(53,208,127,.08)}}
+@media (prefers-reduced-motion:reduce){.onl i,.ondot{animation:none}}
+#meBtn{position:relative}#meBtn.dot::after{content:"";position:absolute;top:-1px;right:-1px;width:11px;height:11px;border-radius:50%;background:#ff4d5e;border:2px solid #3a2a86}
+.nmrow{display:flex;align-items:center;justify-content:center;gap:6px}
+.pen{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--card2);border:1px solid var(--line);color:inherit}
+.nbadge{display:inline-block;min-width:20px;padding:1px 6px;border-radius:10px;background:#ff4d5e;color:#fff;font-size:12px;text-align:center;vertical-align:2px}
+.gcard{text-align:center}.gcrest{width:84px;height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+.codebox{margin:14px auto 0;max-width:320px;padding:14px;border-radius:16px;background:linear-gradient(160deg,#3a2a86,#140f2b);color:#fff;display:flex;flex-direction:column;gap:6px}
+.codebox b{font:800 40px/1 "Barlow Condensed",sans-serif;letter-spacing:4px;color:var(--gold)}.codebox .muted{color:rgba(255,255,255,.7)}
 .fut.elite{--c1:#7b5cff;--c2:#3a2a86;--c3:#120b36;--ink:#ffe28a;--line:rgba(255,215,90,.45);--glow:rgba(140,110,255,.7)}
 .fut.elite .sh{background:radial-gradient(80% 55% at 70% 20%,rgba(255,215,90,.45),transparent 60%),repeating-conic-gradient(from 0deg at 70% 28%,rgba(255,215,90,.10) 0 6deg,transparent 6deg 14deg),linear-gradient(165deg,var(--c1),var(--c2) 50%,var(--c3))}
 .fut.elite .ovr{text-shadow:0 0 3cqw rgba(255,215,90,.6)}
@@ -314,7 +325,7 @@ body.in-chat #pushBar{display:none}
 <body>
 <div id="splash" role="status" aria-label="Cargando Baradicto"><div class="spw"><img src="icons/crest.png" alt=""></div><b>Baradicto</b></div>
 <script>window.__sp0=Date.now();window.hideSplash=function(){var e=document.getElementById('splash');if(!e||e.dataset.out)return;e.dataset.out=1;setTimeout(function(){e.classList.add('out');setTimeout(function(){e.remove()},450)},Math.max(0,900-(Date.now()-window.__sp0)))};setTimeout(window.hideSplash,12000);</script>
-<header><div class="wrap"><img class="logo" src="icons/icon-192.png" alt=""><button class="grp" data-act="groups" aria-label="Cambiar de grupo"><h1 id="liga">Baradicto</h1><span id="lsub">Tu grupo</span></button><div class="hright"><button class="bell" id="bellBtn" data-act="bell" aria-label="Avisos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><b id="bellN" hidden></b></button><button class="me" id="meBtn" data-act="profile" aria-label="Mi perfil">·</button></div></div></header>
+<header><div class="wrap"><img class="logo" src="icons/icon-192.png" alt=""><button class="grp" data-act="grupo" aria-label="Ver el grupo"><h1 id="liga">Baradicto</h1><span id="lsub">Tu grupo</span></button><div class="hright"><button class="onl" id="onBtn" data-act="online" aria-label="Gente en línea"><i></i><b id="onN">1</b></button><button class="me" id="meBtn" data-act="profile" aria-label="Mi perfil">·</button></div></div></header>
 <main class="wrap" id="main"><div class="card empty"><h2>Cargando la liga…</h2><p class="muted">Conectando con los datos del grupo.</p></div></main>
 <nav id="nav"></nav>
 <div id="toast" hidden></div>
@@ -380,7 +391,7 @@ function teamPitch(xs,val,star,title,sub,starLab='★ MVP'){if(!xs.length)return
    <rect width="340" height="440" fill="url(#ig)"/>${Array.from({length:8},(_,i)=>i%2?`<rect y="${i*55}" width="340" height="55" fill="rgba(255,255,255,.035)"/>`:'').join('')}
    <g fill="none" stroke="rgba(255,215,90,.45)" stroke-width="2"><rect x="12" y="12" width="316" height="416" rx="6"/><path d="M12 12h316"/><path d="M110 12a60 60 0 0 0 120 0"/><rect x="80" y="350" width="180" height="78"/><rect x="128" y="398" width="84" height="30"/></g></svg>`;
   return`<h3>${esc(title)}</h3><p class="muted" style="margin-top:-4px">${esc(sub)}</p><div class="pitchW ideal" role="group" aria-label="${esc(title)}">${field}${cards}</div>`}
-let SPEC_K='',SPEC={},h2hWith=null;let feedN=5;
+let SPEC_K='',SPEC={},h2hWith=null,ONLINE=[],editName=false,prefsOpen=false;let feedN=5;
 function special(){const k=Object.keys(S.matches).length+':'+Object.keys(S.votes).length+':'+Math.floor(Date.now()/6e4);if(k===SPEC_K)return SPEC;SPEC_K=k;SPEC={};
   const wts=voterWeights();for(const m of playedMatches().slice().reverse()){if(!revealed(m))continue;const info=matchInfo(m,wts);if(info.n){SPEC={mvp:info.mvp,muerto:info.muerto,j:jornada(m)};break}}return SPEC}
 function specCls(id){const sp=special();return id&&id===sp.mvp?'motm':id&&id===sp.muerto?'dead':''}
@@ -748,18 +759,30 @@ function vAvisos(){
 }
 function vPerfil(){
   const me=meId();const I=window.Shim?.info?.()||{};const p=me?S.players[me]:null;const ph=me&&photoOf(me);
-  const push={granted:['Activados','Te llegan al móvil aunque tengas la app cerrada.',''],default:['Desactivados','Actívalos para enterarte de partidos y votaciones.','<button class="sm pri" data-act="pushon">Activar</button>'],denied:['Bloqueados','Los bloqueaste en el móvil: actívalos en los ajustes del navegador para esta web.',''],ios:['Falta un paso','En iPhone: Compartir → «Añadir a pantalla de inicio» y abre Baradicto desde el icono.',''],none:['No disponibles','Este navegador no permite avisos.','']}[I.push||'none'];
-  const members=Object.entries(S.players).sort((a,b)=>a[1].name.localeCompare(b[1].name));
-  return`<div class="card prof"><div class="big">${ph?`<img src="${esc(ph)}" alt="">`:esc(ini(p?.name||'?'))}</div><h2>${esc(p?.name||'')}</h2><p class="muted" style="margin:0 0 14px">${esc(I.email||'')}${isAdmin()?' · Administrador':''}</p>
+  const push={granted:['Activadas','Te llegan al móvil aunque tengas la app cerrada.',''],default:['Desactivadas','Actívalas para enterarte de partidos y votaciones.','<button class="sm pri" data-act="pushon">Activar</button>'],denied:['Bloqueadas','Las bloqueaste en el móvil: actívalas en los ajustes del navegador para esta web.',''],ios:['Falta un paso','En iPhone: Compartir → «Añadir a pantalla de inicio» y abre Baradicto desde el icono.',''],none:['No disponibles','Este navegador no permite notificaciones.','']}[I.push||'none'];
+  const nNew=notifs().filter(n=>n.isNew).length;
+  const pencil='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+  return`<div class="card prof"><div class="big">${ph?`<img src="${esc(ph)}" alt="">`:esc(ini(p?.name||'?'))}</div>
+    ${editName?`<form id="fName" class="row" style="justify-content:center;margin:6px 0 10px"><input id="nameIn" maxlength="24" value="${esc(p?.name||'')}" style="flex:0 1 220px" aria-label="Tu nombre"><button class="pri">Guardar</button><button type="button" class="sm" data-act="canceln">Cancelar</button></form>`
+      :`<h2 class="nmrow">${esc(p?.name||'')}<button class="pen" data-act="editname" aria-label="Cambiar mi nombre">${pencil}</button></h2>`}
+    <p class="muted" style="margin:0 0 14px">${esc(I.email||'')}${isAdmin()?' · Administrador':''}</p>
     <div class="row" style="justify-content:center"><label class="photo-btn" for="photoIn">${ph?'Cambiar foto':'Poner foto'}<input type="file" id="photoIn" accept="image/*"></label>${ph?'<button class="sm" data-act="nophoto">Quitar foto</button>':''}</div></div>
-  <div class="card"><h3 style="margin-top:0">Tu nombre</h3><form id="fName" class="row"><input id="nameIn" maxlength="24" value="${esc(p?.name||'')}" style="flex:1 1 180px" aria-label="Tu nombre"><button class="pri">Guardar</button></form></div>
-  <div class="card"><h3 style="margin-top:0">Avisos al móvil</h3><ul class="set"><li><div><b>${push[0]}</b><span class="muted">${push[1]}</span></div>${push[2]}</li></ul>
-    <h3>Qué avisos quieres</h3><ul class="set">${PREFS.map(([k,t,sub])=>`<li><div><b>${t}</b>${sub?`<span class="muted">${esc(sub)}</span>`:''}</div><label class="sw"><input type="checkbox" data-pref="${k}" ${(I.off||[]).includes(k)?'':'checked'} aria-label="${t}"><span></span></label></li>`).join('')}</ul></div>
-  <div class="card"><h3 style="margin-top:0">Grupo</h3><ul class="set"><li><div><b>${esc(window.GRP?.name||'')}</b><span class="muted">Código para que se unan</span></div><span class="code">${esc((window.GRP?.code||'').replace(/(\d{3})(\d{3})/,'$1 $2'))}</span></li>
-    <li><div><b>Mis grupos</b><span class="muted">Cambiar, unirte a otro o crear uno</span></div><button class="sm" data-act="groups">Abrir</button></li></ul></div>
-  ${isAdmin()?`<div class="card"><h3 style="margin-top:0">Jugadores del grupo</h3><p class="muted" style="margin-top:0">Como administrador puedes quitar a alguien del grupo.</p><ul class="set">${members.map(([id,x])=>`<li><span class="row" style="gap:10px;flex-wrap:nowrap"><span class="mini">${photoOf(id)?`<img src="${esc(photoOf(id))}" alt="">`:esc(ini(x.name))}</span><span><b>${esc(x.name)}</b>${x.uid?'':'<br><span class="muted">sin cuenta</span>'}</span></span>${id===me?'<span class="muted">Tú</span>':`<button class="sm danger" data-act="kick" data-pid="${esc(id)}">Quitar</button>`}</li>`).join('')}</ul>
-    <form id="fAddP" class="row" style="margin-top:10px"><input id="pName" maxlength="24" placeholder="Añadir a alguien sin cuenta" autocomplete="off" style="flex:1 1 180px"><button>Añadir</button></form></div>`:''}
+  <div class="card"><ul class="set">
+    <li><div><b>Avisos${nNew?` <span class="nbadge">${nNew>9?'9+':nNew}</span>`:''}</b><span class="muted">Lo último que ha pasado y te afecta</span></div><button class="sm" data-act="bell">Ver</button></li>
+    <li><div><b>Notificaciones</b><span class="muted">${push[0]} · ${push[1]}</span></div><span class="row" style="flex-wrap:nowrap;gap:6px">${push[2]}<button class="sm" data-act="prefs" aria-expanded="${prefsOpen}">${prefsOpen?'Cerrar':'Editar'}</button></span></li></ul>
+    ${prefsOpen?`<ul class="set" style="margin-top:6px">${PREFS.map(([k,t,sub])=>`<li><div><b>${t}</b>${sub?`<span class="muted">${esc(sub)}</span>`:''}</div><label class="sw"><input type="checkbox" data-pref="${k}" ${(I.off||[]).includes(k)?'':'checked'} aria-label="${t}"><span></span></label></li>`).join('')}</ul>`:''}</div>
+  <div class="card"><ul class="set"><li><div><b>Mis grupos</b><span class="muted">Cambiar, unirte a otro o crear uno</span></div><button class="sm" data-act="groups">Abrir</button></li></ul></div>
   <div class="card"><h3 style="margin-top:0">Cuenta</h3><div class="row"><button data-act="logout">Cerrar sesión</button>${isAdmin()?'':'<button data-act="leave">Salir del grupo</button>'}<button class="danger" data-act="delacct">Borrar mi cuenta</button></div><p class="muted" style="margin-bottom:0"><a href="privacy.html" style="color:inherit">Política de privacidad</a></p></div>`;
+}
+function vGrupo(){
+  const me=meId();const members=Object.entries(S.players).sort((a,b)=>a[1].name.localeCompare(b[1].name));const on=new Set(ONLINE);
+  const code=(window.GRP?.code||'').replace(/(\d{3})(\d{3})/,'$1 $2');
+  return`<div class="card gcard"><img src="icons/crest.png" alt="" class="gcrest"><h2 style="margin:6px 0 2px">${esc(window.GRP?.name||'Grupo')}</h2><p class="muted" style="margin:0">${members.length} jugadores · ${playedMatches().length} partidos jugados</p>
+    <div class="codebox"><span class="muted">Código para unirse</span><b>${esc(code)}</b><div class="row" style="justify-content:center"><button class="sm" data-act="copycode">Copiar</button><button class="sm pri" data-act="sharecode">Invitar</button></div></div></div>
+  <div class="card"><h3 style="margin-top:0">Jugadores del grupo</h3>${isAdmin()?'<p class="muted" style="margin-top:0">Como administrador puedes añadir a gente sin la app o quitar a alguien.</p>':''}
+    <ul class="set">${members.map(([id,x])=>`<li><span class="row" style="gap:10px;flex-wrap:nowrap"><span class="mini">${photoOf(id)?`<img src="${esc(photoOf(id))}" alt="">`:esc(ini(x.name))}</span><span><b>${esc(x.name)}</b>${on.has(id)?' <span class="ondot" title="En línea"></span>':''}<br><span class="muted">${id===me?'Tú':x.uid?'Con cuenta':'Sin cuenta'}</span></span></span>${isAdmin()&&id!==me?`<button class="sm danger" data-act="kick" data-pid="${esc(id)}">Quitar</button>`:''}</li>`).join('')}</ul>
+    ${isAdmin()?`<form id="fAddP" class="row" style="margin-top:10px"><input id="pName" maxlength="24" placeholder="Añadir a alguien sin la app" autocomplete="off" style="flex:1 1 180px"><button class="pri">Añadir</button></form>`:''}</div>
+  <div class="card"><ul class="set"><li><div><b>Cambiar de grupo</b><span class="muted">Ir a otro grupo, unirte o crear uno</span></div><button class="sm" data-act="groups">Abrir</button></li></ul></div>`;
 }
 /* ---------- chat ---------- */
 const URLS={};const urlWant=new Set();let urlTimer=null,rec=null;
@@ -909,7 +932,7 @@ function render(){
   $('#liga').textContent=window.GRP?.name||'Baradicto';
   $('#lsub').textContent=Object.keys(S.players).length+' jugadores · '+playedMatches().length+' partidos ▾';
   {const b=$('#meBtn'),ph=me&&photoOf(me);b.innerHTML=ph?`<img src="${esc(ph)}" alt="">`:esc(ini(me?nm(me):'?'));b.classList.toggle('on',tab==='perfil')}
-  {const u=notifs().filter(n=>n.isNew).length,bn=$('#bellN');bn.hidden=!u;bn.textContent=u>9?'9+':u}
+  {const u=notifs().filter(n=>n.isNew).length;$('#meBtn').classList.toggle('dot',u>0);const on=ONLINE.length||1,o=$('#onN');if(o)o.textContent=on;$('#onBtn')?.setAttribute('aria-label',on===1?'1 persona en línea':on+' personas en línea')}
   renderNav();
   if(tab==='chat'&&$('#chatShell')){renderChatMsgs(true);return}
   const a=document.activeElement;
@@ -917,7 +940,7 @@ function render(){
   pending=false;
   let h=S.offline?`<div class="notice">No se puede conectar con la liga. Revisa tu conexión a internet y vuelve a abrir la app.</div>`:'';
   if(!S.loaded&&!S.offline)return;
-  h+=({inicio:vInicio,partidos:vPartidos,tabla:vTabla,jugadores:vJugadores,chat:vChat,avisos:vAvisos,perfil:vPerfil})[tab]();
+  h+=({inicio:vInicio,partidos:vPartidos,tabla:vTabla,jugadores:vJugadores,chat:vChat,avisos:vAvisos,perfil:vPerfil,grupo:vGrupo})[tab]();
   $('#main').innerHTML=h;
   document.body.classList.toggle('in-chat',tab==='chat');
   if(tab==='chat'){setChatH();renderChatMsgs(false)}
@@ -928,6 +951,13 @@ document.addEventListener('focusout',()=>setTimeout(()=>{if(pending)render()},50
 /* ---------- acciones ---------- */
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,mid=b.dataset.m,pid=b.dataset.pid;
+  if(act==='online'){const ids=ONLINE.length?ONLINE:[meId()].filter(Boolean);const d=document.createElement('div');d.id='msheet';d.innerHTML=`<div class="sheet" role="dialog" aria-label="En línea"><h4 style="margin-top:0"><span class="ondot"></span> En línea ahora · ${ids.length}</h4><ul class="plist">${ids.map(id=>`<li><span class="mini">${photoOf(id)?`<img src="${esc(photoOf(id))}" alt="">`:esc(ini(nm(id)))}</span><b>${esc(nm(id))}${id===meId()?' (tú)':''}</b></li>`).join('')}</ul><button type="button" class="sm" data-act="closesheet" style="width:100%;margin-top:10px">Cerrar</button></div>`;d.addEventListener('click',e=>{if(e.target===d)d.remove()});document.body.appendChild(d);return}
+  if(act==='grupo'){tab='grupo';openMatch=null;openPlayer=null;scrollTo(0,0);return render()}
+  if(act==='editname'){editName=true;render();setTimeout(()=>$('#nameIn')?.focus(),50);return}
+  if(act==='canceln'){editName=false;return render()}
+  if(act==='prefs'){prefsOpen=!prefsOpen;return render()}
+  if(act==='copycode'){const c=window.GRP?.code||'';try{await navigator.clipboard.writeText(c);toast('Código copiado')}catch(e){toast('Código: '+c)}return}
+  if(act==='sharecode'){const c=window.GRP?.code||'';const t=`Únete a ${window.GRP?.name||'nuestro grupo'} en Baradicto con el código ${c}: ${location.origin+location.pathname}`;try{if(navigator.share)return await navigator.share({text:t})}catch(e){return}try{await navigator.clipboard.writeText(t);toast('Invitación copiada')}catch(e){toast(t)}return}
   if(act==='feedmore'){feedN=1e9;return render()}
   if(act==='feedless'){feedN=5;return render()}
   if(act==='sharej'){return shareJornada(S.matches[b.dataset.m])}
@@ -1002,7 +1032,7 @@ document.addEventListener('input',e=>{const t=e.target;
 });
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
   if(f.id==='fName'){const me=meId();const n=$('#nameIn').value.trim();if(!me||!n)return;if(Object.entries(S.players).some(([id,p])=>id!==me&&p.name.toLowerCase()===n.toLowerCase()))return toast('Ese nombre ya lo tiene otro');
-    $('#nameIn').blur();if(await w(()=>db.doc('players/'+me).update({name:n}),'Nombre guardado'))window.Shim?.rename?.(n);return}
+    $('#nameIn').blur();editName=false;if(await w(()=>db.doc('players/'+me).update({name:n}),'Nombre guardado'))window.Shim?.rename?.(n);render();return}
   if(f.id==='fAddMe'){const n=$('#meName').value.trim();if(!n)return;if(!myUid)return toast('No se te puede identificar en esta vista');
     if(Object.values(S.players).some(p=>p.name.toLowerCase()===n.toLowerCase()))return toast('Ese nombre ya está: elígelo de la lista');
     const old=meId();if(old)await w(()=>db.doc('players/'+old).update({uid:null}));
@@ -1074,7 +1104,7 @@ renderNav();
   try{const v=usr?await usr.me():null;myName=v?.name||''}catch(e){myName=''}
   c.use('sample').then(x=>{sampleApi=x}).catch(()=>{});
   const err=e=>{console.error(e);toast('Error de conexión con la liga')};
-  db.collection('players').onSnapshot(s=>{S.players={};s.docs.forEach(d=>S.players[d.id]=d.data());render()},err);
+  let presOn=false;db.collection('players').onSnapshot(s=>{S.players={};s.docs.forEach(d=>S.players[d.id]=d.data());const me=meId();if(me&&!presOn&&window.Shim?.presence){presOn=true;window.Shim.presence(me,ids=>{const k=ids.sort().join();if(k===ONLINE.slice().sort().join())return;ONLINE=ids;render()})}render()},err);
   db.collection('matches').onSnapshot(s=>{S.matches={};s.docs.forEach(d=>S.matches[d.id]={...d.data(),id:d.id});if(!s.metadata.fromCache){S.loaded=true;S.offline=false;clearTimeout(timer)}render()},e=>{clearTimeout(timer);S.loaded=true;err(e);render()});
   db.collection('votes').onSnapshot(s=>{S.votes={};s.docs.forEach(d=>S.votes[d.id]=d.data());render()},err);
   db.collection('chat').orderBy('ts','desc').limit(100).onSnapshot(s=>{S.chat=s.docs.map(d=>({...d.data(),_id:d.id}));render()},err);
