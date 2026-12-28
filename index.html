@@ -173,6 +173,7 @@ tr.lead .pos{color:var(--gold)}
 .fut.pc .stk-hot,.fut.pc .stk-cold{font-size:20cqw;right:2%;top:2%}
 .stk-hot{animation:flick 1.2s ease-in-out infinite}@keyframes flick{50%{transform:scale(1.12) rotate(-4deg)}}
 @media (prefers-reduced-motion:reduce){.stk-hot{animation:none}}
+.nchart svg{width:100%;height:auto;display:block}
 .h2h{margin-top:10px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .h2hh{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:10px 12px;background:linear-gradient(90deg,#3a2a86,#140f2b);color:#fff;text-align:center}.h2hh span{color:var(--gold);font-weight:800}
 .h2hr{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;padding:8px 12px;border-top:1px solid var(--line);text-align:center;align-items:center}
@@ -665,6 +666,7 @@ function vPlayer(x,st,pairs,infos){
   ${S.players[x.id]?.uid&&S.players[x.id].uid===myUid?`<div class="row" style="justify-content:center;margin-top:12px"><label class="photo-btn" for="photoIn">${photoOf(x.id)?'Cambiar mi foto':'Poner mi foto'}<input type="file" id="photoIn" accept="image/*"></label>${photoOf(x.id)?`<button class="sm" data-act="nophoto">Quitar foto</button>`:''}</div>`:''}
   ${isAdmin()&&S.players[x.id]&&x.id!==meId()?`<div class="row" style="justify-content:center;margin-top:12px"><button class="sm danger" data-act="kick" data-pid="${esc(x.id)}">Borrar jugador del grupo</button></div>`:''}
   <div class="card" style="margin-top:14px"><h2>${esc(x.name)}</h2><div class="grid2"><div><div class="muted">Puntos</div><b style="font-size:26px">${x.pts}</b></div><div><div class="muted">Récord</div><b style="font-size:26px">${x.w}-${x.d}-${x.l}</b></div><div><div class="muted">Asistencias</div><b style="font-size:26px">${x.a}</b></div><div><div class="muted">Muertazos</div><b style="font-size:26px">${x.muerto}</b></div></div>
+  ${noteChart(x.id,infos)}
   <h3>Últimos partidos</h3><div>${fm||'<span class="muted">Sin partidos aún</span>'}</div>
   <h3>Rivalidades</h3><p>${rv.socio?`Mejor socio: <b>${esc(nm(rv.socio.id))}</b> (ganáis el ${Math.round(rv.socio.r*100)}% juntos)`:'<span class="muted">Mejor socio: hace falta jugar más juntos.</span>'}<br>${rv.bestia?`Bestia negra: <b>${esc(nm(rv.bestia.id))}</b> (le ganas el ${Math.round(rv.bestia.r*100)}%)`:'<span class="muted">Bestia negra: aún no hay.</span>'}</p>
   ${h2h(x,st,pairs)}
@@ -672,6 +674,20 @@ function vPlayer(x,st,pairs,infos){
   <h3>Su temporada ${y}</h3><p>${yr&&yr.pj?`${yr.pj} partidos, ${yr.g} goles, ${yr.a} asistencias, ${yr.mvp} veces MVP y ${yr.muerto} muertazos. Gana el ${Math.round(yr.w/yr.pj*100)}% de las veces.${x.best?` Su mejor nota: ${x.best.v.toFixed(1)} el ${esc(fdate(x.best.date))}.`:''}`:'<span class="muted">Sin partidos este año.</span>'}</p></div>`;
 }
 
+function noteChart(id,infos){
+  const pts=playedMatches().map(m=>({m,v:infos?.[m.id]?.avg?.[id]})).filter(p=>p.v!=null);
+  if(!pts.length)return'';const W=320,H=150,L=26,Rr=10,T=12,B=26,n=pts.length;
+  const X=i=>n===1?(L+W-Rr)/2:L+(W-L-Rr)*i/(n-1),Y=v=>T+(H-T-B)*(10-v)/9;
+  const col=v=>v>=8?'#8b6cff':v>=7?'#e2b13c':v>=6?'#aeb8c1':'#cd8a5c';
+  const avg=pts.reduce((s2,p)=>s2+p.v,0)/n;
+  const path=pts.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p.v).toFixed(1)).join(' ');
+  const step=Math.ceil(n/8);
+  return`<h3>Su nota partido a partido</h3><div class="nchart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Notas por jornada: ${pts.map(p=>'J'+jornada(p.m)+' '+fmtAvg(p.v)).join(', ')}">
+  ${[4,6,8,10].map(v=>`<line x1="${L}" x2="${W-Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" stroke-opacity=".12"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="10" fill="currentColor" fill-opacity=".55">${v}</text>`).join('')}
+  <line x1="${L}" x2="${W-Rr}" y1="${Y(avg)}" y2="${Y(avg)}" stroke="#e2b13c" stroke-dasharray="4 4" stroke-opacity=".7"/>
+  ${n>1?`<path d="${path} L${X(n-1)} ${H-B} L${X(0)} ${H-B}Z" fill="#7b5cff" fill-opacity=".14"/><path d="${path}" fill="none" stroke="#8b6cff" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`:''}
+  ${pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.v)}" r="${n>20?3:4.5}" fill="${col(p.v)}" stroke="var(--card)" stroke-width="1.5"/>${i%step===0||i===n-1?`<text x="${X(i)}" y="${H-8}" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".6">J${jornada(p.m)}</text>`:''}`).join('')}
+  </svg><p class="muted" style="margin:4px 0 0;font-size:13px">Última: <b>${fmtAvg(pts[n-1].v)}</b> · Mejor: <b>${fmtAvg(Math.max(...pts.map(p=>p.v)))}</b> · La línea dorada es su media (${fmtAvg(avg)}).</p></div>`}
 function h2h(x,st,pairs){const others=Object.values(st).filter(o=>o.id!==x.id).sort((a,b)=>a.name.localeCompare(b.name));if(!others.length)return'';
   const y=h2hWith&&st[h2hWith]&&h2hWith!==x.id?st[h2hWith]:null;
   let h=`<h3>Cara a cara</h3><label for="h2hSel" class="muted">Compara a ${esc(x.name)} con</label><select id="h2hSel" data-h2h="1"><option value="">Elige un jugador…</option>${others.map(o=>`<option value="${esc(o.id)}" ${y&&y.id===o.id?'selected':''}>${esc(o.name)}</option>`).join('')}</select>`;
