@@ -135,7 +135,8 @@ tr.lead .pos{color:var(--gold)}
 .fut .crest{width:15cqw;height:15cqw;border-radius:3cqw;margin-top:2cqw;box-shadow:0 .8cqw 1.6cqw rgba(0,0,0,.25)}
 .fut .av{position:absolute;z-index:2;right:7.5%;top:5.5%;width:63%;height:54%;display:grid;place-items:end center;overflow:hidden;
  -webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
-.fut .av.cut{-webkit-mask-image:linear-gradient(#000 85%,transparent);mask-image:linear-gradient(#000 85%,transparent)}
+.fut .av.cut{right:5%;top:4.5%;width:72%;height:57%;-webkit-mask-image:linear-gradient(#000 85%,transparent);mask-image:linear-gradient(#000 85%,transparent)}
+.fut.pc .av.cut{right:3%;top:5%;width:78%;height:62%}
 .fut .av.cut img{object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 1.5cqw 2cqw rgba(0,0,0,.35))}
 .fut .av img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;border-radius:0}
 .fut .av .ini{width:100%;height:100%;display:grid;place-items:center;font:800 30cqw/1 "Barlow Condensed";color:var(--ink);opacity:.22}
@@ -1012,12 +1013,13 @@ document.addEventListener('click',async e=>{
 document.addEventListener('change',async e=>{if(e.target.id!=='photoIn')return;const f=e.target.files?.[0];if(!f)return;const me=meId();if(!me)return toast('Primero dinos quién eres');
   let data;try{data=await shrink(f)}catch(err){return toast('No se pudo leer esa imagen. Prueba con otra (JPG o PNG)')}
   if(await w(()=>db.doc('players/'+me).update({photo:data,cut:null,cutFor:null}),'¡Foto puesta!')){feed(nm(me)+' estrena foto en su carta');makeCut(me,data,true)}});
+function cleanMask(px,W,H){const N=W*H,on=new Uint8Array(N);for(let i=0;i<N;i++)on[i]=px[i*4+3]>128?1:0;  const lab=new Int32Array(N),sizes=[0];let q=new Int32Array(N);let L=0;  for(let s=0;s<N;s++){if(!on[s]||lab[s])continue;L++;let h=0,t=0;q[t++]=s;lab[s]=L;let c=0;while(h<t){const i=q[h++];c++;const x=i%W,y=(i/W)|0;const nb=[x>0?i-1:-1,x<W-1?i+1:-1,y>0?i-W:-1,y<H-1?i+W:-1];for(const j of nb)if(j>=0&&on[j]&&!lab[j]){lab[j]=L;q[t++]=j}}sizes.push(c)}  const keep=new Uint8Array(N);for(let i=0;i<N;i++)if(lab[i]&&sizes[lab[i]]>N*.02)keep[i]=1;  const out=new Uint8Array(N);let h=0,t=0;for(let x=0;x<W;x++){for(const i of[x,(H-1)*W+x])if(!keep[i]&&!out[i]){out[i]=1;q[t++]=i}}for(let y=0;y<H;y++){for(const i of[y*W,y*W+W-1])if(!keep[i]&&!out[i]){out[i]=1;q[t++]=i}}  while(h<t){const i=q[h++];const x=i%W,y=(i/W)|0;const nb=[x>0?i-1:-1,x<W-1?i+1:-1,y>0?i-W:-1,y<H-1?i+W:-1];for(const j of nb)if(j>=0&&!keep[j]&&!out[j]){out[j]=1;q[t++]=j}}  for(let i=0;i<N;i++){if(out[i])px[i*4+3]=0;else if(!keep[i])px[i*4+3]=255}}
 let cutBusy=false;
 async function makeCut(pid,photo,loud){if(cutBusy||!photo)return;cutBusy=true;if(loud)toast('Quitando el fondo para tu carta… (unos segundos)');
   try{const{removeBackground}=await import('./bg/bgr.js');const blob=await (await fetch(photo)).blob();
     const out=await removeBackground(blob,{publicPath:new URL('bg/',location.href).href,model:'small',output:{format:'image/png'}});
     const img=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=URL.createObjectURL(out)});
-    const k=Math.min(1,360/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);const cx=c.getContext('2d');cx.drawImage(img,0,0,c.width,c.height);const id=cx.getImageData(0,0,c.width,c.height),px=id.data;for(let i=3;i<px.length;i+=4){const v=px[i];px[i]=v<110?0:v>200?255:Math.round((v-110)/90*255)}cx.putImageData(id,0,0);
+    const k=Math.min(1,360/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);const cx=c.getContext('2d');cx.drawImage(img,0,0,c.width,c.height);const id=cx.getImageData(0,0,c.width,c.height),px=id.data;for(let i=3;i<px.length;i+=4){const v=px[i];px[i]=v<110?0:v>200?255:Math.round((v-110)/90*255)}cleanMask(px,c.width,c.height);cx.putImageData(id,0,0);
     let d=c.toDataURL('image/webp',.85);if(!d.startsWith('data:image/webp'))d=c.toDataURL('image/png');
     if(S.players[pid]?.photo!==photo)return;await db.doc('players/'+pid).update({cut:d,cutFor:photoSig(photo)});if(loud)toast('¡Listo! Tu carta ya sale sin fondo')}
   catch(e){console.error(e);if(loud)toast('No se pudo quitar el fondo; la carta usa la foto tal cual')}finally{cutBusy=false}}
