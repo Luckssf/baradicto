@@ -197,7 +197,9 @@ window.Shim={groups:()=>showGroups(),
   leave:async()=>{await sb.rpc('leave_group',{g:group.id});LS.set('grupo','');location.reload()},
   deleteAccount:async()=>{const{error}=await sb.rpc('delete_my_account');if(error)return false;await sb.auth.signOut();location.reload()},
   boot:async()=>{
-  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
+    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})})}).catch(()=>{})}
   if(!sb){gate(`<h2>Falta configurar</h2><p>Pon la dirección y la clave de Supabase en <b>config.js</b> (mira la guía).</p>`);return}
   const{data}=await sb.auth.getSession();session=data.session;
   sb.auth.onAuthStateChange((_e,s)=>{session=s});
