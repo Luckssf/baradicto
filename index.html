@@ -216,6 +216,12 @@ tr.lead .pos{color:var(--gold)}
 .rtiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}
 .rtiers div{padding:10px 4px;border-radius:10px;font:800 16px "Barlow Condensed",sans-serif;display:flex;flex-direction:column}.rtiers small{font:500 11px Barlow,sans-serif;opacity:.8}
 .rtiers .bronze{background:linear-gradient(160deg,#ffd9b8,#cd8a5c);color:#2a1206}.rtiers .silver{background:linear-gradient(160deg,#fff,#aeb8c1);color:#1c252c}.rtiers .gold{background:linear-gradient(160deg,#fff3c4,#e2b13c);color:#2a1d00}.rtiers .elite{background:linear-gradient(160deg,#7b5cff,#3a2a86);color:#ffe28a}
+.mcards{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 10px;margin-top:6px}
+.mc{width:calc((100% - 20px)/3);max-width:120px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px}
+.mc b{font:800 16px "Barlow Condensed",sans-serif;margin-top:4px}.mc small{font-size:11.5px;color:var(--mute);line-height:1.25}
+.fut.mini2{width:62px;aspect-ratio:.7;cursor:default;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+.fut.mini2:active{transform:none}.fut.mini2 .mt{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;z-index:3;color:var(--ink)}
+.fut.mini2.dead{transform:rotate(-4deg)}
 .sortrow{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:-6px 0 14px}.sortrow label{color:var(--mute);font-size:14px;white-space:nowrap}.sortrow select{width:auto;min-width:150px}
 .clubhd{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 18px}
 .clubhd img{width:64px;height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
@@ -707,7 +713,7 @@ function vTabla(){
   <div class="rex"><span class="muted">Ejemplo</span><div class="reqn"><span>Te votan <b>9</b></span><span>3 goles, 1 asist., ganas y MVP → <b>10</b></span></div><div class="reqr">9 × 0,8 + 10 × 0,2 = <b>9,2</b></div></div>
   <h3 class="rh">2 · Tu carta</h3>
   <p class="rsub">Es la media de todas tus notas.</p>
-  <div class="rtiers"><div class="bronze">Bronce<small>menos de 6</small></div><div class="silver">Plata<small>desde 6</small></div><div class="gold">Oro<small>desde 7</small></div><div class="elite">Élite<small>desde 8</small></div></div>
+  <div class="mcards">${[['bronze','Bronce','Media menor de 6'],['silver','Plata','Media de 6 a 6,9'],['','Oro','Media de 7 a 7,9'],['elite','Élite','Media de 8 o más'],['motm','MVP','Ser el MVP de la última jornada'],['dead','Muertazo','Ser el muertazo de la última jornada']].map(([c,t,d])=>`<div class="mc"><div class="fut mini2 ${c}"><div class="sh"></div><span class="mt">${c==='motm'?'★':c==='dead'?'☠':''}</span></div><b>${t}</b><small>${d}</small></div>`).join('')}</div>
   <h3 class="rh">3 · Puntos de la tabla</h3>
   <div class="rchips">${[['👟','Jugar','+1'],['✅','Ganar','+3'],['🤝','Empatar','+1'],['⚽','Gol','+2'],['🎯','Asistencia','+1'],['⭐','MVP','+5'],['☠️','Muertazo','−2']].map(([i,t,v])=>`<div><i>${i}</i><span>${t}</span><b class="${v.startsWith('−')?'neg':''}">${v}</b></div>`).join('')}</div>
   <p class="rsub">Y tu nota del partido: un 6 deja igual, un 7 suma 2 y un 4 resta 3.</p>
