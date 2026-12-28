@@ -196,6 +196,12 @@ tr.lead .pos{color:var(--gold)}
 .awsheet table{width:100%}.awhd{display:flex;align-items:center;gap:10px;margin-bottom:8px}.awhd h3{margin:0;flex:1}.awhd small{display:block;color:var(--mute);font-size:13px;font-weight:500}
 .awi2{font-size:28px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,#3a2a86,#140f2b);box-shadow:inset 0 0 0 1.5px rgba(226,177,60,.55);flex:none}
 .xbtn{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;font-size:18px;flex:none}
+.logros,.set li .logros{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 6px;margin-top:8px}
+.logro{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0;border:0;background:none;min-height:0;color:inherit;cursor:pointer;font:inherit}
+.logro i{position:relative;font-style:normal;font-size:30px;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:var(--card2);border:2px solid var(--line);filter:grayscale(1);opacity:.45}
+.logro.ok i{filter:none;opacity:1;background:linear-gradient(160deg,#3a2a86,#140f2b);border-color:var(--gold);box-shadow:0 0 12px rgba(226,177,60,.35)}
+.logro i u{position:absolute;right:-4px;bottom:-4px;font-size:14px;text-decoration:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line)}
+.logro b{font-size:12px;line-height:1.15;text-align:center;color:var(--mute)}.logro.ok b{color:inherit}
 .sortrow{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:-6px 0 14px}.sortrow label{color:var(--mute);font-size:14px;white-space:nowrap}.sortrow select{width:auto;min-width:150px}
 .clubhd{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 18px}
 .clubhd img{width:64px;height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
@@ -407,7 +413,7 @@ function teamPitch(xs,val,star,title,sub,starLab='★ MVP'){if(!xs.length)return
    <rect width="340" height="440" fill="url(#ig)"/>${Array.from({length:8},(_,i)=>i%2?`<rect y="${i*55}" width="340" height="55" fill="rgba(255,255,255,.035)"/>`:'').join('')}
    <g fill="none" stroke="rgba(255,215,90,.45)" stroke-width="2"><rect x="12" y="12" width="316" height="416" rx="6"/><path d="M12 12h316"/><path d="M110 12a60 60 0 0 0 120 0"/><rect x="80" y="350" width="180" height="78"/><rect x="128" y="398" width="84" height="30"/></g></svg>`;
   return`<h3>${esc(title)}</h3><p class="muted" style="margin-top:-4px">${esc(sub)}</p><div class="pitchW ideal" role="group" aria-label="${esc(title)}">${field}${cards}</div>`}
-let admOpen=false,avOpen=false,phMenu=false,sortBy='media';let SPEC_K='',SPEC={},h2hWith=null,ONLINE=[],editName=false,prefsOpen=false;let feedN=5;
+let admOpen=false,avOpen=false,phMenu=false,sortBy='media',logOpen=false,logSel='';let SPEC_K='',SPEC={},h2hWith=null,ONLINE=[],editName=false,prefsOpen=false;let feedN=5;
 function special(){const k=Object.keys(S.matches).length+':'+Object.keys(S.votes).length+':'+Object.values(S.players).map(p=>p.look?.tier||'').join()+':'+Math.floor(Date.now()/6e4);if(k===SPEC_K)return SPEC;SPEC_K=k;SPEC={};
   const wts=voterWeights();for(const m of playedMatches().slice().reverse()){if(!revealed(m))continue;const info=matchInfo(m,wts);if(info.n){SPEC={mvp:info.mvp,muerto:info.muerto,j:jornada(m)};break}}
   if(!SPEC.mvp&&!SPEC.muerto){for(const[id,p]of Object.entries(S.players)){const l=p.look;if(!l||typeof l!=='object')continue;if(l.tier==='motm'&&!SPEC.mvp){SPEC.mvp=id;SPEC.j=+l.j||0}if(l.tier==='dead'&&!SPEC.muerto){SPEC.muerto=id;SPEC.j=SPEC.j??(+l.j||0)}}}return SPEC}
@@ -468,6 +474,8 @@ function badgesFor(x,st){
   const mu=Math.max(0,...all.map(o=>o.muerto));if(x.muerto>=2&&x.muerto===mu)b.push(['☠','Rey del muertazo',x.muerto+' muertazos']);
   return b;
 }
+const LOGROS=[['Debut','👟','Juega tu primer partido'],['Hat-trick','🎩','Mete 3 goles en un partido'],['En racha','🔥','Gana 3 partidos seguidos'],['Fijo','📅','Ve 5 domingos seguidos'],['Crack','⭐','Sé MVP 3 veces'],['Veterano','🎖️','Juega 20 partidos'],['Pichichi','⚽','Sé el máximo goleador del grupo'],['Rey del muertazo','☠️','Lleva más muertazos que nadie (mínimo 2)']];
+function myLogros(){const me=meId();const{st}=compute();const x=me&&st[me];const got=x?badgesFor(x,st):[];return LOGROS.map(([t,ic,need])=>{const g=got.find(b=>b[1]===t);return{t,ic,need,ok:!!g,got:g?g[2]:''}})}
 function rivals(p,pairs){
   let socio=null,bestia=null;
   for(const k in pairs){const[a,b]=k.split('|');if(a!==p||!S.players[b])continue;const o=pairs[k];
@@ -794,6 +802,8 @@ function vPerfil(){
   <div class="card"><ul class="set">
     <li><div><b>Avisos${nNew?` <span class="nbadge">${nNew>9?'9+':nNew}</span>`:''}</b><span class="muted">Lo que ha pasado en la liga y te afecta</span></div><button class="sm" data-act="avopen" aria-expanded="${avOpen}">${avOpen?'Cerrar':'Ver'}</button></li>
     ${avOpen?`<li style="display:block">${(()=>{const ns=notifs().slice(0,40);return ns.length?`<ul class="list">${ns.map(n=>`<li class="nt ${n.isNew?'new':''}" ${n.mid&&S.matches[n.mid]?`data-act="open" data-m="${esc(n.mid)}"`:''}><i>${NT[n.type][0]}</i><span style="flex:1">${esc(n.text)}</span><time class="muted">${ago(n.ts)}</time></li>`).join('')}</ul>`:'<p class="muted" style="margin:0">Todavía no hay avisos.</p>'})()}</li>`:''}
+    <li><div><b>Mis logros</b><span class="muted">${(()=>{const n=myLogros().filter(l=>l.ok).length;return n?n+' de '+LOGROS.length+' conseguidos':'Todavía ninguno'})()}</span></div><button class="sm" data-act="logopen" aria-expanded="${logOpen}">${logOpen?'Cerrar':'Ver'}</button></li>
+    ${logOpen?`<li style="display:block"><div class="logros">${myLogros().map(l=>`<button type="button" class="logro ${l.ok?'ok':''}" data-act="logro" data-t="${esc(l.t)}" aria-label="${esc(l.t)}: ${esc(l.ok?'conseguido, '+l.got:'pendiente, '+l.need)}"><i>${l.ic}${l.ok?'':'<u>🔒</u>'}</i><b>${l.t}</b></button>`).join('')}</div><p class="muted" style="margin:8px 0 0;font-size:13px;text-align:center">${logSel?esc(logSel):'Toca un logro para ver cómo se consigue.'}</p></li>`:''}
     <li><div><b>Notificaciones</b><span class="muted">${push[0]} · ${push[1]}</span></div><span class="row" style="flex-wrap:nowrap;gap:6px">${push[2]}<button class="sm" data-act="prefs" aria-expanded="${prefsOpen}">${prefsOpen?'Cerrar':'Editar'}</button></span></li></ul>
     ${prefsOpen?`<ul class="set" style="margin-top:6px">${PREFS.map(([k,t,sub])=>`<li><div><b>${t}</b>${sub?`<span class="muted">${esc(sub)}</span>`:''}</div><label class="sw"><input type="checkbox" data-pref="${k}" ${(I.off||[]).includes(k)?'':'checked'} aria-label="${t}"><span></span></label></li>`).join('')}</ul>`:''}</div>
   <div class="card"><ul class="set"><li><div><b>Mis grupos</b><span class="muted">Cambiar, unirte a otro o crear uno</span></div><button class="sm" data-act="groups">Abrir</button></li></ul></div>
@@ -982,6 +992,8 @@ document.addEventListener('click',async e=>{
   if(act==='canceln'){editName=false;return render()}
   if(act==='avopen'){avOpen=!avOpen;render();if(avOpen&&notifs().some(n=>n.isNew)&&myUid)await w(()=>db.doc('data/users/'+myUid+'/notif').set({seen:Date.now()}));return}
   if(act==='phmenu'){phMenu=!phMenu;return render()}
+  if(act==='logro'){const l=myLogros().find(x=>x.t===b.dataset.t);if(l)logSel=l.t+': '+(l.ok?'¡conseguido! '+l.got:l.need);return render()}
+  if(act==='logopen'){logOpen=!logOpen;return render()}
   if(act==='prefs'){prefsOpen=!prefsOpen;return render()}
   if(act==='copycode'){const c=window.GRP?.code||'';try{await navigator.clipboard.writeText(c);toast('Código copiado')}catch(e){toast('Código: '+c)}return}
   if(act==='sharecode'){const c=window.GRP?.code||'';const t=`Únete a ${window.GRP?.name||'nuestro grupo'} en Baradicto con el código ${c}: ${location.origin+location.pathname}`;try{if(navigator.share)return await navigator.share({text:t})}catch(e){return}try{await navigator.clipboard.writeText(t);toast('Invitación copiada')}catch(e){toast(t)}return}
