@@ -357,7 +357,7 @@ const nextSunday=()=>{const d=new Date();d.setDate(d.getDate()+((7-d.getDay())%7
 const ago=ts=>{const s=(Date.now()-ts)/1000;if(s<60)return'ahora';if(s<3600)return Math.floor(s/60)+' min';if(s<86400)return Math.floor(s/3600)+' h';return Math.floor(s/86400)+' d'};
 const ini=n=>String(n||'?').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
 const nm=id=>S.players[id]?.name||'Alguien';
-const cardPhoto=id=>{const p=S.players[id];const c=p?.cut,ph=photoOf(id);if(ph&&typeof c==='string'&&p.cutFor===photoSig(ph)&&/^data:image\/(png|webp);base64,[A-Za-z0-9+/=]+$/.test(c))return{src:c,cut:true};return ph?{src:ph,cut:false}:null};
+const cardPhoto=id=>{const ph=photoOf(id);return ph?{src:ph,cut:false}:null};
 const photoSig=d=>d?d.length+':'+d.slice(-24):'';
 const photoOf=id=>{const p=S.players[id]?.photo;return typeof p==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p)?p:null};
 async function shrink(file){const url=URL.createObjectURL(file);try{const img=new Image();await new Promise((r,j)=>{img.onload=r;img.onerror=j;img.src=url});const s=Math.min(img.naturalWidth,img.naturalHeight);const c=document.createElement('canvas');c.width=c.height=Math.min(600,s);c.getContext('2d').drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85)}finally{URL.revokeObjectURL(url)}}
@@ -1014,7 +1014,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('change',async e=>{if(e.target.id!=='photoIn')return;const f=e.target.files?.[0];if(!f)return;const me=meId();if(!me)return toast('Primero dinos quién eres');
   let data;try{data=await shrink(f)}catch(err){return toast('No se pudo leer esa imagen. Prueba con otra (JPG o PNG)')}
-  if(await w(()=>db.doc('players/'+me).update({photo:data,cut:null,cutFor:null}),'¡Foto puesta!')){feed(nm(me)+' estrena foto en su carta');makeCut(me,data,true)}});
+  if(await w(()=>db.doc('players/'+me).update({photo:data,cut:null,cutFor:null}),'¡Foto puesta!')){feed(nm(me)+' estrena foto en su carta')}});
 function cleanMask(px,W,H){const N=W*H,on=new Uint8Array(N);for(let i=0;i<N;i++)on[i]=px[i*4+3]>128?1:0;  const lab=new Int32Array(N),sizes=[0];let q=new Int32Array(N);let L=0;  for(let s=0;s<N;s++){if(!on[s]||lab[s])continue;L++;let h=0,t=0;q[t++]=s;lab[s]=L;let c=0;while(h<t){const i=q[h++];c++;const x=i%W,y=(i/W)|0;const nb=[x>0?i-1:-1,x<W-1?i+1:-1,y>0?i-W:-1,y<H-1?i+W:-1];for(const j of nb)if(j>=0&&on[j]&&!lab[j]){lab[j]=L;q[t++]=j}}sizes.push(c)}  const keep=new Uint8Array(N);for(let i=0;i<N;i++)if(lab[i]&&sizes[lab[i]]>N*.02)keep[i]=1;  const out=new Uint8Array(N);let h=0,t=0;for(let x=0;x<W;x++){for(const i of[x,(H-1)*W+x])if(!keep[i]&&!out[i]){out[i]=1;q[t++]=i}}for(let y=0;y<H;y++){for(const i of[y*W,y*W+W-1])if(!keep[i]&&!out[i]){out[i]=1;q[t++]=i}}  while(h<t){const i=q[h++];const x=i%W,y=(i/W)|0;const nb=[x>0?i-1:-1,x<W-1?i+1:-1,y>0?i-W:-1,y<H-1?i+W:-1];for(const j of nb)if(j>=0&&!keep[j]&&!out[j]){out[j]=1;q[t++]=j}}  for(let i=0;i<N;i++){if(out[i])px[i*4+3]=0;else if(!keep[i])px[i*4+3]=255}}
 let cutBusy=false;
 async function makeCut(pid,photo,loud){if(cutBusy||!photo)return;cutBusy=true;if(loud)toast('Quitando el fondo para tu carta… (unos segundos)');
@@ -1025,7 +1025,6 @@ async function makeCut(pid,photo,loud){if(cutBusy||!photo)return;cutBusy=true;if
     let d=c.toDataURL('image/webp',.85);if(!d.startsWith('data:image/webp'))d=c.toDataURL('image/png');
     if(S.players[pid]?.photo!==photo)return;await db.doc('players/'+pid).update({cut:d,cutFor:photoSig(photo)});if(loud)toast('¡Listo! Tu carta ya sale sin fondo')}
   catch(e){console.error(e);if(loud)toast('No se pudo quitar el fondo; la carta usa la foto tal cual')}finally{cutBusy=false}}
-setTimeout(()=>{const me=meId();const p=me&&S.players[me];const ph=me&&photoOf(me);if(ph&&p.cutFor!==photoSig(ph))makeCut(me,ph,false)},6000);
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset.pref)return;const off=[...document.querySelectorAll('[data-pref]')].filter(x=>!x.checked).map(x=>x.dataset.pref);window.Shim?.setPrefs?.(off);toast(t.checked?'Aviso activado':'Aviso desactivado')});
 navigator.serviceWorker?.addEventListener?.('message',e=>{if(e.data?.tab){tab=e.data.tab;openMatch=null;openPlayer=null;render()}});
 if(location.hash==='#chat')tab='chat';
