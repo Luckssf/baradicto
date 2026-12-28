@@ -136,7 +136,7 @@ tr.lead .pos{color:var(--gold)}
 .fut .tr{font:800 7cqw/1 Barlow;margin-top:.5cqw}.fut .tr.up{color:#0f8a3c}.fut .tr.dn{color:#c0262d}
 .fut .crest{width:15cqw;height:15cqw;border-radius:3cqw;margin-top:2cqw;box-shadow:0 .8cqw 1.6cqw rgba(0,0,0,.25)}
 .fut .av{position:absolute;z-index:2;right:7.5%;top:5.5%;width:85%;height:54%;display:grid;place-items:end center;overflow:hidden;
- -webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
+ -webkit-mask-image:linear-gradient(#000 72%,transparent),linear-gradient(90deg,transparent 2%,#000 40%);-webkit-mask-composite:source-in;mask-image:linear-gradient(#000 72%,transparent),linear-gradient(90deg,transparent 2%,#000 40%);mask-composite:intersect}
 .fut .av.cut{right:5%;top:4.5%;width:72%;height:57%;-webkit-mask-image:linear-gradient(#000 85%,transparent);mask-image:linear-gradient(#000 85%,transparent)}
 .fut.pc .av.cut{right:3%;top:5%;width:78%;height:62%}
 .fut .av.cut img{object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 1.5cqw 2cqw rgba(0,0,0,.35))}
@@ -232,6 +232,16 @@ tr.lead .pos{color:var(--gold)}
 .clubhd img{width:64px;height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
 .clubhd h2{margin:0;white-space:nowrap;font:800 min(38px,8.5vw)/1 "Barlow Condensed",sans-serif;letter-spacing:.5px;text-transform:uppercase;background:linear-gradient(180deg,#fff3c4,#e2b13c 60%,#a5761a);-webkit-background-clip:text;background-clip:text;color:transparent}
 .clubhd span{color:var(--mute);font-size:14px}
+#cropper{position:fixed;inset:0;z-index:30;background:rgba(5,3,15,.88);display:grid;place-items:center;padding:16px}
+.crbox{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px 16px;width:min(420px,100%)}
+.crhd{display:flex;align-items:center;gap:10px;margin-bottom:6px}.crhd b{flex:1;text-align:center;font-size:17px}
+.crframe{position:relative;overflow:hidden;margin:0 auto;width:min(78vw,300px);touch-action:none;cursor:grab;background:#000;user-select:none}
+.crframe img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;pointer-events:none}
+.crframe.round{border-radius:50%;box-shadow:0 0 0 3px var(--gold)}
+.crframe.cardf{border-radius:6px;box-shadow:0 0 0 3px var(--gold)}
+.crov{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(240,200,90,.95) 0,rgba(240,200,90,0) 40%),linear-gradient(0deg,rgba(240,200,90,.95) 0,rgba(240,200,90,0) 28%)}
+.crov span{position:absolute;left:8%;top:6%;font:800 44px/1 "Barlow Condensed",sans-serif;color:#2a1d00}.crov i{position:absolute;left:9%;top:calc(6% + 46px);font:800 13px "Barlow Condensed",sans-serif;font-style:normal;color:#2a1d00}
+.crz{display:flex;align-items:center;gap:10px;margin:14px auto 0;width:min(78vw,300px)}.crz input{flex:1}
 .nmrow{display:flex;align-items:center;justify-content:center;gap:6px}
 .pen{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--card2);border:1px solid var(--line);color:inherit}
 .nbadge{display:inline-block;min-width:20px;padding:1px 6px;border-radius:10px;background:#ff4d5e;color:#fff;font-size:12px;text-align:center;vertical-align:2px}
@@ -406,7 +416,7 @@ const nextSunday=()=>{const d=new Date();d.setDate(d.getDate()+((7-d.getDay())%7
 const ago=ts=>{const s=(Date.now()-ts)/1000;if(s<60)return'ahora';if(s<3600)return Math.floor(s/60)+' min';if(s<86400)return Math.floor(s/3600)+' h';return Math.floor(s/86400)+' d'};
 const ini=n=>String(n||'?').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
 const nm=id=>S.players[id]?.name||'Alguien';
-const cardPhoto=id=>{const ph=photoOf(id);return ph?{src:ph,cut:false}:null};
+const cardPhoto=id=>{const ph=photoOf(id);const c=S.players[id]?.cardPh;if(ph&&typeof c==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(c))return{src:c,cut:false,fit:true};return ph?{src:ph,cut:false}:null};
 const photoSig=d=>d?d.length+':'+d.slice(-24):'';
 const photoOf=id=>{const p=S.players[id]?.photo;return typeof p==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p)?p:null};
 async function shrink(file){const url=URL.createObjectURL(file);try{const img=new Image();await new Promise((r,j)=>{img.onload=r;img.onerror=j;img.src=url});const s=Math.min(img.naturalWidth,img.naturalHeight);const c=document.createElement('canvas');c.width=c.height=Math.min(600,s);c.getContext('2d').drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85)}finally{URL.revokeObjectURL(url)}}
@@ -1111,13 +1121,45 @@ document.addEventListener('click',async e=>{
   if(act==='del'){if(!ownOk(S.matches[mid]))return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='¿Seguro? Toca otra vez para borrarlo';b.style.borderColor='var(--bad)';b.style.color='var(--bad)';return}
     if(await w(()=>db.doc('matches/'+mid).delete(),'Partido borrado')){openMatch=null;render()}return}
   if(act==='medit'){if(!ownOk(S.matches[mid]))return;editMatch=editMatch===mid?null:mid;return render()}
-  if(act==='nophoto'){phMenu=false;const me=meId();if(!me)return;await w(()=>db.doc('players/'+me).update({photo:null,cut:null,cutFor:null}),'Foto quitada');return}
+  if(act==='nophoto'){phMenu=false;const me=meId();if(!me)return;await w(()=>db.doc('players/'+me).update({photo:null,cardPh:null,cut:null,cutFor:null}),'Foto quitada');return}
   if(act==='groups')return window.Shim?.groups();
   if(act==='ai')return chronicle(mid);
 });
 document.addEventListener('change',async e=>{if(e.target.id!=='photoIn')return;phMenu=false;const f=e.target.files?.[0];if(!f)return;const me=meId();if(!me)return toast('Primero dinos quién eres');
-  let data;try{data=await shrink(f)}catch(err){return toast('No se pudo leer esa imagen. Prueba con otra (JPG o PNG)')}
-  if(await w(()=>db.doc('players/'+me).update({photo:data,cut:null,cutFor:null}),'¡Foto puesta!')){feed(nm(me)+' estrena foto en su carta')}});
+  let res;try{res=await cropPhoto(f)}catch(err){return toast('No se pudo leer esa imagen. Prueba con otra (JPG o PNG)')}
+  if(!res)return;
+  if(await w(()=>db.doc('players/'+me).update({photo:res.profile,cardPh:res.card,cut:null,cutFor:null}),'¡Foto puesta!')){feed(nm(me)+' estrena foto en su carta')}});
+function cropPhoto(file){return new Promise(async(resolve,reject)=>{
+  const url=URL.createObjectURL(file);const img=new Image();
+  try{await new Promise((r,j)=>{img.onload=r;img.onerror=j;img.src=url})}catch(e){URL.revokeObjectURL(url);return reject(e)}
+  const steps=[{k:'profile',t:'Encaja tu foto de perfil',sub:'Así saldrás en el chat y en tu perfil.',ar:1,round:true,out:[600,600]},{k:'card',t:'Encaja tu foto en la carta',sub:'Así saldrás en tu carta. La media va arriba a la izquierda.',ar:1.1,round:false,out:[660,600]}];
+  const res={};let si=0;
+  const d=document.createElement('div');d.id='cropper';document.body.appendChild(d);
+  const close=v=>{d.remove();URL.revokeObjectURL(url);resolve(v)};
+  function show(){const st=steps[si];
+    d.innerHTML=`<div class="crbox" role="dialog" aria-label="${st.t}"><div class="crhd"><button type="button" class="xbtn" data-c="x" aria-label="Cancelar">✕</button><b>${st.t}</b><span class="muted">${si+1}/2</span></div><p class="muted" style="margin:0 0 10px;text-align:center">${st.sub}</p>
+    <div class="crframe ${st.round?'round':'cardf'}" style="aspect-ratio:${st.ar}"><img src="${url}" alt="" draggable="false">${st.round?'':'<div class="crov"><span>7,5</span><i>MEDIA</i></div>'}</div>
+    <label class="crz">🔍<input type="range" min="1" max="4" step="0.01" value="1" aria-label="Zoom"></label><p class="muted" style="font-size:13px;text-align:center;margin:4px 0 12px">Arrastra la foto para colocarla y usa la barra para acercar.</p>
+    <div class="row" style="justify-content:center">${si?'<button type="button" class="sm" data-c="back">Atrás</button>':''}<button type="button" class="pri" data-c="ok">${si?'Guardar':'Siguiente'}</button></div></div>`;
+    const fr=d.querySelector('.crframe'),im=fr.querySelector('img'),zr=d.querySelector('input[type=range]');
+    const W=()=>fr.clientWidth,H=()=>fr.clientHeight;let z=1,x=0,y=0;
+    const base=()=>Math.max(W()/img.naturalWidth,H()/img.naturalHeight);
+    const clamp=()=>{const sc=base()*z,iw=img.naturalWidth*sc,ih=img.naturalHeight*sc;x=Math.min(0,Math.max(W()-iw,x));y=Math.min(0,Math.max(H()-ih,y))};
+    const draw=()=>{clamp();const sc=base()*z;im.style.width=img.naturalWidth*sc+'px';im.style.height=img.naturalHeight*sc+'px';im.style.transform=`translate(${x}px,${y}px)`};
+    requestAnimationFrame(()=>{const sc=base();x=(W()-img.naturalWidth*sc)/2;y=(H()-img.naturalHeight*sc)/2;draw()});
+    zr.oninput=()=>{const cx=W()/2,cy=H()/2,old=base()*z;z=+zr.value;const nw=base()*z;x=cx-(cx-x)*nw/old;y=cy-(cy-y)*nw/old;draw()};
+    const pts=new Map();let last=null,pinch=null;
+    fr.onpointerdown=e=>{fr.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);last=[e.clientX,e.clientY];if(pts.size===2){const[a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z}}};
+    fr.onpointermove=e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+      if(pts.size===2&&pinch){const[a,b]=[...pts.values()];const nz=Math.min(4,Math.max(1,pinch.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d));zr.value=nz;zr.oninput();return}
+      if(last){x+=e.clientX-last[0];y+=e.clientY-last[1];last=[e.clientX,e.clientY];draw()}};
+    fr.onpointerup=fr.onpointercancel=e=>{pts.delete(e.pointerId);pinch=null;last=pts.size?[...pts.values()][0]:null};
+    d.onclick=e=>{const c=e.target.closest('[data-c]')?.dataset.c;if(!c)return;
+      if(c==='x')return close(null);if(c==='back'){si=0;return show()}
+      if(c==='ok'){const sc=base()*z,sx=-x/sc,sy=-y/sc,sw=W()/sc,sh=H()/sc;const cv=document.createElement('canvas');[cv.width,cv.height]=st.out;
+        cv.getContext('2d').drawImage(img,sx,sy,sw,sh,0,0,cv.width,cv.height);res[st.k]=cv.toDataURL('image/jpeg',.85);
+        if(si===0){si=1;return show()}close(res)}}}
+  show()})}
 function cleanMask(px,W,H){const N=W*H,on=new Uint8Array(N);for(let i=0;i<N;i++)on[i]=px[i*4+3]>128?1:0;  const lab=new Int32Array(N),sizes=[0];let q=new Int32Array(N);let L=0;  for(let s=0;s<N;s++){if(!on[s]||lab[s])continue;L++;let h=0,t=0;q[t++]=s;lab[s]=L;let c=0;while(h<t){const i=q[h++];c++;const x=i%W,y=(i/W)|0;const nb=[x>0?i-1:-1,x<W-1?i+1:-1,y>0?i-W:-1,y<H-1?i+W:-1];for(const j of nb)if(j>=0&&on[j]&&!lab[j]){lab[j]=L;q[t++]=j}}sizes.push(c)}  const keep=new Uint8Array(N);for(let i=0;i<N;i++)if(lab[i]&&sizes[lab[i]]>N*.02)keep[i]=1;  const out=new Uint8Array(N);let h=0,t=0;for(let x=0;x<W;x++){for(const i of[x,(H-1)*W+x])if(!keep[i]&&!out[i]){out[i]=1;q[t++]=i}}for(let y=0;y<H;y++){for(const i of[y*W,y*W+W-1])if(!keep[i]&&!out[i]){out[i]=1;q[t++]=i}}  while(h<t){const i=q[h++];const x=i%W,y=(i/W)|0;const nb=[x>0?i-1:-1,x<W-1?i+1:-1,y>0?i-W:-1,y<H-1?i+W:-1];for(const j of nb)if(j>=0&&!keep[j]&&!out[j]){out[j]=1;q[t++]=j}}  for(let i=0;i<N;i++){if(out[i])px[i*4+3]=0;else if(!keep[i])px[i*4+3]=255}}
 let cutBusy=false;
 async function makeCut(pid,photo,loud){if(cutBusy||!photo)return;cutBusy=true;if(loud)toast('Quitando el fondo para tu carta… (unos segundos)');
