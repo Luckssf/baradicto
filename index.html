@@ -469,6 +469,15 @@ function badgesFor(x,st){
   if(x.a>=10)b.push(['A','Asistidor',x.a+' asistencias']);
   if(x.best&&x.best.v>=9)b.push(['9','Partidazo','Un '+fmtAvg(x.best.v)+' en un partido']);
   if(x.pj>=50)b.push(['50','Leyenda','50 partidos']);
+  if(x.g>=1)b.push(['g','Primer gol',x.g+(x.g===1?' gol':' goles')]);
+  if(x.w>=1)b.push(['w','Primera victoria',x.w+(x.w===1?' victoria':' victorias')]);
+  if(x.w>=10)b.push(['W','Ganador',x.w+' victorias']);
+  if(x.mvp>=1)b.push(['m','Estrella',x.mvp+(x.mvp===1?' vez MVP':' veces MVP')]);
+  if(x.g>=25)b.push(['C','Cañonero',x.g+' goles']);
+  if(x.maxStreak>=5)b.push(['I','Imparable',x.maxStreak+' victorias seguidas']);
+  if(x.maxAtt>=10)b.push(['H','Hombre de hierro',x.maxAtt+' domingos seguidos']);
+  if(x.pts>=100)b.push(['P','Centenario',x.pts+' puntos']);
+  if(x.muerto>=1)b.push(['M','Bautizo',x.muerto===1?'Tu primer muertazo':x.muerto+' muertazos']);
   if(x.hat)b.push(['3','Hat-trick',x.hat>1?x.hat+' veces':'Tres goles en un partido']);
   if(x.maxStreak>=3)b.push(['W','En racha',x.maxStreak+' victorias seguidas']);
   if(x.maxAtt>=5)b.push(['F','Fijo',x.maxAtt+' domingos seguidos']);
@@ -478,7 +487,7 @@ function badgesFor(x,st){
   const mu=Math.max(0,...all.map(o=>o.muerto));if(x.muerto>=2&&x.muerto===mu)b.push(['☠','Rey del muertazo',x.muerto+' muertazos']);
   return b;
 }
-const LOGROS=[['Debut','👟','Juega tu primer partido'],['Hat-trick','🎩','Mete 3 goles en un partido'],['En racha','🔥','Gana 3 partidos seguidos'],['Fijo','📅','Ve 5 domingos seguidos'],['Crack','⭐','Sé MVP 3 veces'],['Veterano','🎖️','Juega 20 partidos'],['Pichichi','⚽','Sé el máximo goleador del grupo'],['Rey del muertazo','☠️','Lleva más muertazos que nadie (mínimo 2)'],['Goleador','🥅','Mete 10 goles'],['Asistidor','🎯','Da 10 asistencias'],['Partidazo','💯','Saca un 9 o más de nota en un partido'],['Leyenda','👑','Juega 50 partidos']];
+const LOGROS=[['Debut','👟','Juega tu primer partido'],['Hat-trick','🎩','Mete 3 goles en un partido'],['En racha','🔥','Gana 3 partidos seguidos'],['Fijo','📅','Ve 5 domingos seguidos'],['Crack','⭐','Sé MVP 3 veces'],['Veterano','🎖️','Juega 20 partidos'],['Pichichi','⚽','Sé el máximo goleador del grupo'],['Rey del muertazo','☠️','Lleva más muertazos que nadie (mínimo 2)'],['Goleador','🥅','Mete 10 goles'],['Asistidor','🎯','Da 10 asistencias'],['Partidazo','💯','Saca un 9 o más de nota en un partido'],['Leyenda','👑','Juega 50 partidos'],['Primer gol','🎉','Marca tu primer gol'],['Primera victoria','🥇','Gana tu primer partido'],['Ganador','🏆','Gana 10 partidos'],['Estrella','🌟','Sé MVP por primera vez'],['Cañonero','💣','Mete 25 goles'],['Imparable','⚡','Gana 5 partidos seguidos'],['Hombre de hierro','🛡️','Ve 10 domingos seguidos'],['Centenario','💎','Llega a 100 puntos'],['Bautizo','🤡','Llévate tu primer muertazo']];
 function myLogros(){const me=meId();const{st}=compute();const x=me&&st[me];const got=x?badgesFor(x,st):[];return LOGROS.map(([t,ic,need])=>{const g=got.find(b=>b[1]===t);return{t,ic,need,ok:!!g,got:g?g[2]:''}})}
 function rivals(p,pairs){
   let socio=null,bestia=null;
