@@ -95,16 +95,41 @@ tr.lead td{font-weight:700}
 tr.lead .pos{color:var(--gold)}
 .pos{font:800 20px "Barlow Condensed";width:2em}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.fut{position:relative;border-radius:18px 18px 42px 42px;padding:14px 12px 18px;color:#2b2100;background:linear-gradient(160deg,#ffe58a,#e7b62c 60%,#c8901a);box-shadow:0 8px 18px rgba(0,0,0,.22);cursor:pointer;text-align:center;border:0;width:100%;font-family:Barlow,sans-serif}
-.fut.silver{background:linear-gradient(160deg,#f2f4f6,#bfc6cc 60%,#99a2aa);color:#1f262b}
-.fut.bronze{background:linear-gradient(160deg,#f3c6a0,#c9855a 60%,#a5623c);color:#2a1408}
-.fut .ovr{font:800 44px/1 "Barlow Condensed";text-align:left}
-.fut .tr{position:absolute;top:16px;right:14px;font-weight:700;font-size:14px}
-.fut .av{width:78px;height:78px;border-radius:50%;margin:4px auto 6px;display:grid;place-items:center;background:rgba(255,255,255,.45);font:800 28px "Barlow Condensed";overflow:hidden;border:3px solid rgba(255,255,255,.75);box-shadow:0 3px 8px rgba(0,0,0,.2)}
-.fut .av img{width:100%;height:100%;object-fit:cover;display:block}
-.fut .nm{font:800 21px/1.05 "Barlow Condensed";text-transform:uppercase;overflow-wrap:anywhere}
-.fut .st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-top:8px;font-size:13px;border-top:1px solid rgba(0,0,0,.18);padding-top:6px}
-.fut .st b{display:block;font-size:17px}
+.cards{grid-template-columns:repeat(auto-fill,minmax(156px,1fr))!important;gap:14px!important}
+.fut{--c1:#fff3c4;--c2:#e9b937;--c3:#a8741a;--ink:#2a1d00;--line:rgba(60,35,0,.28);--glow:rgba(255,214,90,.55);
+ position:relative;display:block;width:100%;aspect-ratio:.7;padding:0;border:0;cursor:pointer;background:none;container-type:inline-size;font-family:Barlow,sans-serif;color:var(--ink);
+ filter:drop-shadow(0 10px 16px rgba(0,0,0,.35));transition:transform .2s;-webkit-tap-highlight-color:transparent}
+.fut:active{transform:scale(.97)}
+.fut .sh{position:absolute;inset:0;clip-path:polygon(9% 0,91% 0,100% 6%,100% 86%,50% 100%,0 86%,0 6%);
+ background:radial-gradient(120% 70% at 70% 18%,rgba(255,255,255,.55),transparent 55%),repeating-linear-gradient(115deg,rgba(255,255,255,.07) 0 6px,transparent 6px 14px),linear-gradient(165deg,var(--c1),var(--c2) 48%,var(--c3));overflow:hidden}
+.fut .sh::before{content:"";position:absolute;inset:3.2%;clip-path:inherit;border:1.6cqw solid transparent;box-shadow:inset 0 0 0 .9cqw var(--line);clip-path:polygon(9% 0,91% 0,100% 6%,100% 86%,50% 100%,0 86%,0 6%)}
+.fut .sh::after{content:"";position:absolute;inset:-40%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.55) 48%,rgba(255,255,255,.1) 52%,transparent 60%);transform:translateX(-60%);animation:shine 5.5s ease-in-out infinite}
+@keyframes shine{0%,55%{transform:translateX(-60%)}85%,100%{transform:translateX(60%)}}
+@media (prefers-reduced-motion:reduce){.fut .sh::after{animation:none;display:none}}
+.fut .rt{position:absolute;left:9%;top:7%;z-index:3;display:flex;flex-direction:column;align-items:center;gap:.6cqw;width:24%}
+.fut .ovr{font:800 19cqw/.9 "Barlow Condensed";letter-spacing:-.5cqw;text-shadow:0 .6cqw 0 rgba(255,255,255,.35)}
+.fut .ovr.na{font-size:14cqw;opacity:.6}
+.fut .lb{font:800 5.4cqw/1 "Barlow Condensed";letter-spacing:.4cqw;opacity:.8}
+.fut .tr{font:800 7cqw/1 Barlow;margin-top:.5cqw}.fut .tr.up{color:#0f8a3c}.fut .tr.dn{color:#c0262d}
+.fut .crest{width:15cqw;height:15cqw;border-radius:3cqw;margin-top:2cqw;box-shadow:0 .8cqw 1.6cqw rgba(0,0,0,.25)}
+.fut .av{position:absolute;z-index:2;right:6%;top:6%;width:66%;height:52%;display:grid;place-items:end center;overflow:hidden;
+ -webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.fut .av img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;border-radius:4cqw 4cqw 0 0}
+.fut .av .ini{width:100%;height:100%;display:grid;place-items:center;font:800 30cqw/1 "Barlow Condensed";color:var(--ink);opacity:.22}
+.fut .nm{position:absolute;z-index:3;left:8%;right:8%;top:57%;font:800 10.5cqw/1 "Barlow Condensed";text-transform:uppercase;letter-spacing:.3cqw;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-bottom:1.6cqw;border-bottom:.6cqw solid var(--line)}
+.fut .st{position:absolute;z-index:3;left:13%;right:13%;top:69.5%;display:grid;grid-template-columns:1fr 1fr;column-gap:7cqw;row-gap:.8cqw}
+.fut .st div{display:flex;align-items:baseline;gap:2cqw;font:700 6cqw/1.15 "Barlow Condensed";letter-spacing:.2cqw;white-space:nowrap}
+.fut .st b{font:800 8.4cqw/1.1 "Barlow Condensed";min-width:7.5cqw;text-align:right}
+.fut .st div:nth-child(odd){justify-self:end}
+.fut .vs{position:absolute;z-index:3;left:50%;top:69%;height:19%;width:.6cqw;background:var(--line);transform:translateX(-50%)}
+.fut.elite{--c1:#7b5cff;--c2:#3a2a86;--c3:#120b36;--ink:#ffe28a;--line:rgba(255,215,90,.45);--glow:rgba(140,110,255,.7)}
+.fut.elite .sh{background:radial-gradient(80% 55% at 70% 20%,rgba(255,215,90,.45),transparent 60%),repeating-conic-gradient(from 0deg at 70% 28%,rgba(255,215,90,.10) 0 6deg,transparent 6deg 14deg),linear-gradient(165deg,var(--c1),var(--c2) 50%,var(--c3))}
+.fut.elite .ovr{text-shadow:0 0 3cqw rgba(255,215,90,.6)}
+.fut.silver{--c1:#ffffff;--c2:#c7cfd6;--c3:#7d8891;--ink:#1c252c;--line:rgba(20,30,40,.25)}
+.fut.bronze{--c1:#ffd9b8;--c2:#cd8a5c;--c3:#7c4322;--ink:#2a1206;--line:rgba(50,20,0,.28)}
+.fut.new{--c1:#e9e6f5;--c2:#a9a3c4;--c3:#5d567f;--ink:#1d1838;--line:rgba(20,15,50,.25)}
+.fut.big{max-width:300px;margin:0 auto}
+.fut.big:active{transform:none}
 .nt{cursor:pointer}.nt.new span{font-weight:700}.nt i{font-style:normal;flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--card2);border:1px solid var(--line);font-weight:800;font-size:13px}
 .nt.new i{background:var(--gold);border-color:var(--gold);color:#2a1f5c}
 .timer{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(135deg,#fdbf33,#f59e0b);color:#2a1f5c;border-radius:14px;padding:10px 14px;margin:0 0 12px;font-weight:700}
@@ -501,23 +526,30 @@ function vTabla(){
   return h;
 }
 
+const fmtAvg=v=>v==null?'—':v.toFixed(1).replace('.',',');
+function cardTier(x){return x.avg==null?'new':x.avg>=8?'elite':x.avg>=7?'':x.avg>=6?'silver':'bronze'}
 function futCard(x,big){
-  const tier=x.ovr==null?'silver':x.ovr>=80?'':x.ovr>=70?'silver':'bronze';
-  return`<button class="fut ${tier}" data-act="player" data-pid="${esc(x.id)}" ${big?'style="max-width:260px;margin:0 auto;display:block"':''}><div class="ovr">${x.ovr??'—'}</div><div class="tr">${esc(x.tr||'')}</div><div class="av">${photoOf(x.id)?`<img src="${esc(photoOf(x.id))}" alt="">`:esc(ini(x.name))}</div><div class="nm">${esc(x.name)}</div><div class="st"><div><b>${x.pj}</b>PJ</div><div><b>${x.g}</b>GOL</div><div><b>${x.mvp}</b>MVP</div></div></button>`;
+  const ph=photoOf(x.id),tr=x.tr==='▲'?'<span class="tr up" aria-label="Sube">▲</span>':x.tr==='▼'?'<span class="tr dn" aria-label="Baja">▼</span>':'';
+  const st=[['PJ',x.pj],['GOL',x.g],['MVP',x.mvp],['ASI',x.a],['VIC',x.w],['MUE',x.muerto]];
+  return`<button class="fut ${cardTier(x)} ${big?'big':''}" data-act="player" data-pid="${esc(x.id)}" aria-label="${esc(x.name)}, media ${fmtAvg(x.avg)}"><div class="sh"></div>
+  <div class="rt"><div class="ovr ${x.avg==null?'na':''}">${fmtAvg(x.avg)}</div><div class="lb">MEDIA</div>${tr}<img class="crest" src="icons/icon-192.png" alt=""></div>
+  <div class="av">${ph?`<img src="${esc(ph)}" alt="">`:`<span class="ini">${esc(ini(x.name))}</span>`}</div>
+  <div class="nm">${esc(x.name)}</div><div class="vs"></div>
+  <div class="st">${st.map(([k,v])=>`<div><b>${v}</b>${k}</div>`).join('')}</div></button>`;
 }
 function vJugadores(){
   const{st,infos,pairs}=compute();
   if(openPlayer&&st[openPlayer])return vPlayer(st[openPlayer],st,pairs,infos);
   const xs=Object.values(st).map(x=>({...x,tr:trend(x.id,infos)})).sort((a,b)=>(b.ovr??0)-(a.ovr??0)||a.name.localeCompare(b.name));
   if(!xs.length)return empty('Todavía no hay jugadores','Cada uno se añade desde Inicio con su nombre.',`<button class="pri" data-act="tab" data-t="inicio">Ir a Inicio</button>`);
-  return`<div class="card"><h2>La plantilla</h2><p class="muted">La media sale de las notas que os ponéis: sube o baja cada domingo.</p>${isAdmin()?'<form id="fAddP" class="row" style="margin-top:10px"><input id="pName" maxlength="24" placeholder="Nombre de alguien sin la app" autocomplete="off" style="flex:1 1 180px"><button class="pri">Añadir jugador</button></form><p class="muted" style="margin-bottom:0">Solo tú, como administrador, puedes añadir jugadores. Cuando esa persona entre con su cuenta, podrá elegir su ficha. Para borrar a alguien, toca su carta.</p>':''}</div><div class="cards">${xs.map(x=>futCard(x)).join('')}</div>
+  return`<div class="card"><h2>La plantilla</h2><p class="muted">La media es la nota que os ponéis después de cada partido (de 1 a 10). Bronce por debajo de 6, plata desde 6, oro desde 7 y élite desde 8.</p>${isAdmin()?'<form id="fAddP" class="row" style="margin-top:10px"><input id="pName" maxlength="24" placeholder="Nombre de alguien sin la app" autocomplete="off" style="flex:1 1 180px"><button class="pri">Añadir jugador</button></form><p class="muted" style="margin-bottom:0">Solo tú, como administrador, puedes añadir jugadores. Cuando esa persona entre con su cuenta, podrá elegir su ficha. Para borrar a alguien, toca su carta.</p>':''}</div><div class="cards">${xs.map(x=>futCard(x)).join('')}</div>
 `;
 }
 function vPlayer(x,st,pairs,infos){
   const b=badgesFor(x,st),rv=rivals(x.id,pairs),y=new Date().getFullYear();
   const yr=compute(m=>m.date.startsWith(String(y))).st[x.id];
   const fm=x.form.map(r=>`<span class="pill ${r==='w'?'yes':r==='l'?'no':''}">${r==='w'?'V':r==='l'?'D':'E'}</span>`).join(' ');
-  return`<button data-act="back" class="sm" style="margin-bottom:10px">← Plantilla</button>${futCard({...x,tr:trend(x.id,infos)},true)}
+  return`<button data-act="back" class="sm" style="margin-bottom:10px">← Plantilla</button>${futCard({...x,tr:trend(x.id,infos)},true)}<p class="muted" style="text-align:center;margin:8px 0 0;font-size:13px">PJ partidos · GOL goles · MVP · ASI asistencias · VIC victorias · MUE muertazos</p>
   ${S.players[x.id]?.uid&&S.players[x.id].uid===myUid?`<div class="row" style="justify-content:center;margin-top:12px"><label class="photo-btn" for="photoIn">${photoOf(x.id)?'Cambiar mi foto':'Poner mi foto'}<input type="file" id="photoIn" accept="image/*"></label>${photoOf(x.id)?`<button class="sm" data-act="nophoto">Quitar foto</button>`:''}</div>`:''}
   ${isAdmin()&&S.players[x.id]&&x.id!==meId()?`<div class="row" style="justify-content:center;margin-top:12px"><button class="sm danger" data-act="kick" data-pid="${esc(x.id)}">Borrar jugador del grupo</button></div>`:''}
   <div class="card" style="margin-top:14px"><h2>${esc(x.name)}</h2><div class="grid2"><div><div class="muted">Puntos</div><b style="font-size:26px">${x.pts}</b></div><div><div class="muted">Récord</div><b style="font-size:26px">${x.w}-${x.d}-${x.l}</b></div><div><div class="muted">Asistencias</div><b style="font-size:26px">${x.a}</b></div><div><div class="muted">Muertazos</div><b style="font-size:26px">${x.muerto}</b></div></div>
@@ -805,7 +837,7 @@ async function checkMilestones(){
     const before=compute(x=>x.id!==m.id).st,after=compute().st;const ps=[...(m.teams.a||[]),...(m.teams.b||[])].filter(p=>S.players[p]?.uid);
     for(const p of ps){const b0=new Set(badgesFor(before[p],before).map(x=>x[1])),b1=badgesFor(after[p],after).filter(x=>!b0.has(x[1]));
       const msgs=b1.map(x=>'Logro nuevo: '+x[1]+' ('+x[2]+')');
-      if((after[p].ovr??0)>=80&&(before[p].ovr??0)<80)msgs.unshift('¡Tu carta sube a ORO! Ya tienes '+after[p].ovr+' de media');
+      if((after[p].avg??0)>=8&&(before[p].avg??0)<8)msgs.unshift('¡Carta ÉLITE! Ya tienes '+fmtAvg(after[p].avg)+' de media');else if((after[p].avg??0)>=7&&(before[p].avg??0)<7)msgs.unshift('¡Tu carta sube a ORO! Ya tienes '+fmtAvg(after[p].avg)+' de media');
       if(msgs.length)feed(msgs.join('. '),{type:'milestone',mid:m.id,to:[p]})}
   }}finally{msBusy=false}
 }
