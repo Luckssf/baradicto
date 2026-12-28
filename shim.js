@@ -157,6 +157,8 @@ async function pushBar(){
 function pushState(){if(!('serviceWorker' in navigator)||!CFG.vapid)return'none';if(isIOS&&!standalone)return'ios';if(!('PushManager' in window)||!('Notification' in window))return'none';return Notification.permission}
 window.Shim={groups:()=>showGroups(),
   info:()=>({email:session?.user?.email||'',push:pushState(),off:profile?.prefs?.off||[]}),
+  upload:async(blob,ext)=>{const path=group.id+'/'+newId()+'.'+ext;const{error}=await sb.storage.from('chat').upload(path,blob,{contentType:blob.type||undefined,upsert:false});if(error)throw error;return path},
+  signUrls:async paths=>{if(!paths.length)return{};const{data,error}=await sb.storage.from('chat').createSignedUrls(paths,60*60*6);if(error)return{};const o={};(data||[]).forEach(x=>{if(x.signedUrl)o[x.path]=x.signedUrl});return o},
   setPrefs:async off=>{profile={...profile,prefs:{...(profile?.prefs||{}),off}};try{await sb.from('profiles').update({prefs:profile.prefs}).eq('user_id',session.user.id)}catch(e){}},
   enablePush:async()=>{try{const ok=await subscribe();const el=$('#pushBar');if(ok&&el)el.innerHTML='';return ok}catch(e){return false}},
   rename:async n=>{try{await sb.from('profiles').update({name:n}).eq('user_id',session.user.id);profile={...profile,name:n}}catch(e){}},
