@@ -200,7 +200,11 @@ window.Shim={groups:()=>showGroups(),
   if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;
     navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
     navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})})}).catch(()=>{})}
-  if(!sb){gate(`<h2>Falta configurar</h2><p>Pon la dirección y la clave de Supabase en <b>config.js</b> (mira la guía).</p>`);return}
+  if(!sb){let n=0;try{n=+sessionStorage.getItem('rl')||0}catch(e){}
+    if(n<2){try{sessionStorage.setItem('rl',n+1)}catch(e){}setTimeout(()=>location.reload(),n?1500:300);gate(`<h2>Cargando…</h2><p class="muted">Un segundo.</p>`);return}
+    try{sessionStorage.setItem('rl',0)}catch(e){}
+    gate(`<h2>No se ha podido cargar</h2><p class="muted">Parece un problema de conexión. Comprueba que tienes internet y vuelve a intentarlo.</p><button class="pri" onclick="location.reload()">Reintentar</button>`);return}
+  try{sessionStorage.setItem('rl',0)}catch(e){}
   const{data}=await sb.auth.getSession();session=data.session;
   sb.auth.onAuthStateChange((_e,s)=>{session=s});
   if(session)afterAuth();else showLogin();
