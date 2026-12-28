@@ -186,6 +186,11 @@ tr.lead .pos{color:var(--gold)}
 @keyframes onp{50%{box-shadow:0 0 0 5px rgba(53,208,127,.08)}}
 @media (prefers-reduced-motion:reduce){.onl i,.ondot{animation:none}}
 #meBtn{position:relative}#meBtn.dot::after{content:"";position:absolute;top:-1px;right:-1px;width:11px;height:11px;border-radius:50%;background:#ff4d5e;border:2px solid #3a2a86}
+.bigw{position:relative;width:max-content;margin:0 auto}
+.pen.penph{position:absolute;right:-2px;bottom:2px;width:36px;height:36px;background:var(--gold);color:#2a1f5c;border:3px solid var(--card)}
+.phmenu{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);z-index:6;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:6px;display:flex;flex-direction:column;min-width:170px;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.phopt{display:block;text-align:left;padding:11px 12px;border-radius:10px;border:0;background:none;font:600 15px Barlow,sans-serif;color:inherit;cursor:pointer;min-height:44px}
+.phopt:hover{background:var(--card)}.phopt input{display:none}.phopt.danger{color:var(--bad)}
 .nmrow{display:flex;align-items:center;justify-content:center;gap:6px}
 .pen{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--card2);border:1px solid var(--line);color:inherit}
 .nbadge{display:inline-block;min-width:20px;padding:1px 6px;border-radius:10px;background:#ff4d5e;color:#fff;font-size:12px;text-align:center;vertical-align:2px}
@@ -392,7 +397,7 @@ function teamPitch(xs,val,star,title,sub,starLab='★ MVP'){if(!xs.length)return
    <rect width="340" height="440" fill="url(#ig)"/>${Array.from({length:8},(_,i)=>i%2?`<rect y="${i*55}" width="340" height="55" fill="rgba(255,255,255,.035)"/>`:'').join('')}
    <g fill="none" stroke="rgba(255,215,90,.45)" stroke-width="2"><rect x="12" y="12" width="316" height="416" rx="6"/><path d="M12 12h316"/><path d="M110 12a60 60 0 0 0 120 0"/><rect x="80" y="350" width="180" height="78"/><rect x="128" y="398" width="84" height="30"/></g></svg>`;
   return`<h3>${esc(title)}</h3><p class="muted" style="margin-top:-4px">${esc(sub)}</p><div class="pitchW ideal" role="group" aria-label="${esc(title)}">${field}${cards}</div>`}
-let admOpen=false,avOpen=false;let SPEC_K='',SPEC={},h2hWith=null,ONLINE=[],editName=false,prefsOpen=false;let feedN=5;
+let admOpen=false,avOpen=false,phMenu=false;let SPEC_K='',SPEC={},h2hWith=null,ONLINE=[],editName=false,prefsOpen=false;let feedN=5;
 function special(){const k=Object.keys(S.matches).length+':'+Object.keys(S.votes).length+':'+Math.floor(Date.now()/6e4);if(k===SPEC_K)return SPEC;SPEC_K=k;SPEC={};
   const wts=voterWeights();for(const m of playedMatches().slice().reverse()){if(!revealed(m))continue;const info=matchInfo(m,wts);if(info.n){SPEC={mvp:info.mvp,muerto:info.muerto,j:jornada(m)};break}}return SPEC}
 function specCls(id){const sp=special();return id&&id===sp.mvp?'motm':id&&id===sp.muerto?'dead':''}
@@ -763,11 +768,12 @@ function vPerfil(){
   const push={granted:['Activadas','Te llegan al móvil aunque tengas la app cerrada.',''],default:['Desactivadas','Actívalas para enterarte de partidos y votaciones.','<button class="sm pri" data-act="pushon">Activar</button>'],denied:['Bloqueadas','Las bloqueaste en el móvil: actívalas en los ajustes del navegador para esta web.',''],ios:['Falta un paso','En iPhone: Compartir → «Añadir a pantalla de inicio» y abre Baradicto desde el icono.',''],none:['No disponibles','Este navegador no permite notificaciones.','']}[I.push||'none'];
   const nNew=notifs().filter(n=>n.isNew).length;
   const pencil='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
-  return`<div class="card prof"><div class="big">${ph?`<img src="${esc(ph)}" alt="">`:esc(ini(p?.name||'?'))}</div>
+  return`<div class="card prof"><div class="bigw"><div class="big">${ph?`<img src="${esc(ph)}" alt="">`:esc(ini(p?.name||'?'))}</div><button class="pen penph" data-act="phmenu" aria-label="Cambiar o quitar foto" aria-expanded="${phMenu}">${pencil}</button>
+    ${phMenu?`<div class="phmenu"><label class="phopt" for="photoIn">${ph?'Cambiar foto':'Poner foto'}<input type="file" id="photoIn" accept="image/*"></label>${ph?'<button class="phopt danger" data-act="nophoto">Quitar foto</button>':''}</div>`:''}</div>
     ${editName?`<form id="fName" class="row" style="justify-content:center;margin:6px 0 10px"><input id="nameIn" maxlength="24" value="${esc(p?.name||'')}" style="flex:0 1 220px" aria-label="Tu nombre"><button class="pri">Guardar</button><button type="button" class="sm" data-act="canceln">Cancelar</button></form>`
       :`<h2 class="nmrow">${esc(p?.name||'')}<button class="pen" data-act="editname" aria-label="Cambiar mi nombre">${pencil}</button></h2>`}
     <p class="muted" style="margin:0 0 14px">${esc(I.email||'')}${isAdmin()?' · Administrador':''}</p>
-    <div class="row" style="justify-content:center"><label class="photo-btn" for="photoIn">${ph?'Cambiar foto':'Poner foto'}<input type="file" id="photoIn" accept="image/*"></label>${ph?'<button class="sm" data-act="nophoto">Quitar foto</button>':''}</div></div>
+    </div>
   <div class="card"><ul class="set">
     <li><div><b>Avisos${nNew?` <span class="nbadge">${nNew>9?'9+':nNew}</span>`:''}</b><span class="muted">Lo que ha pasado en la liga y te afecta</span></div><button class="sm" data-act="avopen" aria-expanded="${avOpen}">${avOpen?'Cerrar':'Ver'}</button></li>
     ${avOpen?`<li style="display:block">${(()=>{const ns=notifs().slice(0,40);return ns.length?`<ul class="list">${ns.map(n=>`<li class="nt ${n.isNew?'new':''}" ${n.mid&&S.matches[n.mid]?`data-act="open" data-m="${esc(n.mid)}"`:''}><i>${NT[n.type][0]}</i><span style="flex:1">${esc(n.text)}</span><time class="muted">${ago(n.ts)}</time></li>`).join('')}</ul>`:'<p class="muted" style="margin:0">Todavía no hay avisos.</p>'})()}</li>`:''}
@@ -958,6 +964,7 @@ document.addEventListener('click',async e=>{
   if(act==='editname'){editName=true;render();setTimeout(()=>$('#nameIn')?.focus(),50);return}
   if(act==='canceln'){editName=false;return render()}
   if(act==='avopen'){avOpen=!avOpen;render();if(avOpen&&notifs().some(n=>n.isNew)&&myUid)await w(()=>db.doc('data/users/'+myUid+'/notif').set({seen:Date.now()}));return}
+  if(act==='phmenu'){phMenu=!phMenu;return render()}
   if(act==='prefs'){prefsOpen=!prefsOpen;return render()}
   if(act==='copycode'){const c=window.GRP?.code||'';try{await navigator.clipboard.writeText(c);toast('Código copiado')}catch(e){toast('Código: '+c)}return}
   if(act==='sharecode'){const c=window.GRP?.code||'';const t=`Únete a ${window.GRP?.name||'nuestro grupo'} en Baradicto con el código ${c}: ${location.origin+location.pathname}`;try{if(navigator.share)return await navigator.share({text:t})}catch(e){return}try{await navigator.clipboard.writeText(t);toast('Invitación copiada')}catch(e){toast(t)}return}
@@ -1008,11 +1015,11 @@ document.addEventListener('click',async e=>{
   if(act==='del'){if(!ownOk(S.matches[mid]))return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='¿Seguro? Toca otra vez para borrarlo';b.style.borderColor='var(--bad)';b.style.color='var(--bad)';return}
     if(await w(()=>db.doc('matches/'+mid).delete(),'Partido borrado')){openMatch=null;render()}return}
   if(act==='medit'){if(!ownOk(S.matches[mid]))return;editMatch=editMatch===mid?null:mid;return render()}
-  if(act==='nophoto'){const me=meId();if(!me)return;await w(()=>db.doc('players/'+me).update({photo:null,cut:null,cutFor:null}),'Foto quitada');return}
+  if(act==='nophoto'){phMenu=false;const me=meId();if(!me)return;await w(()=>db.doc('players/'+me).update({photo:null,cut:null,cutFor:null}),'Foto quitada');return}
   if(act==='groups')return window.Shim?.groups();
   if(act==='ai')return chronicle(mid);
 });
-document.addEventListener('change',async e=>{if(e.target.id!=='photoIn')return;const f=e.target.files?.[0];if(!f)return;const me=meId();if(!me)return toast('Primero dinos quién eres');
+document.addEventListener('change',async e=>{if(e.target.id!=='photoIn')return;phMenu=false;const f=e.target.files?.[0];if(!f)return;const me=meId();if(!me)return toast('Primero dinos quién eres');
   let data;try{data=await shrink(f)}catch(err){return toast('No se pudo leer esa imagen. Prueba con otra (JPG o PNG)')}
   if(await w(()=>db.doc('players/'+me).update({photo:data,cut:null,cutFor:null}),'¡Foto puesta!')){feed(nm(me)+' estrena foto en su carta')}});
 function cleanMask(px,W,H){const N=W*H,on=new Uint8Array(N);for(let i=0;i<N;i++)on[i]=px[i*4+3]>128?1:0;  const lab=new Int32Array(N),sizes=[0];let q=new Int32Array(N);let L=0;  for(let s=0;s<N;s++){if(!on[s]||lab[s])continue;L++;let h=0,t=0;q[t++]=s;lab[s]=L;let c=0;while(h<t){const i=q[h++];c++;const x=i%W,y=(i/W)|0;const nb=[x>0?i-1:-1,x<W-1?i+1:-1,y>0?i-W:-1,y<H-1?i+W:-1];for(const j of nb)if(j>=0&&on[j]&&!lab[j]){lab[j]=L;q[t++]=j}}sizes.push(c)}  const keep=new Uint8Array(N);for(let i=0;i<N;i++)if(lab[i]&&sizes[lab[i]]>N*.02)keep[i]=1;  const out=new Uint8Array(N);let h=0,t=0;for(let x=0;x<W;x++){for(const i of[x,(H-1)*W+x])if(!keep[i]&&!out[i]){out[i]=1;q[t++]=i}}for(let y=0;y<H;y++){for(const i of[y*W,y*W+W-1])if(!keep[i]&&!out[i]){out[i]=1;q[t++]=i}}  while(h<t){const i=q[h++];const x=i%W,y=(i/W)|0;const nb=[x>0?i-1:-1,x<W-1?i+1:-1,y>0?i-W:-1,y<H-1?i+W:-1];for(const j of nb)if(j>=0&&!keep[j]&&!out[j]){out[j]=1;q[t++]=j}}  for(let i=0;i<N;i++){if(out[i])px[i*4+3]=0;else if(!keep[i])px[i*4+3]=255}}
