@@ -73,6 +73,9 @@ label{font-size:14px;color:var(--mute);display:block;margin-bottom:4px}
 .list li:last-child{border-bottom:0}
 .mrow{cursor:pointer}
 .pitchW{position:relative;width:100%;max-width:440px;margin:8px auto;aspect-ratio:340/600;border-radius:18px;overflow:hidden;box-shadow:0 14px 30px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.08);background:#1d6b35}
+.pitchW.ideal{aspect-ratio:340/440;max-width:400px;margin:6px auto 14px;box-shadow:0 14px 30px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,215,90,.25)}
+.fut.pc.ideal{filter:drop-shadow(0 0 3px rgba(255,215,90,.6)) drop-shadow(0 6px 6px rgba(0,0,0,.45))}
+.fut.pc.ideal .tb{background:var(--gold);color:#2a1f5c}
 .pitchW .fld{position:absolute;inset:0;width:100%;height:100%}
 .tlab{position:absolute;left:5%;z-index:1;font:800 13px/1 "Barlow Condensed";letter-spacing:.5px;text-transform:uppercase;padding:4px 8px;border-radius:999px}
 .tlab.b{top:calc(50% - 26px);background:rgba(255,255,255,.92);color:#123}.tlab.a{top:calc(50% + 8px);background:#ff7a1a;color:#1b0c00}
@@ -314,6 +317,22 @@ function revealed(m){if(m.closed)return true;if(m.playedAt&&Date.now()-m.playedA
 function need(){const me=meId();if(!me)toast('Un momento, cargando tu ficha…');return me}
 
 /* ---------- estadísticas ---------- */
+function jornada(m){const i=playedMatches().findIndex(x=>x.id===m.id);return i<0?null:i+1}
+function idealTeam(m,info){const all=[...(m.teams?.a||[]),...(m.teams?.b||[])].filter(p=>S.players[p]&&info.avg[p]!=null);
+  const k=Math.max((m.teams?.a||[]).length,(m.teams?.b||[]).length);
+  return all.sort((a,b)=>info.avg[b]-info.avg[a]||(a===info.mvp?-1:b===info.mvp?1:0)).slice(0,k)}
+function idealPitch(m,info){const xs=idealTeam(m,info);if(!xs.length)return'';
+  const k=xs.length,n=k-1,rows=n?Math.ceil(n/3):0,cnt=Array(rows).fill(rows?Math.floor(n/rows):0);for(let i=0;i<(rows?n%rows:0);i++)cnt[i]++;const maxC=Math.max(1,...cnt);
+  const w=Math.min(21,85/(rows+1)/1.104-2,88/(maxC+.35)),h=w*1.104,gk=100-2-h/2,top=6+h/2,near=gk-h-2.5;
+  const pos=[];cnt.forEach((c,r)=>{const y=rows===1?(top+near)/2:top+(near-top)*r/(rows-1);for(let i=0;i<c;i++)pos.push({x:100*(i+1)/(c+1),y})});pos.push({x:50,y:gk,gk:true});
+  const cards=xs.map((id,i)=>{const p=pos[i],v=info.avg[id],ph=photoOf(id),x={avg:v};const lab=id===info.mvp?'★ MVP':p.gk?'POR':'';
+    return`<button type="button" class="fut pc ideal ${cardTier(x)}" data-act="player" data-pid="${esc(id)}" style="left:${p.x}%;top:${p.y}%;width:${w}%" aria-label="${esc(nm(id))}, nota ${fmtAvg(v)}"><div class="sh"></div>
+    <div class="rt"><div class="ovr">${fmtAvg(v)}</div></div><div class="av">${ph?`<img src="${esc(ph)}" alt="">`:`<span class="ini">${esc(ini(nm(id)))}</span>`}</div>
+    <div class="nm">${esc(nm(id))}</div>${lab?`<span class="tb">${lab}</span>`:''}</button>`}).join('');
+  const field=`<svg viewBox="0 0 340 440" preserveAspectRatio="none" class="fld" aria-hidden="true"><defs><linearGradient id="ig" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a86"/><stop offset="1" stop-color="#140f2b"/></linearGradient></defs>
+   <rect width="340" height="440" fill="url(#ig)"/>${Array.from({length:8},(_,i)=>i%2?`<rect y="${i*55}" width="340" height="55" fill="rgba(255,255,255,.035)"/>`:'').join('')}
+   <g fill="none" stroke="rgba(255,215,90,.45)" stroke-width="2"><rect x="12" y="12" width="316" height="416" rx="6"/><path d="M12 12h316"/><path d="M110 12a60 60 0 0 0 120 0"/><rect x="80" y="350" width="180" height="78"/><rect x="128" y="398" width="84" height="30"/></g></svg>`;
+  return`<h3>Equipo ideal de la jornada</h3><p class="muted" style="margin-top:-4px">Los ${k} con mejor nota del partido.</p><div class="pitchW ideal" role="group" aria-label="Equipo ideal de la jornada">${field}${cards}</div>`}
 function playedMatches(){return Object.values(S.matches).filter(m=>m.status==='played'&&m.teams&&m.score).sort(byDate)}
 function sideOf(m,p){return m.teams?.a?.includes(p)?'a':m.teams?.b?.includes(p)?'b':null}
 function votesOf(mid){return Object.values(S.votes).filter(v=>v.mid===mid)}
@@ -474,8 +493,8 @@ function vPartidos(){
   const{infos}=compute();
   h+=`<div class="card"><ul class="list">${ms.map(m=>{const g=going(m).length;let right='';
     if(m.status==='played'){right=`<b>${esc(m.score.a)} - ${esc(m.score.b)}</b>`}else right=`<span class="pill ${m.teams?'yes':''}">${m.teams?'Equipos hechos':g+' apuntados'}</span>`;
-    const mv=infos[m.id]?.mvp;
-    return`<li class="mrow" data-act="open" data-m="${esc(m.id)}"><div><b>${esc(fdate(m.date))}</b>${m.time?' · '+esc(m.time):''}<div class="muted">${esc(m.place||'Campo de siempre')}${mv?' · MVP '+esc(nm(mv)):''}</div></div>${right}</li>`}).join('')}</ul></div>`;
+    const mv=infos[m.id]?.mvp,mu=infos[m.id]?.muerto,jn=m.status==='played'?jornada(m):null;
+    return`<li class="mrow" data-act="open" data-m="${esc(m.id)}"><div>${jn?`<span class="pill" style="padding:1px 8px;font-size:12px;margin-right:6px">J${jn}</span>`:''}<b>${esc(fdate(m.date))}</b>${m.time?' · '+esc(m.time):''}<div class="muted">${esc(m.place||'Campo de siempre')}</div>${mv||mu?`<div class="muted" style="font-size:13px">${mv?'★ MVP '+esc(nm(mv)):''}${mv&&mu?' · ':''}${mu?'☠ Muertazo '+esc(nm(mu)):''}</div>`:''}</div>${right}</li>`}).join('')}</ul></div>`;
   return h;
 }
 
@@ -541,9 +560,10 @@ function summaryCard(m){
   const rows=all.map(p=>({p,avg:info.avg[p],pts:ptsFor(m,p,info)})).sort((a,b)=>b.pts-a.pts);
   if(!revealed(m)){const ps=all.length,nv=votesOf(m.id).filter(v=>all.includes(v.voter)).length;
     return`<div class="card"><h2>La jornada</h2><p>${timerBox(m)}Las notas, el MVP y el muertazo salen cuando votéis todos o cuando se acabe el tiempo. Llevan <b>${nv} de ${ps}</b>.</p><p class="muted">Faltan: ${all.filter(p=>!votesOf(m.id).some(v=>v.voter===p)).map(p=>esc(nm(p))).join(', ')}</p></div>`}
-  let h=`<div class="card"><h2>La jornada</h2>`;
+  const jn=jornada(m);let h=`<div class="card"><h2>${jn?'Jornada '+jn:'La jornada'}</h2>`;
   if(info.n){h+=`<div class="grid2" style="margin-bottom:10px"><div class="badge"><i>★</i><div><b>MVP</b><div>${esc(info.mvp?nm(info.mvp):'—')}</div></div></div><div class="badge"><i style="background:#cfd6d1">☠</i><div><b>Muertazo</b><div>${esc(info.muerto?nm(info.muerto):'—')}</div></div></div></div>`}
   else h+=`<p class="muted">Cuando votéis saldrán las notas, el MVP y el muertazo.</p>`;
+  if(info.n)h+=idealPitch(m,info)+'<h3>Notas y puntos</h3>';
   h+=`<div class="scroll"><table><thead><tr><th>Jugador</th><th class="n">Nota</th><th class="n">Puntos</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(nm(r.p))}</td><td class="n">${r.avg!=null?r.avg.toFixed(1):'—'}</td><td class="n"><b>${r.pts}</b></td></tr>`).join('')}</tbody></table></div>`;
   h+=`<h3>Crónica</h3>${m.chronicle?`<div class="chron">${esc(m.chronicle)}</div><div class="row" style="margin-top:10px"><button class="sm" data-act="ai" data-m="${esc(m.id)}" ${aiBusy?'disabled':''}>Reescribir</button></div>`:`<p class="muted">La IA os escribe la crónica del partido, en plan periódico deportivo y con pique.</p><button class="gold" data-act="ai" data-m="${esc(m.id)}" ${aiBusy?'disabled':''}>${aiBusy?'Escribiendo…':'Escribir crónica con IA'}</button>`}`;
   return h+'</div>';
