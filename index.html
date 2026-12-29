@@ -711,7 +711,7 @@ function voteCard(m,me){
   const opts=sel=>`<option value="">Elige…</option>`+others.map(p=>`<option value="${esc(p)}" ${sel===p?'selected':''}>${esc(nm(p))}</option>`).join('');
   return`<div class="card"><h2>Puntúa a tus compañeros</h2>${timerBox(m)}<p class="muted">Del 1 al 10. Anónimo: nadie ve tus notas, solo la media. A ti no te puedes votar. Llevan ${n} de ${all.length}.</p>
     ${others.map(p=>`<div style="margin:10px 0"><label for="r_${esc(m.id)}_${esc(p)}">${esc(nm(p))}</label><div class="rate"><input type="range" min="1" max="10" step="0.1" id="r_${esc(m.id)}_${esc(p)}" data-v="${esc(m.id)}" data-pid="${esc(p)}" value="${d.ratings[p]??6}"><output>${fmtAvg(+(d.ratings[p]??6))}</output></div></div>`).join('')}
-    <div class="grid2" style="margin-top:12px"><div><label for="mvp_${esc(m.id)}">MVP del día</label><select id="mvp_${esc(m.id)}" data-vs="mvp" data-m="${esc(m.id)}">${opts(d.mvp)}</select></div><div><label for="mu_${esc(m.id)}">Muertazo del día</label><select id="mu_${esc(m.id)}" data-vs="muerto" data-m="${esc(m.id)}">${opts(d.muerto)}</select></div></div>
+    <p class="muted" style="font-size:13px;margin:8px 0 0">El MVP será quien saque la mejor media y el muertazo quien saque la peor.</p>
     <div class="row" style="margin-top:12px"><button class="pri" data-act="vote" data-m="${esc(m.id)}">Enviar votos</button></div></div>`;
 }
 
@@ -739,7 +739,7 @@ function vTabla(){
   let h=`<div class="seg">${[['todo','Histórico'],...yrs.map(v=>[v,v])].map(([k,t])=>`<button class="sm ${period===k?'on':''}" data-act="per" data-p="${k}">${t}</button>`).join('')}</div>`;
   const rules=`<div class="card" id="reglas"><h2>Cómo se puntúa</h2>
   <h3 class="rh">1 · Después de cada partido</h3>
-  <div class="rsteps"><div><i>🗳️</i><span>Puntúas a los demás del 1 al 10. Es anónimo y no te votas a ti.</span></div><div><i>⭐</i><span>Eliges un MVP y un muertazo.</span></div><div><i>⏱️</i><span>Las notas salen cuando votan todos o, como mucho, 1 hora después.</span></div></div>
+  <div class="rsteps"><div><i>🗳️</i><span>Puntúas a los demás del 1 al 10. Es anónimo y no te votas a ti.</span></div><div><i>⭐</i><span>El MVP es quien saca la mejor media y el muertazo quien saca la peor.</span></div><div><i>⏱️</i><span>Las notas salen cuando votan todos o, como mucho, 1 hora después.</span></div></div>
   <h3 class="rh">2 · Tu nota del partido</h3>
   <div class="rbar"><div class="rv"><b>80%</b><span>Lo que te votan</span><small>del 1 al 10</small></div><div class="rf"><b>20%</b><span>Estadísticas</span><small>del 0 al 10</small></div></div>
   <p class="rsub">Las estadísticas suman (máximo 10):</p>
@@ -1189,9 +1189,9 @@ document.addEventListener('click',async e=>{
     const first=m.status!=='played';
     if(await w(()=>db.doc('matches/'+mid).update(first?{score:{a:+d.a||0,b:+d.b||0},goals,assists,og,status:'played',playedAt:Date.now()}:{score:{a:+d.a||0,b:+d.b||0},goals,assists,og}),'Resultado guardado')){delete rDraft[mid];if(first)feed('Final del '+fdate(m.date)+': Equipo A '+(+d.a||0)+' – '+(+d.b||0)+' Equipo B. Ya se puede votar: tenéis 1 hora.',{type:'vote_open',mid,by:me})}return}
   if(act==='vedit'){const v=S.votes[mid+'_'+meId()];vDraft[mid]={ratings:{...(v?.ratings||{})},mvp:v?.mvp||'',muerto:v?.muerto||'',edit:true};return render()}
-  if(act==='vote'){const me=need();if(!me)return;if(revealed(S.matches[mid]))return toast('La votación ya ha terminado');const d=vDraft[mid];if(!d.mvp||!d.muerto)return toast('Elige MVP y muertazo');if(d.mvp===d.muerto)return toast('El MVP y el muertazo no pueden ser el mismo');
+  if(act==='vote'){const me=need();if(!me)return;if(revealed(S.matches[mid]))return toast('La votación ya ha terminado');const d=vDraft[mid];
     const had=!!S.votes[mid+'_'+me];
-    if(await w(()=>db.doc('votes/'+mid+'_'+me).set({mid,voter:me,ratings:d.ratings,mvp:d.mvp,muerto:d.muerto,ts:Date.now()}),'Votos enviados')){d.edit=false;if(!had)feed(nm(me)+' ya ha votado',{by:me});const m=S.matches[mid];
+    if(await w(()=>db.doc('votes/'+mid+'_'+me).set({mid,voter:me,ratings:d.ratings,ts:Date.now()}),'Votos enviados')){d.edit=false;if(!had)feed(nm(me)+' ya ha votado',{by:me});const m=S.matches[mid];
       if(m&&!m.closed){const ps=[...(m.teams.a||[]),...(m.teams.b||[])].filter(p=>S.players[p]);const vs=new Set(votesOf(mid).map(v=>v.voter));vs.add(me);
         if(ps.every(p=>vs.has(p)))await publishScores(mid)}render()}return}
   if(act==='close'){const m=S.matches[mid];if(!ownOk(m))return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='¿Seguro? Ya no contará quien falte por votar';return}await publishScores(mid);return}
