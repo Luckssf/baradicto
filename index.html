@@ -1052,7 +1052,7 @@ function render(){
   $('#liga').textContent=window.GRP?.name||'Baradicto';
   $('#lsub').textContent=Object.keys(S.players).length+' jugadores · '+playedMatches().length+' partidos ▾';
   {const b=$('#meBtn'),ph=me&&photoOf(me);b.innerHTML=ph?`<img src="${esc(ph)}" alt="">`:esc(ini(me?nm(me):'?'));b.classList.toggle('on',tab==='perfil')}
-  {const u=notifs().filter(n=>n.isNew).length;$('#meBtn').classList.toggle('dot',u>0);const on=ONLINE.length||1,o=$('#onN');if(o)o.textContent=on;$('#onBtn')?.setAttribute('aria-label',on===1?'1 persona en línea':on+' personas en línea')}
+  {const u=notifs().filter(n=>n.isNew).length;const on=ONLINE.length||1,o=$('#onN');if(o)o.textContent=on;$('#onBtn')?.setAttribute('aria-label',on===1?'1 persona en línea':on+' personas en línea')}
   renderNav();
   if(tab==='chat'&&$('#chatShell')){renderChatMsgs(true);return}
   const a=document.activeElement;
