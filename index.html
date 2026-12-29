@@ -716,7 +716,7 @@ function summaryCard(m){
   const all=[...(m.teams.a||[]),...(m.teams.b||[])].filter(p=>S.players[p]);
   const rows=all.map(p=>({p,avg:info.avg[p],pts:ptsFor(m,p,info)})).sort((a,b)=>b.pts-a.pts);
   if(!revealed(m)){const ps=all.length,nv=votesOf(m.id).filter(v=>all.includes(v.voter)).length;
-    return`<div class="card"><h2>La jornada</h2><p>${timerBox(m)}Las notas, el MVP y el muertazo salen cuando votéis todos o cuando se acabe el tiempo. Llevan <b>${nv} de ${ps}</b>.</p><p class="muted">Faltan: ${all.filter(p=>!votesOf(m.id).some(v=>v.voter===p)).map(p=>esc(nm(p))).join(', ')}</p></div>`}
+    return`<div class="card"><h2>La jornada</h2><p>${all.includes(meId())?'':timerBox(m)}Las notas, el MVP y el muertazo salen cuando votéis todos o cuando se acabe el tiempo. Llevan <b>${nv} de ${ps}</b>.</p><p class="muted">Faltan: ${all.filter(p=>!votesOf(m.id).some(v=>v.voter===p)).map(p=>esc(nm(p))).join(', ')}</p></div>`}
   const jn=jornada(m);let h=`<div class="card"><h2>${jn?'Jornada '+jn:'La jornada'}</h2>`;
   if(info.n){h+=`<div class="grid2" style="margin-bottom:10px"><div class="badge"><i>★</i><div><b>MVP</b><div>${esc(info.mvp?nm(info.mvp):'—')}</div></div></div><div class="badge"><i style="background:#cfd6d1">☠</i><div><b>Muertazo</b><div>${esc(info.muerto?nm(info.muerto):'—')}</div></div></div></div>`}
   else h+=`<p class="muted">Cuando votéis saldrán las notas, el MVP y el muertazo.</p>`;
