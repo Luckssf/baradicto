@@ -986,8 +986,11 @@ async function shareJornada(m){if(!m)return;const info=compute().infos[m.id];if(
     xs.forEach((id,i)=>{const r=Math.floor(i/perRow),inRow=Math.min(perRow,xs.length-r*perRow),k=i-r*perRow;
       card(id,W/2+(k-(inRow-1)/2)*(sw+GAP)-sw/2,yIdeal+44+r*(sh+34),sw,tierOf(info.avg[id]))})}
   g.textAlign='center';g.fillStyle='rgba(255,255,255,.55)';g.font=F(700,28);g.fillText('BARADICTO FC  ·  luckssf.github.io/baradicto',W/2,H-38);
-  const blob=await new Promise(r=>c.toBlob(r,'image/png'));const file=new File([blob],`baradicto-jornada-${jn||''}.png`,{type:'image/png'});
-  try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'Baradicto'});return}}catch(e){if(e.name==='AbortError')return}
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));const file=new File([blob],`baradicto-partido-${jn||''}.png`,{type:'image/png'});
+  const sa2=+m.score?.a,sb2=+m.score?.b,gl=Object.keys(m.goals||{}).filter(p=>m.goals[p]>0&&S.players[p]).sort((p,q)=>m.goals[q]-m.goals[p]).map(p=>nm(p)+(m.goals[p]>1?' x'+m.goals[p]:''));
+  const ttl=`Partido ${jn||''} - Baradicto FC`.replace('  ',' ');
+  const txt=[`⚽ *${ttl}*`,`🏟️ Equipo A *${isNaN(sa2)?'-':sa2} - ${isNaN(sb2)?'-':sb2}* Equipo B`,info.mvp?`⭐ MVP: *${nm(info.mvp)}* (${fmtAvg(info.avg[info.mvp])})`:'',info.muerto?`☠️ Muertazo: *${nm(info.muerto)}* (${fmtAvg(info.avg[info.muerto])})`:'',gl.length?`🥅 Goles: ${gl.join(', ')}`:'',`📲 luckssf.github.io/baradicto`].filter(Boolean).join('\n');
+  try{if(navigator.canShare?.({files:[file]})){const d={files:[file],title:ttl,text:txt};await navigator.share(navigator.canShare(d)?d:{files:[file],title:ttl});return}}catch(e){if(e.name==='AbortError')return}
   const v=document.createElement('div');v.id='viewer';v.innerHTML=`<div style="text-align:center"><img src="${URL.createObjectURL(blob)}" alt="Resumen de la jornada" style="max-height:80vh"><p style="color:#fff">Mantén pulsada la imagen para guardarla o compartirla.</p></div>`;v.onclick=()=>v.remove();document.body.appendChild(v)}
 
 function vAvisos(){
