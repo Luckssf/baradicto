@@ -702,7 +702,7 @@ function voteCard(m,me){
   if(!d.edit||revealed(m))return`<div class="card"><h2>Valoraciones</h2>${timerBox(m)}<p>Ya has votado. Llevan ${n} de ${all.length}.</p>${revealed(m)?'':`<button class="sm" data-act="vedit" data-m="${esc(m.id)}">Cambiar mi voto</button>`}</div>`;
   const opts=sel=>`<option value="">Elige…</option>`+others.map(p=>`<option value="${esc(p)}" ${sel===p?'selected':''}>${esc(nm(p))}</option>`).join('');
   return`<div class="card"><h2>Puntúa a tus compañeros</h2>${timerBox(m)}<p class="muted">Del 1 al 10. Anónimo: nadie ve tus notas, solo la media. A ti no te puedes votar. Llevan ${n} de ${all.length}.</p>
-    ${others.map(p=>`<div style="margin:10px 0"><label for="r_${esc(m.id)}_${esc(p)}">${esc(nm(p))}</label><div class="rate"><input type="range" min="1" max="10" step="1" id="r_${esc(m.id)}_${esc(p)}" data-v="${esc(m.id)}" data-pid="${esc(p)}" value="${d.ratings[p]??6}"><output>${d.ratings[p]??6}</output></div></div>`).join('')}
+    ${others.map(p=>`<div style="margin:10px 0"><label for="r_${esc(m.id)}_${esc(p)}">${esc(nm(p))}</label><div class="rate"><input type="range" min="1" max="10" step="0.1" id="r_${esc(m.id)}_${esc(p)}" data-v="${esc(m.id)}" data-pid="${esc(p)}" value="${d.ratings[p]??6}"><output>${fmtAvg(+(d.ratings[p]??6))}</output></div></div>`).join('')}
     <div class="grid2" style="margin-top:12px"><div><label for="mvp_${esc(m.id)}">MVP del día</label><select id="mvp_${esc(m.id)}" data-vs="mvp" data-m="${esc(m.id)}">${opts(d.mvp)}</select></div><div><label for="mu_${esc(m.id)}">Muertazo del día</label><select id="mu_${esc(m.id)}" data-vs="muerto" data-m="${esc(m.id)}">${opts(d.muerto)}</select></div></div>
     <div class="row" style="margin-top:12px"><button class="pri" data-act="vote" data-m="${esc(m.id)}">Enviar votos</button></div></div>`;
 }
@@ -1191,7 +1191,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.dataset.pref)retur
 navigator.serviceWorker?.addEventListener?.('message',e=>{if(e.data?.tab){tab=e.data.tab;openMatch=null;openPlayer=null;render()}});
 if(location.hash==='#chat')tab='chat';
 document.addEventListener('input',e=>{const t=e.target;
-  if(t.dataset.v&&t.type==='range'){vDraft[t.dataset.v].ratings[t.dataset.pid]=+t.value;t.nextElementSibling.textContent=t.value}
+  if(t.dataset.v&&t.type==='range'){const v=Math.round(+t.value*10)/10;vDraft[t.dataset.v].ratings[t.dataset.pid]=v;t.nextElementSibling.textContent=fmtAvg(v)}
   if(t.dataset.vs)vDraft[t.dataset.m][t.dataset.vs]=t.value;
   if(t.dataset.r&&rDraft[t.dataset.m])rDraft[t.dataset.m][t.dataset.r]=Math.max(0,+t.value||0);
 });
