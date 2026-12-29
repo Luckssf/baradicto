@@ -93,6 +93,23 @@ label{font-size:14px;color:var(--mute);display:block;margin-bottom:4px}
 .list li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
 .list li:last-child{border-bottom:0}
 .mrow{cursor:pointer}
+.mtiles{display:flex;flex-direction:column;gap:12px}
+.mtile{all:unset;box-sizing:border-box;cursor:pointer;position:relative;overflow:hidden;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"j m s" "c c c";gap:10px 12px;align-items:center;padding:14px;border-radius:18px;color:#fff;
+ background:radial-gradient(90% 120% at 100% 0%,rgba(122,92,240,.5),transparent 60%),linear-gradient(160deg,#2a1a63,#120c2a 70%,#0b0718);border:1px solid rgba(246,215,122,.28);box-shadow:0 8px 20px rgba(0,0,0,.25);-webkit-tap-highlight-color:transparent;transition:transform .15s}
+.mtile:active{transform:scale(.985)}.mtile:focus-visible{outline:2px solid #f6d77a;outline-offset:2px}
+.mtile::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(246,215,122,.035) 0 2px,transparent 2px 20px);pointer-events:none}
+.mtw{position:absolute;right:-18px;bottom:-26px;width:120px;opacity:.07;pointer-events:none}
+.mtj{grid-area:j;display:flex;flex-direction:column;align-items:center;justify-content:center;width:60px;height:62px;border-radius:14px;overflow:hidden;background:linear-gradient(160deg,#fff3c4,#e2b13c 55%,#a5761a);color:#140c00;box-shadow:0 4px 12px rgba(212,166,42,.3)}
+.mtj small{font:800 9px/1 "Barlow Condensed",sans-serif;letter-spacing:1px;text-transform:uppercase;opacity:.75}.mtj b{font:800 32px/1 "Barlow Condensed",sans-serif}.mtj i{font-style:normal;font-size:26px}
+.mtm{grid-area:m;display:flex;flex-direction:column;gap:3px;min-width:0}.mtm b{font:800 19px/1.1 "Barlow Condensed",sans-serif;text-transform:capitalize}.mtm small{font-size:12.5px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mtk{font:800 11px/1 "Barlow Condensed",sans-serif;letter-spacing:1.2px;text-transform:uppercase;color:#f6d77a}
+.mts{grid-area:s;display:flex;align-items:center;gap:5px;font:800 38px/1 "Barlow Condensed",sans-serif}.mts i{font-style:normal;color:#f6d77a;font-size:24px}.mts .a{color:#ffb27a}.mts span{opacity:.7}.mts span.w{opacity:1;text-shadow:0 0 14px rgba(246,215,122,.45)}
+.mtc{grid-area:c;display:flex;flex-wrap:wrap;gap:6px}.mtc:empty{display:none}
+.mtc span{font-size:12.5px;padding:5px 10px;border-radius:99px;white-space:nowrap}.mtc b{font-weight:700}
+.mtmvp{background:linear-gradient(160deg,#2b2b2b,#000);color:#f6d77a;box-shadow:inset 0 0 0 1px #d4a62a}.mtdead{background:linear-gradient(170deg,#a7ad66,#77693a);color:#1f1c08}.mtv{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25)}
+.mtile.up{grid-template-areas:"j m s";background:radial-gradient(90% 120% at 100% 0%,#7a5cf0 0%,transparent 60%),linear-gradient(140deg,#4b33a8,#221a4d)}
+.mtile.up .mtj{background:rgba(255,255,255,.14);box-shadow:none;color:#fff}.mtr{grid-area:s}.mtp{font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:99px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);white-space:nowrap}.mtp.ok{background:#35d07f;color:#052a14;border-color:transparent}
+
 .pitchW{position:relative;width:100%;max-width:440px;margin:8px auto;aspect-ratio:340/600;border-radius:18px;overflow:hidden;box-shadow:0 14px 30px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.08);background:#1d6b35}
 .pitchW.ideal{aspect-ratio:340/440;max-width:400px;margin:6px auto 14px;box-shadow:0 14px 30px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,215,90,.25)}
 .fut.pc.ideal{filter:drop-shadow(0 0 3px rgba(255,215,90,.6)) drop-shadow(0 6px 6px rgba(0,0,0,.45))}
@@ -702,10 +719,13 @@ function vPartidos(){
   const ms=Object.values(S.matches).sort(byDate).reverse();
   if(!ms.length)return h+empty('Aún no hay partidos','Cuando alguien cree uno, aparecerá aquí para todos.');
   const{infos}=compute();
-  h+=`<div class="card"><ul class="list">${ms.map(m=>{const g=going(m).length;let right='';
-    if(m.status==='played'){right=`<b>${esc(m.score.a)} - ${esc(m.score.b)}</b>`}else right=`<span class="pill ${m.teams?'yes':''}">${m.teams?'Equipos hechos':g+' apuntados'}</span>`;
-    const mv=infos[m.id]?.mvp,mu=infos[m.id]?.muerto,jn=m.status==='played'?jornada(m):null;
-    return`<li class="mrow" data-act="open" data-m="${esc(m.id)}"><div>${jn?`<span class="pill" style="padding:1px 8px;font-size:12px;margin-right:6px">J${jn}</span>`:''}<b>${esc(fdate(m.date))}</b>${m.time?' · '+esc(m.time):''}<div class="muted">${esc(m.place||'Campo de siempre')}</div>${mv||mu?`<div class="muted" style="font-size:13px">${mv?'★ MVP '+esc(nm(mv)):''}${mv&&mu?' · ':''}${mu?'☠ Muertazo '+esc(nm(mu)):''}</div>`:''}</div>${right}</li>`}).join('')}</ul></div>`;
+  h+=`<div class="mtiles">${ms.map(m=>{const g=going(m).length,played=m.status==='played';
+    const info=infos[m.id],mv=info?.mvp,mu=info?.muerto,jn=played?jornada(m):null,open=played&&!revealed(m);
+    const sa=+m.score?.a,sb=+m.score?.b,win=sa>sb?'a':sb>sa?'b':'';
+    if(!played)return`<button type="button" class="mtile up" data-act="open" data-m="${esc(m.id)}"><div class="mtj"><small>${esc(pdate(m.date).toLocaleDateString('es-ES',{weekday:'short'}).replace('.',''))}</small><b>${pdate(m.date).getDate()}</b></div><div class="mtm"><span class="mtk">Próximo partido</span><b>${esc(fdate(m.date))}${m.time?' · '+esc(m.time):''}</b><small>📍 ${esc(m.place||'Campo de siempre')}</small></div><div class="mtr"><span class="mtp ${m.teams?'ok':''}">${m.teams?'Equipos hechos':g+' apuntados'}</span></div></button>`;
+    return`<button type="button" class="mtile" data-act="open" data-m="${esc(m.id)}"><img class="mtw" src="icons/crest.png" alt=""><div class="mtj"><small>Jornada</small><b>${jn||'–'}</b></div><div class="mtm"><b>${esc(fdate(m.date))}${m.time?' · '+esc(m.time):''}</b><small>📍 ${esc(m.place||'Campo de siempre')}</small></div>
+      <div class="mts"><span class="a ${win==='a'?'w':''}">${isNaN(sa)?'-':sa}</span><i>-</i><span class="b ${win==='b'?'w':''}">${isNaN(sb)?'-':sb}</span></div>
+      <div class="mtc">${open?`<span class="mtv">🗳️ Votación abierta${m.playedAt?' · '+cd(m):''}</span>`:`${mv?`<span class="mtmvp">★ MVP <b>${esc(nm(mv))}</b></span>`:''}${mu?`<span class="mtdead">☠ Muertazo <b>${esc(nm(mu))}</b></span>`:''}`}</div></button>`}).join('')}</div>`;
   return h;
 }
 
