@@ -83,6 +83,7 @@ label{font-size:14px;color:var(--mute);display:block;margin-bottom:4px}
 .fut.pc.ideal{filter:drop-shadow(0 0 3px rgba(255,215,90,.6)) drop-shadow(0 6px 6px rgba(0,0,0,.45))}
 .fut.pc.ideal .tb{background:var(--gold);color:#2a1f5c}
 .teamhd td{font:800 15px "Barlow Condensed",sans-serif;letter-spacing:.5px;text-transform:uppercase;padding-top:12px!important}.teamhd.a td{color:var(--peto)}
+.negv{color:var(--bad);font-weight:800}
 .refrow{display:flex;align-items:center;gap:10px;margin:4px 0 10px}.refrow label{white-space:nowrap;font-weight:700}.refrow select{flex:1;min-width:0}
 .fut.pc.tr{filter:drop-shadow(0 0 3px #ffd400) drop-shadow(0 6px 6px rgba(0,0,0,.45))}
 .fut.pc .refb{position:absolute;z-index:4;left:50%;top:83%;transform:translateX(-50%);font:800 13cqw/1 "Barlow Condensed",sans-serif;padding:1.5cqw 4cqw;border-radius:6cqw;background:#ffd400;color:#111}
@@ -676,16 +677,18 @@ function vMatch(m){
   return h;
 }
 
+function mergeG(m){const o={...(m.goals||{})};for(const[p,v]of Object.entries(m.og||{}))if(+v)o[p]=(+o[p]||0)-(+v);return o}
 function resultCard(m,played){
   const all=[...(m.teams.a||[]),...(m.teams.b||[])];
   const own=isOwner(m);
   if(!own&&!played)return`<div class="card"><h2>Resultado</h2><p class="muted">Lo apunta ${esc(nm(m.createdBy))} al acabar el partido.</p></div>`;
-  const d=rDraft[m.id]=rDraft[m.id]||{a:played?+m.score.a:0,b:played?+m.score.b:0,goals:{...(m.goals||{})},assists:{...(m.assists||{})},og:{...(m.og||{})},edit:!played};
+  const d=rDraft[m.id]=rDraft[m.id]||{a:played?+m.score.a:0,b:played?+m.score.b:0,goals:mergeG(m),assists:{...(m.assists||{})},edit:!played};
   if(!d.edit||!own)return`<div class="card"><h2>Resultado</h2><div class="score"><span style="color:var(--peto)">${esc(m.score.a)}</span><span class="muted">–</span><span>${esc(m.score.b)}</span></div>
     <p class="muted" style="text-align:center">${all.filter(p=>m.goals?.[p]||m.assists?.[p]||m.og?.[p]).map(p=>esc(nm(p))+(m.goals?.[p]?' '+m.goals[p]+'G':'')+(m.assists?.[p]?' '+m.assists[p]+'A':'')+(m.og?.[p]?' '+m.og[p]+' en propia':'')).join(' · ')||'Sin goleadores apuntados'}</p>${own?`<div class="row" style="justify-content:center"><button class="sm" data-act="redit" data-m="${esc(m.id)}">Corregir</button></div>`:''}</div>`;
-  const st=(p,k)=>`<span class="step"><button type="button" class="sm" data-act="st" data-m="${esc(m.id)}" data-k="${k}" data-pid="${esc(p)}" data-d="-1" aria-label="Quitar">−</button><span>${d[k][p]||0}</span><button type="button" class="sm" data-act="st" data-m="${esc(m.id)}" data-k="${k}" data-pid="${esc(p)}" data-d="1" aria-label="Añadir">+</button></span>`;
+  const st=(p,k)=>`<span class="step"><button type="button" class="sm" data-act="st" data-m="${esc(m.id)}" data-k="${k}" data-pid="${esc(p)}" data-d="-1" aria-label="Quitar">−</button><span class="${(d[k][p]||0)<0?'negv':''}">${d[k][p]||0}</span><button type="button" class="sm" data-act="st" data-m="${esc(m.id)}" data-k="${k}" data-pid="${esc(p)}" data-d="1" aria-label="Añadir">+</button></span>`;
   return`<div class="card"><h2>Resultado</h2><div class="score"><input type="number" min="0" max="99" id="sa_${esc(m.id)}" data-r="a" data-m="${esc(m.id)}" value="${d.a}" aria-label="Goles de Equipo A" style="color:var(--peto)"><span class="muted">–</span><input type="number" min="0" max="99" data-r="b" data-m="${esc(m.id)}" id="sb_${esc(m.id)}" value="${d.b}" aria-label="Goles de Equipo B"></div>
-    <div class="scroll"><table><thead><tr><th>Jugador</th><th class="n">Goles</th><th class="n">Asist.</th><th class="n">En propia</th></tr></thead><tbody>${[['a','Equipo A'],['b','Equipo B']].map(([k,t])=>`<tr class="teamhd ${k}"><td colspan="4">${t}</td></tr>`+(m.teams[k]||[]).slice().sort((x,y)=>nm(x).localeCompare(nm(y),'es')).map(p=>`<tr><td>${esc(nm(p))}</td><td class="n">${st(p,'goals')}</td><td class="n">${st(p,'assists')}</td><td class="n">${st(p,'og')}</td></tr>`).join('')).join('')}</tbody></table></div>
+    <div class="scroll"><table><thead><tr><th>Jugador</th><th class="n">Goles</th><th class="n">Asist.</th></tr></thead><tbody>${[['a','Equipo A'],['b','Equipo B']].map(([k,t])=>`<tr class="teamhd ${k}"><td colspan="3">${t}</td></tr>`+(m.teams[k]||[]).slice().sort((x,y)=>nm(x).localeCompare(nm(y),'es')).map(p=>`<tr><td>${esc(nm(p))}</td><td class="n">${st(p,'goals')}</td><td class="n">${st(p,'assists')}</td></tr>`).join('')).join('')}</tbody></table></div>
+    <p class="muted" style="font-size:13px;margin:8px 0 0">Goles en negativo (−1, −2…) son goles en propia.</p>
     <div class="row" style="margin-top:12px"><button class="pri" data-act="save" data-m="${esc(m.id)}">Guardar resultado</button>${played?`<button data-act="rcancel" data-m="${esc(m.id)}">Cancelar</button>`:''}</div></div>`;
 }
 
@@ -1118,11 +1121,11 @@ document.addEventListener('click',async e=>{
   if(act==='move'){const m=S.matches[openMatch];if(!m||!m.teams||m.status==='played')return;if(!ownOk(m))return;const a=(m.teams.a||[]).slice(),bb=(m.teams.b||[]).slice();
     if(a.includes(pid)){a.splice(a.indexOf(pid),1);bb.push(pid)}else{bb.splice(bb.indexOf(pid),1);a.push(pid)}
     await w(()=>db.doc('matches/'+m.id).update({teams:{a,b:bb}}),nm(pid)+' cambia de equipo');return}
-  if(act==='st'){const d=rDraft[mid];const k=b.dataset.k;d[k]=d[k]||{};d[k][pid]=Math.max(0,(d[k][pid]||0)+(+b.dataset.d));return render()}
-  if(act==='redit'){const m=S.matches[mid];if(!ownOk(m))return;rDraft[mid]={a:+m.score.a,b:+m.score.b,goals:{...(m.goals||{})},assists:{...(m.assists||{})},og:{...(m.og||{})},edit:true};return render()}
+  if(act==='st'){const d=rDraft[mid];const k=b.dataset.k;d[k]=d[k]||{};d[k][pid]=Math.max(-9,Math.min(20,(d[k][pid]||0)+(+b.dataset.d)));return render()}
+  if(act==='redit'){const m=S.matches[mid];if(!ownOk(m))return;rDraft[mid]={a:+m.score.a,b:+m.score.b,goals:mergeG(m),assists:{...(m.assists||{})},edit:true};return render()}
   if(act==='rcancel'){delete rDraft[mid];return render()}
   if(act==='save'){const me=need();if(!me)return;const d=rDraft[mid];const m=S.matches[mid];if(!ownOk(m))return;const all=[...m.teams.a,...m.teams.b];
-    const goals=Object.fromEntries(all.map(p=>[p,d.goals[p]||0])),assists=Object.fromEntries(all.map(p=>[p,d.assists[p]||0])),og=Object.fromEntries(all.map(p=>[p,(d.og||{})[p]||0]));
+    const goals=Object.fromEntries(all.map(p=>[p,Math.max(0,d.goals[p]||0)])),og=Object.fromEntries(all.map(p=>[p,Math.max(0,-(d.goals[p]||0))])),assists=Object.fromEntries(all.map(p=>[p,d.assists[p]||0]));
     const first=m.status!=='played';
     if(await w(()=>db.doc('matches/'+mid).update(first?{score:{a:+d.a||0,b:+d.b||0},goals,assists,og,status:'played',playedAt:Date.now()}:{score:{a:+d.a||0,b:+d.b||0},goals,assists,og}),'Resultado guardado')){delete rDraft[mid];if(first)feed('Final del '+fdate(m.date)+': Equipo A '+(+d.a||0)+' – '+(+d.b||0)+' Equipo B. Ya se puede votar: tenéis 1 hora.',{type:'vote_open',mid,by:me})}return}
   if(act==='vedit'){const v=S.votes[mid+'_'+meId()];vDraft[mid]={ratings:{...(v?.ratings||{})},mvp:v?.mvp||'',muerto:v?.muerto||'',edit:true};return render()}
