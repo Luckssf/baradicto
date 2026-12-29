@@ -176,7 +176,9 @@ tr.lead .pos{color:var(--gold)}
 .fut.pc .fly{font-size:14cqw}
 @keyframes fly{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-6cqw,-4cqw) rotate(-20deg)}50%{transform:translate(3cqw,-8cqw) rotate(15deg)}75%{transform:translate(5cqw,2cqw) rotate(-10deg)}}
 @media (prefers-reduced-motion:reduce){.fut .fly,.fut .spark{animation:none}}
-.stk-hot,.stk-cold{position:absolute;z-index:5;right:7%;top:5%;font-size:12cqw;line-height:1;filter:drop-shadow(0 1cqw 1.5cqw rgba(0,0,0,.4))}
+.rsv{position:absolute;z-index:6;right:7%;top:5%;width:14cqw;height:14cqw;border-radius:50%;display:grid;place-items:center;font:800 9cqw/1 Barlow,sans-serif;color:#fff;box-shadow:0 .8cqw 1.6cqw rgba(0,0,0,.35);border:.8cqw solid rgba(255,255,255,.85)}
+.rsv.ok{background:#22b35e}.rsv.mb{background:#f0a020}.rsv.no{background:#e0383e}
+.stk-hot,.stk-cold{position:absolute;z-index:5;right:7%;top:20%;font-size:12cqw;line-height:1;filter:drop-shadow(0 1cqw 1.5cqw rgba(0,0,0,.4))}
 .fut.pc .stk-hot,.fut.pc .stk-cold{font-size:20cqw;right:2%;top:2%}
 .stk-hot{animation:flick 1.2s ease-in-out infinite}@keyframes flick{50%{transform:scale(1.12) rotate(-4deg)}}
 @media (prefers-reduced-motion:reduce){.stk-hot{animation:none}}
@@ -759,11 +761,12 @@ function vTabla(){
 const fmtAvg=v=>v==null?'—':v.toFixed(1).replace('.',',');
 function streakOf(x){const f=x?.form||[];if(f.length<3)return'';const l=f.slice(-3);return l.every(r=>r==='w')?'hot':l.every(r=>r==='l')?'cold':''}
 function streakTag(x){const k=streakOf(x);return k?`<span class="stk-${k}" title="${k==='hot'?'3 victorias seguidas':'3 derrotas seguidas'}" aria-label="${k==='hot'?'En racha: 3 victorias seguidas':'Mala racha: 3 derrotas seguidas'}">${k==='hot'?'🔥':'🧊'}</span>`:''}
+function rsvpTag(id){const m=upcoming()[0];const v=m?.rsvp?.[id];if(!v)return'';const k={yes:['ok','✓','Va al próximo partido'],maybe:['mb','?','En duda para el próximo partido'],no:['no','✕','No va al próximo partido']}[v];return k?`<span class="rsv ${k[0]}" title="${k[2]}" aria-label="${k[2]}">${k[1]}</span>`:''}
 function cardTier(x){const lk=x?.id&&S.players[x.id]?.look?.tier;if(x.avg==null&&['elite','gold','silver','bronze'].includes(lk))return lk==='gold'?'':lk;return x.avg==null?'silver':x.avg>=8?'':x.avg>=6?'silver':'bronze'}
 function futCard(x,big){
   const cp=cardPhoto(x.id),ph=cp?.src,tr=x.tr==='▲'?'<span class="tr up" aria-label="Sube">▲</span>':x.tr==='▼'?'<span class="tr dn" aria-label="Baja">▼</span>':'';
   const st=[['PJ',x.pj],['GOL',x.g],['MVP',x.mvp],['ASI',x.a],['VIC',x.w],['MUE',x.muerto]];
-  return`<button class="fut ${specCls(x.id)||cardTier(x)} ${big?'big':''}" data-act="player" data-pid="${esc(x.id)}" aria-label="${esc(x.name)}, media ${fmtAvg(x.avg)}${specCls(x.id)==='motm'?', MVP de la última jornada':specCls(x.id)==='dead'?', muertazo de la última jornada':''}"><div class="sh"></div>${specTag(x.id)}${streakTag(x)}
+  return`<button class="fut ${specCls(x.id)||cardTier(x)} ${big?'big':''}" data-act="player" data-pid="${esc(x.id)}" aria-label="${esc(x.name)}, media ${fmtAvg(x.avg)}${specCls(x.id)==='motm'?', MVP de la última jornada':specCls(x.id)==='dead'?', muertazo de la última jornada':''}"><div class="sh"></div>${specTag(x.id)}${streakTag(x)}${rsvpTag(x.id)}
   <div class="rt"><div class="ovr ${x.avg==null?'na':''}">${fmtAvg(x.avg)}</div><div class="lb">MEDIA</div>${tr}<img class="crest" src="icons/crest.png" alt=""></div>
   <div class="av ${cp?.cut?'cut':''}">${ph?`<img src="${esc(ph)}" alt="">`:`<span class="ini">${esc(ini(x.name))}</span>`}</div>
   <div class="nm">${esc(x.name)}</div><div class="vs"></div>
