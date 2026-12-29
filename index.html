@@ -566,7 +566,6 @@ function badgesFor(x,st){
   if(x.g>=25)b.push(['C','Cañonero',x.g+' goles']);
   if(x.maxStreak>=5)b.push(['I','Imparable',x.maxStreak+' victorias seguidas']);
   if(x.maxAtt>=10)b.push(['H','Hombre de hierro',x.maxAtt+' domingos seguidos']);
-  if(x.pts>=100)b.push(['P','Centenario',x.pts+' puntos']);
   if(x.muerto>=1)b.push(['M','Bautizo',x.muerto===1?'Tu primer muertazo':x.muerto+' muertazos']);
   if(x.hat)b.push(['3','Hat-trick',x.hat>1?x.hat+' veces':'Tres goles en un partido']);
   if(x.maxStreak>=3)b.push(['W','En racha',x.maxStreak+' victorias seguidas']);
@@ -773,14 +772,14 @@ function voteCard(m,me){
 function summaryCard(m){
   const{infos,st}=compute();const info=infos[m.id];if(!info)return'';
   const all=[...(m.teams.a||[]),...(m.teams.b||[])].filter(p=>S.players[p]);
-  const rows=all.map(p=>({p,avg:info.avg[p],pts:ptsFor(m,p,info)})).sort((a,b)=>b.pts-a.pts);
+  const rows=all.map(p=>({p,avg:info.avg[p]})).sort((a,b)=>(b.avg??-1)-(a.avg??-1));
   if(!revealed(m)){const ps=all.length,nv=votesOf(m.id).filter(v=>all.includes(v.voter)).length;
     return`<div class="card"><h2>La jornada</h2><p>${all.includes(meId())?'':timerBox(m)}Las notas, el MVP y el muertazo salen cuando votéis todos o cuando se acabe el tiempo. Llevan <b>${nv} de ${ps}</b>.</p><p class="muted">Faltan: ${all.filter(p=>!votesOf(m.id).some(v=>v.voter===p)).map(p=>esc(nm(p))).join(', ')}</p></div>`}
   const jn=jornada(m);let h=`<div class="card"><h2>${jn?'Jornada '+jn:'La jornada'}</h2>`;
   if(info.n){h+=`<div class="grid2" style="margin-bottom:10px"><div class="badge"><i>★</i><div><b>MVP</b><div>${esc(info.mvp?nm(info.mvp):'—')}</div></div></div><div class="badge"><i style="background:#cfd6d1">☠</i><div><b>Muertazo</b><div>${esc(info.muerto?nm(info.muerto):'—')}</div></div></div></div>`}
   else h+=`<p class="muted">Cuando votéis saldrán las notas, el MVP y el muertazo.</p>`;
-  if(info.n)h+=`<button class="gold" data-act="sharej" data-m="${esc(m.id)}" style="width:100%;margin:4px 0 6px">Compartir resumen de la jornada</button>`+idealPitch(m,info)+'<h3>Notas y puntos</h3>';
-  h+=`<div class="scroll"><table><thead><tr><th>Jugador</th><th class="n">Nota</th><th class="n">Puntos</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(nm(r.p))}</td><td class="n">${r.avg!=null?r.avg.toFixed(1):'—'}</td><td class="n"><b>${r.pts}</b></td></tr>`).join('')}</tbody></table></div>`;
+  if(info.n)h+=`<button class="gold" data-act="sharej" data-m="${esc(m.id)}" style="width:100%;margin:4px 0 6px">Compartir resumen de la jornada</button>`+idealPitch(m,info)+'<h3>Notas</h3>';
+  h+=`<div class="scroll"><table><thead><tr><th>Jugador</th><th class="n">Nota</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(nm(r.p))}${r.p===info.mvp?' ★':r.p===info.muerto?' ☠':''}</td><td class="n"><b>${fmtAvg(r.avg)}</b></td></tr>`).join('')}</tbody></table></div>`;
   h+=`<h3>Crónica</h3>${m.chronicle?`<div class="chron">${esc(m.chronicle)}</div><div class="row" style="margin-top:10px"><button class="sm" data-act="ai" data-m="${esc(m.id)}" ${aiBusy?'disabled':''}>Reescribir</button></div>`:`<p class="muted">La IA os escribe la crónica del partido, en plan periódico deportivo y con pique.</p><button class="gold" data-act="ai" data-m="${esc(m.id)}" ${aiBusy?'disabled':''}>${aiBusy?'Escribiendo…':'Escribir crónica con IA'}</button>`}`;
   return h+'</div>';
 }
@@ -790,7 +789,7 @@ function vTabla(){
   const yrs=[...new Set([y,...playedMatches().map(m=>m.date.slice(0,4))])].filter(v=>/^\d{4}$/.test(v)&&v<=y).sort().reverse();if(period!=='todo'&&!yrs.includes(period))period='todo';
   const f=period!=='todo'?m=>m.date.startsWith(period):null;
   const{st,wts}=compute(f);
-  const rows=Object.values(st).sort((a,b)=>b.pts-a.pts||b.w-a.w||b.g-a.g||a.name.localeCompare(b.name,'es'));
+  const rows=Object.values(st).sort((a,b)=>(b.pj>0)-(a.pj>0)||(b.avg??-1)-(a.avg??-1)||b.pj-a.pj||b.w-a.w||a.name.localeCompare(b.name,'es'));
   let h=`<div class="seg">${[['todo','Histórico'],...yrs.map(v=>[v,v])].map(([k,t])=>`<button class="sm ${period===k?'on':''}" data-act="per" data-p="${k}">${t}</button>`).join('')}</div>`;
   const tl=(n,ic,t,sub,body)=>`<div class="tl"><div class="tlk"><b>${n}</b></div><div class="tlb"><h3><i>${ic}</i>${t}</h3>${sub?`<p class="tls">${sub}</p>`:''}${body||''}</div></div>`;
   const ptsTab=[[4,-3],[5,-1],[6,0],[7,2],[8,3],[9,5],[10,6]];
@@ -808,11 +807,9 @@ function vTabla(){
   ${tl(4,'🃏','Tu carta','Tu media es la <b>media de todas tus notas</b>, partido a partido. Según tu media, cambia tu carta:',`
     <div class="mcards">${[['bronze','Bronce','Media menor de 6'],['silver','Plata','Media de 6 a 7,9'],['','Oro','Media de 8 o más'],['motm','MVP','MVP de la última jornada'],['dead','Muertazo','Muertazo de la última jornada']].map(([c,t,d],i)=>`<div class="mc"><div class="fut mini2 ${c}"><div class="sh"></div><span class="mr">${['1,0','6,0','8,0','',''][i]}</span><svg class="msil" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="13" r="7"/><path d="M6 38c1-9 7-14 14-14s13 5 14 14z"/></svg><span class="mt">${c==='motm'?'★ MVP':c==='dead'?'☠':''}</span></div><b>${t}</b><small>${d}</small></div>`).join('')}</div>
     <div class="rstat"><p><b>En la carta también se ve:</b> partidos, goles, asistencias, MVP, victorias y muertazos.</p><p class="rfine">Se ven, pero <b>no cuentan para la media</b>. Sirven para los premios: Pichichi, Máximo asistente, Más MVP y Más Muertazos.</p></div>`)}
-  ${tl(5,'🏆','La clasificación','Cada partido suma puntos:',`
-    <div class="rchips">${[['👟','Jugar','+1'],['✅','Ganar','+3'],['🤝','Empatar','+1'],['⭐','MVP','+5'],['☠️','Muertazo','−2']].map(([i,t,v])=>`<div><i>${i}</i><span>${t}</span><b class="${v.startsWith('−')?'neg':''}">${v}</b></div>`).join('')}</div>
-    <p class="rsub">Y tu nota del partido suma o resta (arriba la nota, abajo los puntos):</p>
-    <div class="rscale">${ptsTab.map(([n,v])=>`<div class="${v>0?'up':v<0?'dn':''}"><small>${n}</small><b>${v>0?'+'+v:v<0?'−'+(-v):'0'}</b></div>`).join('')}</div>
-    <div class="rex"><span class="muted">Ejemplo</span><div class="reqn"><span>Juegas, ganas, sacas un 8 y eres MVP</span></div><div class="reqr">1 + 3 + 3 + 5 = <b>12 puntos</b></div></div>`)}
+  ${tl(5,'🏆','Clasificación y premios','La clasificación se ordena por <b>media</b>: arriba, quien mejor nota tiene.',`
+    <div class="rchips">${[['⚽','Pichichi','Goles'],['🎯','Máx. asistente','Asist.'],['⭐','Más MVP','MVP'],['☠️','Más Muertazos','Muert.']].map(([i,t,v])=>`<div><i>${i}</i><span>${t}</span><small class="muted">${v}</small></div>`).join('')}</div>
+    <p class="rfine">Los premios salen de las estadísticas: aquí sí cuentan los goles y las asistencias.</p>`)}
   </div></div>`;
   if(!rows.length)return h+empty('La tabla está vacía','Juega un partido, apunta el resultado y votad. Los puntos aparecen solos.')+rules;
   const top=(k)=>rows.slice().sort((a,b)=>b[k]-a[k])[0];
@@ -822,8 +819,8 @@ function vTabla(){
   h+=`<div class="card"><h2>${period!=='todo'?'Premios '+period:'Premios históricos'}</h2><div class="grid2">${aw.map(a=>`<button type="button" class="badge awb" data-act="awrank" data-k="${a.k}" aria-label="Ver la tabla de ${a.t}"><i class="awi">${a.ic}</i><div><b>${a.t}</b><div>${a.txt}</div></div></button>`).join('')}</div><p class="muted" style="margin:10px 0 0;font-size:13px">Toca un premio para ver la tabla completa.</p>
   ${(()=>{const ms=playedMatches().filter(m=>!f||f(m));const k=ms.length?Math.round(ms.reduce((s2,m)=>s2+Math.max((m.teams.a||[]).length,(m.teams.b||[]).length),0)/ms.length):0;const xs=rated.slice(0,k).map(x=>x.id);
     return xs.length?teamPitch(xs,id=>st[id].avg,rated[0]?.id,period!=='todo'?'Equipo ideal '+period:'Equipo ideal histórico',`Los ${xs.length} con mejor media (mínimo ${minPJ} ${minPJ===1?'partido':'partidos'}).`,'★ MEJOR'):''})()}</div>`;
-  h+=`<div class="card"><h2>Clasificación</h2><div class="scroll"><table><thead><tr><th>#</th><th>Jugador</th><th class="n">PJ</th><th class="n hide-s">G-E-P</th><th class="n">Gol</th><th class="n hide-s">MVP</th><th class="n">Nota</th><th class="n">Pts</th></tr></thead><tbody>
-  ${rows.map((x,i)=>`<tr class="${i===0&&x.pj?'lead':''}" data-act="player" data-pid="${esc(x.id)}" style="cursor:pointer"><td class="pos">${i+1}</td><td>${esc(x.name)}</td><td class="n">${x.pj}</td><td class="n hide-s">${x.w}-${x.d}-${x.l}</td><td class="n">${x.g}</td><td class="n hide-s">${x.mvp}</td><td class="n">${x.avg!=null?x.avg.toFixed(1):'—'}</td><td class="n"><b>${x.pts}</b></td></tr>`).join('')}</tbody></table></div>
+  h+=`<div class="card"><h2>Clasificación</h2><div class="scroll"><table><thead><tr><th>#</th><th>Jugador</th><th class="n">PJ</th><th class="n hide-s">G-E-P</th><th class="n">Gol</th><th class="n hide-s">MVP</th><th class="n">Media</th></tr></thead><tbody>
+  ${rows.map((x,i)=>`<tr class="${i===0&&x.pj?'lead':''}" data-act="player" data-pid="${esc(x.id)}" style="cursor:pointer"><td class="pos">${i+1}</td><td>${esc(x.name)}</td><td class="n">${x.pj}</td><td class="n hide-s">${x.w}-${x.d}-${x.l}</td><td class="n">${x.g}</td><td class="n hide-s">${x.mvp}</td><td class="n"><b>${fmtAvg(x.avg)}</b></td></tr>`).join('')}</tbody></table></div>
   ${Object.values(wts).some(x=>x<.8)?'<p class="muted" style="margin-top:10px">Ya hay alguien cuyos votos cuentan menos por puntuar muy distinto al resto.</p>':''}</div>`+rules;
   return h;
 }
@@ -845,8 +842,8 @@ function futCard(x,big,o){o=o||{};
 function vJugadores(){
   const{st,infos,pairs}=compute();
   if(openPlayer&&st[openPlayer])return vPlayer(st[openPlayer],st,pairs,infos);
-  const SK={media:['Media',x=>x.avg??-1],nombre:['Nombre (A-Z)',null],goles:['Goles',x=>x.g],asis:['Asistencias',x=>x.a],mvp:['MVP',x=>x.mvp],pj:['Partidos',x=>x.pj],pts:['Puntos',x=>x.pts],vic:['Victorias',x=>x.w],mue:['Muertazos',x=>x.muerto]};
-  const sk=SK[sortBy]||SK.media;const xs=Object.values(st).map(x=>({...x,tr:trend(x.id,infos)})).sort((a,b)=>(sk[1]?sk[1](b)-sk[1](a):0)||a.name.localeCompare(b.name,'es'));
+  const SK={media:['Media',x=>x.avg??-1],nombre:['Nombre (A-Z)',null],goles:['Goles',x=>x.g],asis:['Asistencias',x=>x.a],mvp:['MVP',x=>x.mvp],pj:['Partidos',x=>x.pj],vic:['Victorias',x=>x.w],mue:['Muertazos',x=>x.muerto]};
+  const sk=SK[sortBy]||SK.media;const xs=Object.values(st).map(x=>({...x,tr:trend(x.id,infos)})).sort((a,b)=>(sortBy==='nombre'?0:(b.pj>0)-(a.pj>0))||(sk[1]?sk[1](b)-sk[1](a):0)||a.name.localeCompare(b.name,'es'));
   if(!xs.length)return empty('Todavía no hay jugadores','Cada uno se añade desde Inicio con su nombre.',`<button class="pri" data-act="tab" data-t="inicio">Ir a Inicio</button>`);
   return`<div class="clubhd"><img src="icons/crest.png" alt=""><div><h2>Baradicto FC</h2><span>${xs.length} jugadores</span></div></div>
   <div class="sortrow"><label for="sortSel">Ordenar por</label><select id="sortSel" data-sort="1">${Object.entries(SK).map(([k,[t]])=>`<option value="${k}" ${k===sortBy?'selected':''}>${t}</option>`).join('')}</select></div><div class="cards">${xs.map(x=>futCard(x)).join('')}</div>
@@ -861,7 +858,7 @@ function vPlayer(x,st,pairs,infos){
   return`<button data-act="back" class="sm" style="margin-bottom:10px">← Plantilla</button>${futCard({...x,tr:trend(x.id,infos)},true)}<p class="muted" style="text-align:center;margin:8px 0 0;font-size:13px">PJ partidos · GOL goles · MVP · ASI asistencias · VIC victorias · MUE muertazos</p>
   ${S.players[x.id]?.uid&&S.players[x.id].uid===myUid?`<div class="row" style="justify-content:center;margin-top:12px"><label class="photo-btn" for="photoIn">${photoOf(x.id)?'Cambiar mi foto':'Poner mi foto'}<input type="file" id="photoIn" accept="image/*"></label>${photoOf(x.id)?`<button class="sm" data-act="nophoto">Quitar foto</button>`:''}</div>`:isAdmin()&&S.players[x.id]?`<div class="row" style="justify-content:center;margin-top:12px"><label class="photo-btn" for="photoInO">${photoOf(x.id)?'Cambiar su foto':'Poner su foto'}<input type="file" id="photoInO" data-pid="${esc(x.id)}" accept="image/*"></label>${photoOf(x.id)?`<button class="sm" data-act="nophotoO" data-pid="${esc(x.id)}">Quitar su foto</button>`:''}</div>`:''}
   ${isAdmin()&&S.players[x.id]&&x.id!==meId()?`<div class="row" style="justify-content:center;margin-top:12px"><button class="sm danger" data-act="kick" data-pid="${esc(x.id)}">Borrar jugador del grupo</button></div>`:''}
-  <div class="card" style="margin-top:14px"><h2>${esc(x.name)}</h2><div class="grid2"><div><div class="muted">Puntos</div><b style="font-size:26px">${x.pts}</b></div><div><div class="muted">Récord</div><b style="font-size:26px">${x.w}-${x.d}-${x.l}</b></div><div><div class="muted">Asistencias</div><b style="font-size:26px">${x.a}</b></div><div><div class="muted">Muertazos</div><b style="font-size:26px">${x.muerto}</b></div></div>
+  <div class="card" style="margin-top:14px"><h2>${esc(x.name)}</h2><div class="grid2"><div><div class="muted">Media</div><b style="font-size:26px">${fmtAvg(x.avg)}</b></div><div><div class="muted">Récord</div><b style="font-size:26px">${x.w}-${x.d}-${x.l}</b></div><div><div class="muted">Asistencias</div><b style="font-size:26px">${x.a}</b></div><div><div class="muted">Muertazos</div><b style="font-size:26px">${x.muerto}</b></div></div>
   ${noteChart(x.id,infos)}
   <h3>Últimos partidos</h3><div>${fm||'<span class="muted">Sin partidos aún</span>'}</div>
   <h3>Rivalidades</h3><p>${rv.socio?`Mejor socio: <b>${esc(nm(rv.socio.id))}</b> (ganáis el ${Math.round(rv.socio.r*100)}% juntos)`:'<span class="muted">Mejor socio: hace falta jugar más juntos.</span>'}<br>${rv.bestia?`Bestia negra: <b>${esc(nm(rv.bestia.id))}</b> (le ganas el ${Math.round(rv.bestia.r*100)}%)`:'<span class="muted">Bestia negra: aún no hay.</span>'}</p>
