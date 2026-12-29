@@ -478,14 +478,14 @@ function matchInfo(m,wts){
   const bot=o=>{let b=null;for(const k in o)if(!b||o[k]>o[b]||(o[k]===o[b]&&(avg[k]||10)<(avg[b]||10)))b=k;return b};
   const mvp=top(mv),muerto=bot(mu),field={};
   // Nota del partido: 80% lo que te votan + 20% lo que haces en el campo (sobre 10)
-  for(const t in vavg){const sd=sideOf(m,t);let f=2*(+m.goals?.[t]||0)+(+m.assists?.[t]||0)+(t===mvp?2:0);
+  for(const t in vavg){const sd=sideOf(m,t);let f=2*(+m.goals?.[t]||0)+(+m.assists?.[t]||0)+(t===mvp?2:0)-2*(+m.og?.[t]||0);
     if(sd&&m.score){const a=+m.score[sd],o=+m.score[sd==='a'?'b':'a'];if(a>o)f+=3;else if(a===o)f+=1.5}
-    field[t]=Math.min(10,f);avg[t]=Math.round((vavg[t]*.8+field[t]*.2)*100)/100}
+    field[t]=Math.max(0,Math.min(10,f));avg[t]=Math.round((vavg[t]*.8+field[t]*.2)*100)/100}
   return{avg,vavg,field,mvp,muerto,mvpV:mv,muV:mu,n:vs.length,voters:new Set(vs.map(v=>v.voter))};
 }
 function ptsFor(m,p,info){
   const s=sideOf(m,p);if(!s)return 0;const mine=+m.score[s],oth=+m.score[s==='a'?'b':'a'];
-  let pts=1+(mine>oth?3:mine===oth?1:0)+2*(+m.goals?.[p]||0)+(+m.assists?.[p]||0);
+  let pts=1+(mine>oth?3:mine===oth?1:0)+2*(+m.goals?.[p]||0)+(+m.assists?.[p]||0)-(+m.og?.[p]||0);
   if(info.avg[p]!=null)pts+=Math.round((info.avg[p]-6)*1.5);
   if(info.mvp===p)pts+=5;if(info.muerto===p)pts-=2;return pts;
 }
@@ -679,12 +679,12 @@ function resultCard(m,played){
   const all=[...(m.teams.a||[]),...(m.teams.b||[])];
   const own=isOwner(m);
   if(!own&&!played)return`<div class="card"><h2>Resultado</h2><p class="muted">Lo apunta ${esc(nm(m.createdBy))} al acabar el partido.</p></div>`;
-  const d=rDraft[m.id]=rDraft[m.id]||{a:played?+m.score.a:0,b:played?+m.score.b:0,goals:{...(m.goals||{})},assists:{...(m.assists||{})},edit:!played};
+  const d=rDraft[m.id]=rDraft[m.id]||{a:played?+m.score.a:0,b:played?+m.score.b:0,goals:{...(m.goals||{})},assists:{...(m.assists||{})},og:{...(m.og||{})},edit:!played};
   if(!d.edit||!own)return`<div class="card"><h2>Resultado</h2><div class="score"><span style="color:var(--peto)">${esc(m.score.a)}</span><span class="muted">–</span><span>${esc(m.score.b)}</span></div>
-    <p class="muted" style="text-align:center">${all.filter(p=>m.goals?.[p]||m.assists?.[p]).map(p=>esc(nm(p))+(m.goals?.[p]?' '+m.goals[p]+'G':'')+(m.assists?.[p]?' '+m.assists[p]+'A':'')).join(' · ')||'Sin goleadores apuntados'}</p>${own?`<div class="row" style="justify-content:center"><button class="sm" data-act="redit" data-m="${esc(m.id)}">Corregir</button></div>`:''}</div>`;
+    <p class="muted" style="text-align:center">${all.filter(p=>m.goals?.[p]||m.assists?.[p]||m.og?.[p]).map(p=>esc(nm(p))+(m.goals?.[p]?' '+m.goals[p]+'G':'')+(m.assists?.[p]?' '+m.assists[p]+'A':'')+(m.og?.[p]?' '+m.og[p]+' en propia':'')).join(' · ')||'Sin goleadores apuntados'}</p>${own?`<div class="row" style="justify-content:center"><button class="sm" data-act="redit" data-m="${esc(m.id)}">Corregir</button></div>`:''}</div>`;
   const st=(p,k)=>`<span class="step"><button type="button" class="sm" data-act="st" data-m="${esc(m.id)}" data-k="${k}" data-pid="${esc(p)}" data-d="-1" aria-label="Quitar">−</button><span>${d[k][p]||0}</span><button type="button" class="sm" data-act="st" data-m="${esc(m.id)}" data-k="${k}" data-pid="${esc(p)}" data-d="1" aria-label="Añadir">+</button></span>`;
   return`<div class="card"><h2>Resultado</h2><div class="score"><input type="number" min="0" max="99" id="sa_${esc(m.id)}" data-r="a" data-m="${esc(m.id)}" value="${d.a}" aria-label="Goles de Equipo A" style="color:var(--peto)"><span class="muted">–</span><input type="number" min="0" max="99" data-r="b" data-m="${esc(m.id)}" id="sb_${esc(m.id)}" value="${d.b}" aria-label="Goles de Equipo B"></div>
-    <div class="scroll"><table><thead><tr><th>Jugador</th><th class="n">Goles</th><th class="n">Asist.</th></tr></thead><tbody>${all.map(p=>`<tr><td>${esc(nm(p))}</td><td class="n">${st(p,'goals')}</td><td class="n">${st(p,'assists')}</td></tr>`).join('')}</tbody></table></div>
+    <div class="scroll"><table><thead><tr><th>Jugador</th><th class="n">Goles</th><th class="n">Asist.</th><th class="n">En propia</th></tr></thead><tbody>${all.map(p=>`<tr><td>${esc(nm(p))}</td><td class="n">${st(p,'goals')}</td><td class="n">${st(p,'assists')}</td><td class="n">${st(p,'og')}</td></tr>`).join('')}</tbody></table></div>
     <div class="row" style="margin-top:12px"><button class="pri" data-act="save" data-m="${esc(m.id)}">Guardar resultado</button>${played?`<button data-act="rcancel" data-m="${esc(m.id)}">Cancelar</button>`:''}</div></div>`;
 }
 
@@ -735,13 +735,13 @@ function vTabla(){
   <h3 class="rh">2 · Tu nota del partido</h3>
   <div class="rbar"><div class="rv"><b>80%</b><span>Lo que te votan</span><small>del 1 al 10</small></div><div class="rf"><b>20%</b><span>Estadísticas</span><small>del 0 al 10</small></div></div>
   <p class="rsub">Las estadísticas suman (máximo 10):</p>
-  <div class="rchips">${[['⚽','Gol','+2'],['🎯','Asistencia','+1'],['✅','Ganar','+3'],['🤝','Empatar','+1,5'],['⭐','MVP','+2']].map(([i,t,v])=>`<div><i>${i}</i><span>${t}</span><b>${v}</b></div>`).join('')}</div>
+  <div class="rchips">${[['⚽','Gol','+2'],['🎯','Asistencia','+1'],['✅','Ganar','+3'],['🤝','Empatar','+1,5'],['⭐','MVP','+2'],['🙈','Gol en propia','−2']].map(([i,t,v])=>`<div><i>${i}</i><span>${t}</span><b class="${v.startsWith('−')?'neg':''}">${v}</b></div>`).join('')}</div>
   <div class="rex"><span class="muted">Ejemplo</span><div class="reqn"><span>Te votan <b>9</b></span><span>3 goles, 1 asist., ganas y MVP → <b>10</b></span></div><div class="reqr">9 × 0,8 + 10 × 0,2 = <b>9,2</b></div></div>
   <h3 class="rh">3 · Tu carta</h3>
   <p class="rsub">Es la media de todas tus notas.</p>
   <div class="mcards">${[['bronze','Bronce','Media menor de 6'],['silver','Plata','Media de 6 a 7,9'],['','Oro','Media de 8 o más'],['motm','MVP','Ser el MVP de la última jornada'],['dead','Muertazo','Ser el muertazo de la última jornada']].map(([c,t,d],i)=>`<div class="mc"><div class="fut mini2 ${c}"><div class="sh"></div><span class="mr">${['1,0','6,0','8,0','',''][i]}</span><svg class="msil" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="13" r="7"/><path d="M6 38c1-9 7-14 14-14s13 5 14 14z"/></svg><span class="mt">${c==='motm'?'★ MVP':c==='dead'?'☠':''}</span></div><b>${t}</b><small>${d}</small></div>`).join('')}</div>
   <h3 class="rh">4 · Puntos de la clasificación</h3>
-  <div class="rchips">${[['👟','Jugar','+1'],['✅','Ganar','+3'],['🤝','Empatar','+1'],['⚽','Gol','+2'],['🎯','Asistencia','+1'],['⭐','MVP','+5'],['☠️','Muertazo','−2']].map(([i,t,v])=>`<div><i>${i}</i><span>${t}</span><b class="${v.startsWith('−')?'neg':''}">${v}</b></div>`).join('')}</div>
+  <div class="rchips">${[['👟','Jugar','+1'],['✅','Ganar','+3'],['🤝','Empatar','+1'],['⚽','Gol','+2'],['🎯','Asistencia','+1'],['⭐','MVP','+5'],['🙈','Gol en propia','−1'],['☠️','Muertazo','−2']].map(([i,t,v])=>`<div><i>${i}</i><span>${t}</span><b class="${v.startsWith('−')?'neg':''}">${v}</b></div>`).join('')}</div>
   <p class="rsub">Además, tu nota del partido suma o resta: un 6 te deja igual, un 7 suma 2 y un 4 resta 3.</p>
   <p class="muted" style="font-size:13px;margin-bottom:0">Si alguien puntúa siempre muy distinto al resto, sus votos cuentan menos.</p></div>`;
   if(!rows.length)return h+empty('La tabla está vacía','Juega un partido, apunta el resultado y votad. Los puntos aparecen solos.')+rules;
@@ -1117,13 +1117,13 @@ document.addEventListener('click',async e=>{
   if(act==='move'){const m=S.matches[openMatch];if(!m||!m.teams||m.status==='played')return;if(!ownOk(m))return;const a=(m.teams.a||[]).slice(),bb=(m.teams.b||[]).slice();
     if(a.includes(pid)){a.splice(a.indexOf(pid),1);bb.push(pid)}else{bb.splice(bb.indexOf(pid),1);a.push(pid)}
     await w(()=>db.doc('matches/'+m.id).update({teams:{a,b:bb}}),nm(pid)+' cambia de equipo');return}
-  if(act==='st'){const d=rDraft[mid];const k=b.dataset.k;d[k][pid]=Math.max(0,(d[k][pid]||0)+(+b.dataset.d));return render()}
-  if(act==='redit'){const m=S.matches[mid];if(!ownOk(m))return;rDraft[mid]={a:+m.score.a,b:+m.score.b,goals:{...(m.goals||{})},assists:{...(m.assists||{})},edit:true};return render()}
+  if(act==='st'){const d=rDraft[mid];const k=b.dataset.k;d[k]=d[k]||{};d[k][pid]=Math.max(0,(d[k][pid]||0)+(+b.dataset.d));return render()}
+  if(act==='redit'){const m=S.matches[mid];if(!ownOk(m))return;rDraft[mid]={a:+m.score.a,b:+m.score.b,goals:{...(m.goals||{})},assists:{...(m.assists||{})},og:{...(m.og||{})},edit:true};return render()}
   if(act==='rcancel'){delete rDraft[mid];return render()}
   if(act==='save'){const me=need();if(!me)return;const d=rDraft[mid];const m=S.matches[mid];if(!ownOk(m))return;const all=[...m.teams.a,...m.teams.b];
-    const goals=Object.fromEntries(all.map(p=>[p,d.goals[p]||0])),assists=Object.fromEntries(all.map(p=>[p,d.assists[p]||0]));
+    const goals=Object.fromEntries(all.map(p=>[p,d.goals[p]||0])),assists=Object.fromEntries(all.map(p=>[p,d.assists[p]||0])),og=Object.fromEntries(all.map(p=>[p,(d.og||{})[p]||0]));
     const first=m.status!=='played';
-    if(await w(()=>db.doc('matches/'+mid).update(first?{score:{a:+d.a||0,b:+d.b||0},goals,assists,status:'played',playedAt:Date.now()}:{score:{a:+d.a||0,b:+d.b||0},goals,assists}),'Resultado guardado')){delete rDraft[mid];if(first)feed('Final del '+fdate(m.date)+': Equipo A '+(+d.a||0)+' – '+(+d.b||0)+' Equipo B. Ya se puede votar: tenéis 1 hora.',{type:'vote_open',mid,by:me})}return}
+    if(await w(()=>db.doc('matches/'+mid).update(first?{score:{a:+d.a||0,b:+d.b||0},goals,assists,og,status:'played',playedAt:Date.now()}:{score:{a:+d.a||0,b:+d.b||0},goals,assists,og}),'Resultado guardado')){delete rDraft[mid];if(first)feed('Final del '+fdate(m.date)+': Equipo A '+(+d.a||0)+' – '+(+d.b||0)+' Equipo B. Ya se puede votar: tenéis 1 hora.',{type:'vote_open',mid,by:me})}return}
   if(act==='vedit'){const v=S.votes[mid+'_'+meId()];vDraft[mid]={ratings:{...(v?.ratings||{})},mvp:v?.mvp||'',muerto:v?.muerto||'',edit:true};return render()}
   if(act==='vote'){const me=need();if(!me)return;if(revealed(S.matches[mid]))return toast('La votación ya ha terminado');const d=vDraft[mid];if(!d.mvp||!d.muerto)return toast('Elige MVP y muertazo');if(d.mvp===d.muerto)return toast('El MVP y el muertazo no pueden ser el mismo');
     const had=!!S.votes[mid+'_'+me];
@@ -1239,7 +1239,7 @@ async function chronicle(mid){
   const m=S.matches[mid];if(!m)return;
   if(!sampleApi)return toast('La IA no está disponible en esta vista');
   const{infos}=compute();const info=infos[mid];
-  const line=p=>{const a=[nm(p)];if(m.goals?.[p])a.push(m.goals[p]+' goles');if(m.assists?.[p])a.push(m.assists[p]+' asist.');if(info?.avg[p]!=null)a.push('nota '+info.avg[p].toFixed(1));return a.join(', ')};
+  const line=p=>{const a=[nm(p)];if(m.goals?.[p])a.push(m.goals[p]+' goles');if(m.assists?.[p])a.push(m.assists[p]+' asist.');if(m.og?.[p])a.push(m.og[p]+' en propia');if(info?.avg[p]!=null)a.push('nota '+info.avg[p].toFixed(1));return a.join(', ')};
   const prompt=`Eres un periodista deportivo español con mucha guasa que cubre la pachanga de fútbol de un grupo de amigos. Escribe la crónica del partido en español de España, en 130-180 palabras, con un titular corto en la primera línea, tono de periódico deportivo y pique sano entre colegas (bromas, nada de insultos ni burlas de físico). Menciona al MVP y al muertazo del día y a los que marcaron. No inventes jugadas concretas ni datos que no estén aquí; puedes exagerar con humor el tono.
 
 Fecha: ${fdate(m.date)}${m.place?', '+m.place:''}
