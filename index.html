@@ -761,7 +761,7 @@ function vTabla(){
 const fmtAvg=v=>v==null?'—':v.toFixed(1).replace('.',',');
 function streakOf(x){const f=x?.form||[];if(f.length<3)return'';const l=f.slice(-3);return l.every(r=>r==='w')?'hot':l.every(r=>r==='l')?'cold':''}
 function streakTag(x){const k=streakOf(x);return k?`<span class="stk-${k}" title="${k==='hot'?'3 victorias seguidas':'3 derrotas seguidas'}" aria-label="${k==='hot'?'En racha: 3 victorias seguidas':'Mala racha: 3 derrotas seguidas'}">${k==='hot'?'🔥':'🧊'}</span>`:''}
-function rsvpTag(id){const m=upcoming()[0];const v=m?.rsvp?.[id];if(!v)return'';const k={yes:['ok','✓','Va al próximo partido'],maybe:['mb','?','En duda para el próximo partido'],no:['no','✕','No va al próximo partido']}[v];return k?`<span class="rsv ${k[0]}" title="${k[2]}" aria-label="${k[2]}">${k[1]}</span>`:''}
+function rsvpTag(id){const m=upcoming()[0];if(!m)return'';const v=m.rsvp?.[id]||'maybe';const k={yes:['ok','✓','Va al próximo partido'],maybe:['mb','?','En duda para el próximo partido'],no:['no','✕','No va al próximo partido']}[v];return k?`<span class="rsv ${k[0]}" title="${k[2]}" aria-label="${k[2]}">${k[1]}</span>`:''}
 function cardTier(x){const lk=x?.id&&S.players[x.id]?.look?.tier;if(x.avg==null&&['elite','gold','silver','bronze'].includes(lk))return lk==='gold'?'':lk;return x.avg==null?'silver':x.avg>=8?'':x.avg>=6?'silver':'bronze'}
 function futCard(x,big){
   const cp=cardPhoto(x.id),ph=cp?.src,tr=x.tr==='▲'?'<span class="tr up" aria-label="Sube">▲</span>':x.tr==='▼'?'<span class="tr dn" aria-label="Baja">▼</span>':'';
