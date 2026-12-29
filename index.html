@@ -478,13 +478,15 @@ function matchInfo(m,wts){
   const vavg={};for(const t in acc)vavg[t]=acc[t].s/acc[t].w;Object.assign(avg,vavg);
   const top=o=>{let b=null;for(const k in o)if(!b||o[k]>o[b]||(o[k]===o[b]&&(avg[k]||0)>(avg[b]||0)))b=k;return b};
   const bot=o=>{let b=null;for(const k in o)if(!b||o[k]>o[b]||(o[k]===o[b]&&(avg[k]||10)<(avg[b]||10)))b=k;return b};
-  let mvp=top(mv),muerto=bot(mu);const field={};
-  // MVP = mejor nota de los votos, muertazo = peor (lo que se vota de MVP/muertazo no cuenta)
-  {const ks=Object.keys(vavg).sort((a,b)=>vavg[b]-vavg[a]);mvp=ks[0]||null;muerto=ks.length>1?ks[ks.length-1]:null}
+  let mvp=null,muerto=null;const field={};
   // Nota del partido: 80% lo que te votan + 20% lo que haces en el campo (sobre 10)
-  for(const t in vavg){const sd=sideOf(m,t);let f=2*(+m.goals?.[t]||0)+(+m.assists?.[t]||0)+(t===mvp?2:0)-2*(+m.og?.[t]||0);
-    if(sd&&m.score){const a=+m.score[sd],o=+m.score[sd==='a'?'b':'a'];if(a>o)f+=3;else if(a===o)f+=1.5}
-    field[t]=Math.max(0,Math.min(10,f));avg[t]=Math.round((vavg[t]*.8+field[t]*.2)*100)/100}
+  const fieldOf=(t,bonus)=>{const sd=sideOf(m,t);let f=2*(+m.goals?.[t]||0)+(+m.assists?.[t]||0)+(bonus?2:0)-2*(+m.og?.[t]||0);
+    if(sd&&m.score){const a=+m.score[sd],o=+m.score[sd==='a'?'b':'a'];if(a>o)f+=3;else if(a===o)f+=1.5}return Math.max(0,Math.min(10,f))};
+  // MVP = mejor media final, muertazo = peor media final (lo que se vota de MVP/muertazo no cuenta)
+  const inM=new Set([...(m.teams?.a||[]),...(m.teams?.b||[])]);
+  const ks=Object.keys(vavg).filter(t=>!inM.size||inM.has(t)).sort((x,y)=>(vavg[y]*.8+fieldOf(y)*.2)-(vavg[x]*.8+fieldOf(x)*.2));
+  mvp=ks[0]||null;muerto=ks.length>1?ks[ks.length-1]:null;
+  for(const t in vavg){field[t]=fieldOf(t,t===mvp);avg[t]=Math.round((vavg[t]*.8+field[t]*.2)*100)/100}
   return{avg,vavg,field,mvp,muerto,mvpV:mv,muV:mu,n:vs.length,voters:new Set(vs.map(v=>v.voter))};
 }
 function ptsFor(m,p,info){
