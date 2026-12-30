@@ -628,6 +628,43 @@ tbody tr:nth-child(3) .pos{background:radial-gradient(circle at 35% 30%,#ffd9b8,
 .mtile{border-radius:22px}
 .lastm{border-radius:26px}
 .fut{filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}
+
+.nbrand{display:none}
+@media (min-width:1024px){
+ body{padding-left:264px;padding-bottom:48px!important;background:
+  radial-gradient(60% 50% at 70% -10%,rgba(107,79,240,.4),transparent 60%),radial-gradient(40% 40% at 100% 100%,rgba(226,177,60,.08),transparent 70%),
+  repeating-linear-gradient(180deg,rgba(255,255,255,.012) 0 120px,transparent 120px 240px),linear-gradient(180deg,#120c26,#0b0816 40%,#07050e);background-attachment:fixed}
+ body::after{content:"";position:fixed;right:-120px;bottom:-140px;width:620px;height:700px;background:url(icons/crest.png) no-repeat center/contain;opacity:.045;pointer-events:none;z-index:0}
+ #main,header{position:relative;z-index:1}header{position:sticky}
+ .wrap{max-width:1240px;padding-left:40px;padding-right:40px}
+ header .logo{display:none}header{padding-top:16px;padding-bottom:16px}.grp h1{font-size:30px}
+ nav{left:0!important;top:0;bottom:0!important;right:auto!important;width:264px;display:flex!important;flex-direction:column;align-items:stretch;gap:6px;padding:28px 18px!important;border-radius:0!important;border:0!important;border-right:1px solid rgba(226,177,60,.22)!important;
+  background:radial-gradient(120% 50% at 0% 0%,rgba(107,79,240,.35),transparent 60%),linear-gradient(180deg,#160f30,#0b0818)!important;box-shadow:8px 0 30px rgba(0,0,0,.35)!important;z-index:7}
+ .nbrand{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0 26px;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,.08)}
+ .nbrand img{width:110px;filter:drop-shadow(0 10px 22px rgba(0,0,0,.6));animation:nbf 6s ease-in-out infinite}
+ @keyframes nbf{50%{transform:translateY(-6px) rotate(-2deg)}}
+ .nbrand b{font:800 30px/1 "Barlow Condensed",sans-serif;letter-spacing:2px;text-transform:uppercase;background:linear-gradient(180deg,#fff6d6,#e9bd4c 60%,#b8862a);-webkit-background-clip:text;background-clip:text;color:transparent}
+ .nbrand small{font:700 11px/1 "Barlow Condensed",sans-serif;letter-spacing:4px;text-transform:uppercase;color:#a59dc6}
+ nav button{flex-direction:row!important;justify-content:flex-start!important;gap:14px!important;min-height:52px!important;margin:0!important;padding:0 18px!important;font-size:16px!important;font-weight:600;border-radius:16px!important;transition:background .2s,transform .15s}
+ nav button svg{width:22px;height:22px}
+ nav button:not(.on):hover{background:rgba(255,255,255,.06);color:#fff;transform:translateX(3px)}
+ .hcols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
+ .hcR{position:sticky;top:96px}
+ .hcols .card{margin-bottom:20px}
+ .mine{grid-template-columns:150px minmax(0,1fr)}.mstats{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .lmduo{grid-template-columns:repeat(2,minmax(0,190px));gap:28px}
+ .lmideal>div{flex-basis:128px}
+ .cards{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))!important;gap:20px!important}
+ .mtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+ .awg{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .pod{max-width:640px;margin:0 auto}
+ .card{padding:22px}
+ .fut{transition:transform .2s,filter .2s}.cards .fut:hover{transform:translateY(-6px) scale(1.03);filter:drop-shadow(0 18px 26px rgba(0,0,0,.55))}
+ .mtile:hover,.grpc:not(.cur) .grph:hover{filter:brightness(1.12)}
+ #rev .rvbox{width:420px}
+}
+@media (min-width:1440px){.wrap{max-width:1320px}.cards{grid-template-columns:repeat(auto-fill,minmax(196px,1fr))!important}}
+.card.next::after{inset:auto;right:-40px;bottom:-40px;width:180px;height:180px;border-radius:50%;padding:0;background:none;-webkit-mask:none;mask:none;border:3px solid rgba(253,191,51,.25)}
 </style>
 </head>
 <body>
@@ -845,7 +882,7 @@ function pitch(m){
 /* ---------- vistas ---------- */
 const ICONS={inicio:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',partidos:'<circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z"/>',tabla:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',jugadores:'<rect x="5" y="3" width="14" height="18" rx="3"/><circle cx="12" cy="10" r="3"/><path d="M8 17h8"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>'};
 const TABN={inicio:'Inicio',partidos:'Partidos',tabla:'Tabla',jugadores:'Jugadores',chat:'Chat'};
-function renderNav(){$('#nav').innerHTML=Object.keys(TABN).map(k=>`<button data-act="tab" data-t="${k}" class="${tab===k?'on':''}" aria-label="${TABN[k]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${ICONS[k]}</svg>${TABN[k]}</button>`).join('')}
+function renderNav(){$('#nav').innerHTML='<div class="nbrand"><img src="icons/crest.png" alt=""><b>Baradicto</b><small>Fútbol Club</small></div>'+Object.keys(TABN).map(k=>`<button data-act="tab" data-t="${k}" class="${tab===k?'on':''}" aria-label="${TABN[k]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${ICONS[k]}</svg>${TABN[k]}</button>`).join('')}
 
 function claimCard(){
   const free=Object.entries(S.players).filter(([,p])=>!p.uid);
@@ -890,12 +927,13 @@ function lastMatchBlock(){
   <div class="row lmbtn"><button class="gold" data-act="open" data-m="${esc(m.id)}">Ver partido</button><button class="ghost" data-act="sharej" data-m="${esc(m.id)}">Compartir</button></div></div>`;
 }
 function vInicio(){
-  const me=meId();let h='';
+  const me=meId();let h='<div class="hcols"><div class="hcL">';
   if(!me)h+=`<div class="card"><p class="muted" style="margin:0">Preparando tu ficha en el grupo…</p></div>`;
   if(window.GRP?.code&&isAdmin()&&Object.keys(S.players).length<3)h+=`<div class="card row" style="justify-content:space-between"><div><div class="muted">Código para unirse al grupo</div><b style="font:800 34px 'Barlow Condensed';letter-spacing:4px">${esc(window.GRP.code.replace(/(\d{3})(\d{3})/,'$1 $2'))}</b></div><p class="muted" style="max-width:260px;margin:0">Pásalo por el grupo de WhatsApp: entran con Google, pulsan «Unirme a un grupo» y lo escriben.</p></div>`;
   {const{st:S2}=compute();const me=meId(),x=me&&S2[me];if(x){const rk=Object.values(S2).filter(y=>y.pj>0&&y.avg!=null).sort((a,b)=>b.avg-a.avg);const pos=rk.findIndex(y=>y.id===me)+1;
     h+=`<div class="card mine"><div class="mineL">${futCard(x,false,{bare:1})}</div><div class="mineR"><span class="kick2">Hola, ${esc(nm(me))}</span><h2>Tu temporada</h2><div class="mstats"><div><b>${pos||'–'}<small>º</small></b><span>de ${rk.length}</span></div><div><b>${fmtAvg(x.avg)}</b><span>media</span></div><div><b>${x.g}</b><span>goles</span></div><div><b>${x.w}</b><span>victorias</span></div></div></div></div>`}}
   h+=lastMatchBlock();
+  h+='</div><div class="hcR">';
   const up=upcoming()[0];
   if(up){const g=going(up);h+=`<div class="card next"><span class="kick">Próximo partido</span><h2>${esc(fdate(up.date))}${up.time?' · '+esc(up.time):''}</h2><div class="muted">${esc(up.place||'Campo de siempre')} · ${g.length} apuntados${g.length>=2?' · '+Math.ceil(g.length/2)+' contra '+Math.floor(g.length/2):''}</div>
     <div style="margin:14px 0">${me?rsvpBox(up,me):''}</div><div class="row">${g.slice(0,20).map(p=>`<span class="pill" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.3)">${esc(nm(p))}</span>`).join('')}</div>
@@ -906,7 +944,7 @@ function vInicio(){
     for(const m of pend)h+=`<div class="notice row" style="justify-content:space-between"><span>Te falta votar el partido del ${esc(fdate(m.date))}${m.playedAt?' · quedan '+cd(m):''}</span><button class="sm" data-act="open" data-m="${esc(m.id)}">Votar</button></div>`}
   h+=`<a class="igb" href="https://www.instagram.com/cf_baradicto/" target="_blank" rel="noopener"><span class="igi"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#fff" stroke="none"/></svg></span><span class="igt"><b>Síguenos en Instagram</b><small>@cf_baradicto</small></span><span class="iga">Seguir</span></a>`;
   h+=`<div class="card"><h2>Muro de la liga</h2>${S.feed.some(f=>!f.to)?(()=>{const all=S.feed.filter(f=>!f.to),sh=all.slice(0,feedN);return`<ul class="list feed">${sh.map(f=>`<li><span>${esc(f.text)}</span><time>${ago(f.ts)}</time></li>`).join('')}</ul>${all.length>feedN?`<button class="sm" data-act="feedmore" style="width:100%;margin-top:8px">Ver todo (${all.length-feedN} más)</button>`:feedN>5?`<button class="sm" data-act="feedless" style="width:100%;margin-top:8px">Ver menos</button>`:''}`})():'<p class="muted">Aquí verás todo lo que pasa: quién se apunta, quién vota, quién marca.</p>'}</div>`;
-  return h;
+  return h+'</div></div>';
 }
 
 function newForm(){const d0=new Date();const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};const wd=t=>{const d=new Date();d.setDate(d.getDate()+((t-d.getDay()+7)%7||7));return ymd(d)};
