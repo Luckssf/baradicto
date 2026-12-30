@@ -583,8 +583,8 @@ body.in-chat #pushBar{display:none}
 .pd.p1 .step{height:80px;background:linear-gradient(180deg,#fff3c4,#e2b13c 50%,#a5761a);box-shadow:0 0 24px rgba(246,200,80,.35)}
 .pd.p2 .step{height:64px;background:linear-gradient(180deg,#fff,#c7cfd6 50%,#7d8891)}
 .pd.p3 .step{height:54px;background:linear-gradient(180deg,#ffd9b8,#cd8a5c 50%,#7c4322)}
-.mine{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center;overflow:hidden;background:radial-gradient(90% 100% at 0% 0%,rgba(246,215,122,.18),transparent 60%),linear-gradient(165deg,rgba(40,30,78,.8),rgba(14,10,28,.95))}
-.mine h2{margin:2px 0 10px!important}.mine h2::before{display:none}
+.mytemp{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center;overflow:hidden;background:radial-gradient(90% 100% at 0% 0%,rgba(246,215,122,.18),transparent 60%),linear-gradient(165deg,rgba(40,30,78,.8),rgba(14,10,28,.95))}
+.mytemp h2{margin:2px 0 10px!important}.mytemp h2::before{display:none}
 .kick2{font:800 12px/1 "Barlow Condensed",sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#f6d77a}
 .mstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .mstats div{display:flex;flex-direction:column;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
@@ -651,7 +651,7 @@ tbody tr:nth-child(3) .pos{background:radial-gradient(circle at 35% 30%,#ffd9b8,
  .hcols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
  .hcR{position:sticky;top:96px}
  .hcols .card{margin-bottom:20px}
- .mine{grid-template-columns:150px minmax(0,1fr)}.mstats{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .mytemp{grid-template-columns:150px minmax(0,1fr)}.mstats{grid-template-columns:repeat(4,minmax(0,1fr))}
  .lmduo{grid-template-columns:repeat(2,minmax(0,190px));gap:28px}
  .lmideal>div{flex-basis:128px}
  .cards{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))!important;gap:20px!important}
@@ -722,6 +722,7 @@ tbody tr:nth-child(3) .pos{background:radial-gradient(circle at 35% 30%,#ffd9b8,
 .badge i.psb::before{content:"";position:absolute;inset:0;clip-path:polygon(50% 0,100% 24%,100% 76%,50% 100%,0 76%,0 24%);background:linear-gradient(160deg,#fff6cf,#e2b13c 50%,#8a5f12)}
 .badge i.psb::after{content:"";position:absolute;inset:2px;clip-path:polygon(50% 0,100% 24%,100% 76%,50% 100%,0 76%,0 24%);background:linear-gradient(160deg,#1d1438,#2c1f5c)}
 .badge i.psb .lgi{position:relative;z-index:1;width:20px;height:20px;--psbg:#241a4a}
+html{background:#07050e}@media (max-width:1023px){.chatv{bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}}
 </style>
 </head>
 <body>
@@ -1050,7 +1051,7 @@ function vInicio(){
   if(!me)h+=`<div class="card"><p class="muted" style="margin:0">Preparando tu ficha en el grupo…</p></div>`;
   if(window.GRP?.code&&isAdmin()&&Object.keys(S.players).length<3)h+=`<div class="card row" style="justify-content:space-between"><div><div class="muted">Código para unirse al grupo</div><b style="font:800 34px 'Barlow Condensed';letter-spacing:4px">${esc(window.GRP.code.replace(/(\d{3})(\d{3})/,'$1 $2'))}</b></div><p class="muted" style="max-width:260px;margin:0">Pásalo por el grupo de WhatsApp: entran con Google, pulsan «Unirme a un grupo» y lo escriben.</p></div>`;
   {const{st:S2}=compute();const me=meId(),x=me&&S2[me];if(x){const rk=Object.values(S2).filter(y=>y.pj>0&&y.avg!=null).sort((a,b)=>b.avg-a.avg);const pos=rk.findIndex(y=>y.id===me)+1;
-    h+=`<div class="card mine"><div class="mineL">${futCard(x,false,{bare:1})}</div><div class="mineR"><span class="kick2">Hola, ${esc(nm(me))}</span><h2>Tu temporada</h2><div class="mstats"><div><b>${pos||'–'}<small>º</small></b><span>de ${rk.length}</span></div><div><b>${fmtAvg(x.avg)}</b><span>media</span></div><div><b>${x.g}</b><span>goles</span></div><div><b>${x.w}</b><span>victorias</span></div></div></div></div>`}}
+    h+=`<div class="card mytemp"><div class="mineL">${futCard(x,false,{bare:1})}</div><div class="mineR"><span class="kick2">Hola, ${esc(nm(me))}</span><h2>Tu temporada</h2><div class="mstats"><div><b>${pos||'–'}<small>º</small></b><span>de ${rk.length}</span></div><div><b>${fmtAvg(x.avg)}</b><span>media</span></div><div><b>${x.g}</b><span>goles</span></div><div><b>${x.w}</b><span>victorias</span></div></div></div></div>`}}
   h+=lastMatchBlock();
   h+='</div><div class="hcR">';
   const up=upcoming()[0];
