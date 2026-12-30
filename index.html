@@ -526,7 +526,7 @@ body.in-chat #pushBar{display:none}
 .vrow input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;margin-top:-8px;background:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 45%,transparent),0 2px 6px rgba(0,0,0,.5)}
 .vrow input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 45%,transparent)}
 .vrow output{font:800 34px/1 "Barlow Condensed",sans-serif;text-align:right;color:var(--c);font-variant-numeric:tabular-nums}
-.vsend{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom,0px));margin:14px -4px -4px;padding-top:10px;background:linear-gradient(transparent,rgba(14,10,28,.95) 30%)}.vsend button{width:100%;min-height:54px;font-size:17px;border-radius:18px}
+.vsend.nost{position:static;background:none}.vsend{z-index:5;position:sticky;bottom:calc(84px + env(safe-area-inset-bottom,0px));margin:14px -4px -4px;padding-top:10px;background:linear-gradient(transparent,rgba(14,10,28,.95) 30%)}.vsend button{width:100%;min-height:54px;font-size:17px;border-radius:18px}
 
 .awg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .awt{all:unset;box-sizing:border-box;cursor:pointer;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:16px 10px 14px;border-radius:20px;
@@ -947,7 +947,7 @@ function voteCard(m,me){
     <div class="vmu"><div class="vmuhd"><span>☠️</span><div><b>Muertazo del partido</b><small>Quien, para su nivel, haya hecho el peor partido.</small></div></div>
     ${d.muerto?`<button type="button" class="vmusel" data-act="muopen" data-m="${esc(m.id)}"><div class="vav">${photoOf(d.muerto)?`<img src="${esc(photoOf(d.muerto))}" alt="">`:esc(ini(nm(d.muerto)))}</div><div><small>Tu muertazo</small><b>${esc(nm(d.muerto))}</b></div><em>Cambiar</em></button>`:`<button type="button" class="vmubtn" data-act="muopen" data-m="${esc(m.id)}">☠️ Votar muertazo</button>`}
     ${d.muOpen?`<div class="vmupick"><p>Toca la carta de tu muertazo</p><div class="vmucards">${others.map(p=>{const x=compute().st[p]||{id:p,name:nm(p)};return`<div class="vmuc ${d.muerto===p?'on':''}" data-act="mupick" data-m="${esc(m.id)}" data-pid="${esc(p)}">${futCard(x,false,{bare:1,cls:d.muerto===p?'dead':cardTier(x),tag:d.muerto===p?'<span class="sptag">☠ TU VOTO</span>':''})}</div>`}).join('')}</div></div>`:''}</div>
-    <div class="vsend"><button class="gold" data-act="vote" data-m="${esc(m.id)}">${d.muerto?`Enviar notas y muertazo`:`Enviar mis ${others.length} notas`}</button></div></div>`;
+    <div class="vsend${d.muOpen?' nost':''}"><button class="gold" data-act="vote" data-m="${esc(m.id)}">${d.muerto?`Enviar notas y muertazo`:`Enviar mis ${others.length} notas`}</button></div></div>`;
 }
 function vcol(v){return v<4?'#ff5a5f':v<5.5?'#ff9a4a':v<7?'#f2d14b':v<8.5?'#35d07f':'#f6d77a'}
 function vword(v){return v<3?'Muertazo total':v<4.5?'Flojo':v<6?'Regular':v<7?'Cumplió':v<8?'Bueno':v<9?'Crack':'Leyenda'}
