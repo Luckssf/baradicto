@@ -621,7 +621,7 @@ function voterWeights(){
   const wts={};for(const id in dev){const d=dev[id];wts[id]=d.n>=4?clamp(1-((d.s/d.n)-1.5)/3,.35,1):1}return wts;
 }
 function matchInfo(m,wts){
-  const vs=revealed(m)?votesOf(m.id):[],avg={},mv={},mu={};const acc={};
+  const inMv=new Set([...(m.teams?.a||[]),...(m.teams?.b||[])]);const vs=revealed(m)?votesOf(m.id).filter(v=>inMv.has(v.voter)):[],avg={},mv={},mu={};const acc={};
   for(const v of vs){const wt=wts[v.voter]??1;for(const t in v.ratings||{}){const a=acc[t]=acc[t]||{s:0,w:0};a.s+=v.ratings[t]*wt;a.w+=wt}if(v.mvp)mv[v.mvp]=(mv[v.mvp]||0)+1;if(v.muerto)mu[v.muerto]=(mu[v.muerto]||0)+1}
   const vavg={};for(const t in acc)vavg[t]=acc[t].s/acc[t].w;Object.assign(avg,vavg);
   const top=o=>{let b=null;for(const k in o)if(!b||o[k]>o[b]||(o[k]===o[b]&&(avg[k]||0)>(avg[b]||0)))b=k;return b};
