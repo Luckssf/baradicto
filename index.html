@@ -1235,7 +1235,7 @@ function vGrupo(){
 }
 
 /* ---------- revelación MVP / muertazo ---------- */
-let REV=null;const MUQ=['Hoy paga las cañas 🍺','Que alguien le explique dónde está la portería 🥅','Ha jugado con las botas al revés 👟','Se le ha visto más en el bar que en el campo 🍻','Mañana entrena a las 7 de la mañana ⏰','El balón le tiene miedo 😱'];
+let REV=null;
 function revKey(m){return'rev_'+(window.GRP?.id||'')+'_'+m.id}
 function checkReveal(){if(REV||$('#rev'))return;const ps=playedMatches();const m=ps[ps.length-1];if(!m||!revealed(m))return;
   const info=compute().infos[m.id];if(!info||!info.mvp)return;if(m.playedAt&&Date.now()-(+m.playedAt)>7*864e5)return;if((+m.playedAt||0)<1798585200000)return; // desde el 30/12/2026: la J1 no salta sola
@@ -1256,7 +1256,7 @@ function showRev(){if(!REV)return;const{m,step}=REV,info=compute().infos[m.id],s
     <button class="gold rvgo" data-rv="next">${info.muerto?'Ver el muertazo ☠':'Ver partido'}</button></div>`;
   else o.innerHTML=`<div class="rvbox rv2">${X}${'<i class="skl">☠</i>'.repeat(10)}<span class="rvk">☠ Muertazo de la ${jn?'jornada '+jn:'jornada'} ☠</span>
     <div class="drop">${mc(info.muerto,'dead','<span class="sptag">☠ MUERTAZO</span>')}</div>
-    <h2 class="rvn">${esc(nm(info.muerto))}</h2><p class="rvd">${esc(MUQ[Math.abs([...m.id].reduce((h,c)=>h*31+c.charCodeAt(0)|0,0))%MUQ.length])}</p>
+    <h2 class="rvn">${esc(nm(info.muerto))}</h2><p class="rvd">Nota del partido: <b>${fmtAvg(info.avg[info.muerto])}</b></p>
     <button class="gold rvgo" data-rv="match">Ver partido</button></div>`;
   o.querySelectorAll('.spk').forEach((e,i)=>{e.style.setProperty('--x',(Math.random()*100)+'%');e.style.setProperty('--d',(1.2+Math.random()*1.6)+'s');e.style.setProperty('--t',(Math.random()*1.5)+'s')});
   o.querySelectorAll('.skl').forEach((e,i)=>{e.style.setProperty('--x',(Math.random()*95)+'%');e.style.setProperty('--d',(2+Math.random()*2)+'s');e.style.setProperty('--t',(Math.random()*2)+'s')});
