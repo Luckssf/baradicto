@@ -646,7 +646,7 @@ tbody tr:nth-child(3) .pos{background:radial-gradient(circle at 35% 30%,#ffd9b8,
 function startApp(){
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const S={reads:{},players:{},matches:{},votes:{},chat:[],feed:[],liga:null,loaded:false,offline:false,seen:undefined};
+const S={places:[],reads:{},players:{},matches:{},votes:{},chat:[],feed:[],liga:null,loaded:false,offline:false,seen:undefined};
 const NT={new_match:['+','Nuevo partido'],rsvp:['✓','Encuesta'],teams:['⇄','Equipos'],short:['!','Falta gente'],remind_day:['⏰','Recordatorio'],remind_hour:['⏰','En una hora'],vote_open:['✎','A votar'],vote10:['⏳','Quedan 10 min'],scores:['★','Puntuaciones'],milestone:['🏅','Logro']};
 const PREFS=[['chat','Mensajes del chat','Agrupados: si alguien escribe varios seguidos, suena una vez'],['mention','Cuando te mencionan','Cuando alguien escribe @'+'tu nombre en el chat'],['new_match','Partido nuevo',''],['rsvp','Encuesta','Cada vez que alguien dice si va o no'],['teams','Equipos hechos','Y en cuál te ha tocado'],['remind_day','Recordatorio el día antes','Si aún no has contestado'],['remind_hour','Una hora antes','Si vas al partido'],['short','Falta gente','Si alguien se baja y estás en duda'],['vote_open','Ya se puede votar',''],['vote10','Quedan 10 minutos para votar','Si aún no has votado'],['scores','Puntuaciones','MVP y muertazo'],['milestone','Tus logros','Logros nuevos y cuando tu carta sube a oro']];
 const forMe=(f,me)=>!f.to||(me&&f.to.includes(me));
@@ -911,10 +911,10 @@ function vInicio(){
 
 function newForm(){const d0=new Date();const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};const wd=t=>{const d=new Date();d.setDate(d.getDate()+((t-d.getDay()+7)%7||7));return ymd(d)};
   const days=[[ymd(d0),'Hoy'],[plus(1),'Mañana'],[wd(6),'Sábado'],[wd(0),'Domingo']];const def=nextSunday();
-  const places=[...new Set(Object.values(S.matches).map(m=>(m.place||'').trim()).filter(Boolean))].slice(0,4);
+  const places=[...new Set([...(S.places||[]),...Object.values(S.matches).map(m=>(m.place||'').trim())].filter(Boolean))].slice(0,6);
   return`<form id="fNew" class="card nf"><div class="nfh"><img src="icons/crest.png" alt=""><div><span class="kick2">Nueva pachanga</span><h2>Crear partido</h2></div></div>
-  <div class="nfs"><span class="nfl">📅 ¿Qué día?</span><div class="chips">${days.map(([v,t])=>`<button type="button" class="chip ${v===def?'on':''}" data-act="nfset" data-f="nDate" data-v="${v}"><b>${t}</b><small>${esc(pdate(v).toLocaleDateString('es-ES',{day:'numeric',month:'short'}))}</small></button>`).join('')}</div><input type="date" id="nDate" value="${def}" required aria-label="Otro día"></div>
-  <div class="nfs"><span class="nfl">⏰ ¿A qué hora?</span><div class="chips">${['10:00','11:00','12:00','17:00','19:00','21:00'].map(v=>`<button type="button" class="chip ${v==='11:00'?'on':''}" data-act="nfset" data-f="nTime" data-v="${v}"><b>${v}</b></button>`).join('')}</div><input type="time" id="nTime" value="11:00" aria-label="Otra hora"></div>
+  <div class="nfs"><span class="nfl">📅 ¿Qué día?</span><input type="date" id="nDate" value="${def}" required aria-label="Día"></div>
+  <div class="nfs"><span class="nfl">⏰ ¿A qué hora?</span><input type="time" id="nTime" value="11:00" aria-label="Hora"></div>
   <div class="nfs"><span class="nfl">📍 ¿Dónde?</span>${places.length?`<div class="chips">${places.map(v=>`<button type="button" class="chip" data-act="nfset" data-f="nPlace" data-v="${esc(v)}"><b>${esc(v)}</b></button>`).join('')}</div>`:''}<input id="nPlace" maxlength="60" placeholder="Campo de siempre"></div>
   <div class="nfsum" id="nfSum"></div>
   <button class="gold nfgo">⚽ Crear y apuntarme</button><button type="button" class="nfx" data-act="new">Cancelar</button></form>`}
@@ -1700,6 +1700,7 @@ renderNav();
   c.use('sample').then(x=>{sampleApi=x}).catch(()=>{});
   const err=e=>{console.error(e);toast('Error de conexión con la liga')};
   document.addEventListener('toggle',e=>{if(e.target.id==='admRsvp')admOpen=e.target.open},true);let presOn=false;db.collection('players').onSnapshot(s=>{S.players={};s.docs.forEach(d=>S.players[d.id]=d.data());const me=meId();if(me&&!presOn&&window.Shim?.presence){presOn=true;const seen=()=>{const x=S.players[me];if(x&&Date.now()-(+x.seen||0)>3*60e3)db.doc('players/'+me).update({seen:Date.now()}).catch(()=>{})};seen();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')seen()});window.Shim.presence(me,ids=>{const k=ids.sort().join();if(k===ONLINE.slice().sort().join())return;ONLINE=ids;render()})}render()},err);
+  db.collection('places').onSnapshot(s=>{S.places=s.docs.map(d=>d.data()?.name).filter(Boolean);render()},()=>{});
   db.collection('matches').onSnapshot(s=>{S.matches={};s.docs.forEach(d=>S.matches[d.id]={...d.data(),id:d.id});if(!s.metadata.fromCache){S.loaded=true;S.offline=false;clearTimeout(timer)}render()},e=>{clearTimeout(timer);S.loaded=true;err(e);render()});
   db.collection('votes').onSnapshot(s=>{S.votes={};s.docs.forEach(d=>S.votes[d.id]=d.data());render()},err);
   db.collection('chat').orderBy('ts','desc').limit(100).onSnapshot(s=>{S.chat=s.docs.map(d=>({...d.data(),_id:d.id}));render()},err);
