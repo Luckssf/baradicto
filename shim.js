@@ -199,6 +199,9 @@ function askPush(ps){return new Promise(res=>{
 function pushState(){if(!('serviceWorker' in navigator)||!CFG.vapid)return'none';if(isIOS&&!standalone)return'ios';if(!('PushManager' in window)||!('Notification' in window))return'none';return Notification.permission}
 let presCh=null;
 window.Shim={groups:()=>showGroups(),
+  myGroups:()=>groups.map(x=>({id:x.id,name:x.name,code:x.code,owner:!!x.is_owner,cur:x.id===group?.id})),
+  switchGroup:id=>{if(!groups.some(x=>x.id===id))return;LS.set('grupo',id);location.reload()},
+  groupPlayers:async gid=>{const{data,error}=await sb.from('docs').select('id,name:data->>name,uid:data->>uid,seen:data->>seen').eq('group_id',gid).eq('col','players');if(error)return null;return data||[]},
   presence:(pid,cb)=>{if(!sb||!group||!session)return;try{presCh&&sb.removeChannel(presCh)}catch(e){}
     presCh=sb.channel('online-'+group.id,{config:{presence:{key:session.user.id}}});
     const upd=()=>{const st=presCh.presenceState();const ids=new Set();for(const k in st)for(const m of st[k])if(m.pid)ids.add(m.pid);cb([...ids])};
