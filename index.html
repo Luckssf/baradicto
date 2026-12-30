@@ -681,6 +681,24 @@ tbody tr:nth-child(3) .pos{background:radial-gradient(circle at 35% 30%,#ffd9b8,
  .chatv .cbar{padding:12px 16px 18px}
 }
 @media (min-width:1024px){.plR .grid2{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.plR .grid2>div{padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}.plR .grid2 b{font:800 32px/1.1 "Barlow Condensed",sans-serif!important;color:#f6d77a}}
+
+.fut{--g1:#fff6cf;--g2:#e2b13c;--g3:#8a5f12;--gi:#3a2400}
+.fut.silver{--g1:#ffffff;--g2:#b9c3cc;--g3:#5d6870;--gi:#1c252c}.fut.bronze{--g1:#ffe0c4;--g2:#c9824f;--g3:#6e3a1c;--gi:#2a1206}
+.fut.motm{--g1:#fff3c4;--g2:#d4a62a;--g3:#1a1206;--gi:#f6d77a}.fut.dead{--g1:#e6ea9c;--g2:#8a8445;--g3:#3d3818;--gi:#1f1c08}
+.gems{position:absolute;right:7%;top:20%;z-index:4;display:flex;flex-direction:column;gap:4.4cqw;align-items:center;pointer-events:none}
+.gem{position:relative;width:13.5cqw;height:13.5cqw;display:grid;place-items:center}
+.gem::before{content:"";position:absolute;inset:0;transform:rotate(45deg);border-radius:1.6cqw;background:linear-gradient(135deg,var(--g1) 0%,var(--g2) 45%,var(--g3) 100%);box-shadow:0 0 0 .7cqw rgba(0,0,0,.25),0 1.2cqw 2.4cqw rgba(0,0,0,.45),inset 0 .6cqw 0 rgba(255,255,255,.55)}
+.gem::after{content:"";position:absolute;inset:18%;transform:rotate(45deg);border-radius:1cqw;background:linear-gradient(135deg,rgba(255,255,255,.5),transparent 55%);opacity:.7}
+.fut.motm .gem::before{background:linear-gradient(135deg,#2b2b2b,#000 60%);box-shadow:0 0 0 .7cqw #d4a62a,0 0 2.6cqw rgba(246,200,80,.6)}
+.gem i{position:relative;z-index:1;font-style:normal;font-size:7.6cqw;line-height:1;filter:drop-shadow(0 .3cqw .4cqw rgba(0,0,0,.4))}
+.fut .rsvpt~.gems,.fut .gems{}
+.pinbox{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.pinh{display:flex;justify-content:space-between;align-items:center}.pinh b{font:800 18px/1 "Barlow Condensed",sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#f6d77a}.pinh span{font:800 15px/1 "Barlow Condensed",sans-serif;padding:4px 10px;border-radius:99px;background:rgba(246,215,122,.15);color:#f6d77a}
+.pinbox>p{font-size:13px;margin:6px 0 10px}
+.pins{display:flex;flex-wrap:wrap;gap:8px}
+.pin{display:flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px 6px 8px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);color:var(--ink);font-size:13.5px;font-weight:600}
+.pin i{font-style:normal;font-size:17px}.pin.on{background:linear-gradient(160deg,#fff3c4,#e2b13c 55%,#a5761a);color:#160d00;border-color:transparent;box-shadow:0 4px 12px rgba(212,166,42,.35)}
+.pinprev{width:150px;margin:16px auto 0}.pinprev .fut{pointer-events:none}
 </style>
 </head>
 <body>
@@ -813,8 +831,30 @@ function compute(filter){
   return{st,infos,pairs,wts,all};
 }
 function trend(p,infos){const ms=playedMatches().filter(m=>sideOf(m,p)&&infos[m.id]?.avg[p]!=null);if(ms.length<2)return'';const l=infos[ms.at(-1).id].avg[p],pr=infos[ms.at(-2).id].avg[p];return l>pr+.2?'▲':l<pr-.2?'▼':''}
+let XF=null;
+function xflags(){if(XF)return XF;XF={};const F=id=>XF[id]||(XF[id]={dob:0,pok:0,comp:0,mago:0,pal:0,og:0,ref:0,early:0,votes:0,fenix:0,nota8:0,_mu:0});
+  const ps=playedMatches(),C=compute();
+  for(const m of ps){const info=C.infos[m.id];const all=[...(m.teams?.a||[]),...(m.teams?.b||[])];
+    if(m.ref&&S.players[m.ref])F(m.ref).ref++;
+    const sa=+m.score?.a,sb=+m.score?.b;
+    for(const p of all){const f=F(p),g=+m.goals?.[p]||0,a=+m.assists?.[p]||0;if(g>=2)f.dob++;if(g>=4)f.pok++;if(g>=1&&a>=1)f.comp++;if(a>=2)f.mago++;if((+m.og?.[p]||0)>0)f.og++;
+      const sd=sideOf(m,p);if(sd&&!isNaN(sa)&&!isNaN(sb)){const d=sd==='a'?sa-sb:sb-sa;if(d>=3)f.pal++}
+      if(info&&revealed(m)){if(info.avg[p]!=null&&info.avg[p]>=8)f.nota8++;if(info.muerto===p)f._mu++;if(info.mvp===p&&f._mu>0)f.fenix++}}
+    const vs=votesOf(m.id).filter(v=>all.includes(v.voter)).sort((x,y)=>(+x.ts||0)-(+y.ts||0));vs.forEach(v=>F(v.voter).votes++);if(vs[0])F(vs[0].voter).early++}
+  return XF}
 function badgesFor(x,st){
-  const b=[];const all=Object.values(st);
+  const b=[];const all=Object.values(st);const f=xflags()[x.id]||{};
+  if(f.dob)b.push(['2','Doblete',f.dob>1?f.dob+' veces':'Dos goles en un partido']);
+  if(f.pok)b.push(['4','Póker','Cuatro goles en un partido']);
+  if(f.comp)b.push(['c','Completo','Gol y asistencia en un partido']);
+  if(f.mago)b.push(['a','Mago','Dos asistencias en un partido']);
+  if(f.pal)b.push(['p','Paliza',f.pal>1?f.pal+' palizas':'Ganó por 3 o más']);
+  if(f.og)b.push(['o','Del revés','Gol en propia']);
+  if(f.ref)b.push(['r','Silbato',f.ref>1?f.ref+' partidos arbitrados':'Arbitró un partido']);
+  if(f.early)b.push(['e','Madrugador',f.early>1?f.early+' veces el primero':'El primero en votar']);
+  if(f.votes>=3)b.push(['v','Juez',f.votes+' votaciones']);
+  if(f.fenix)b.push(['f','Ave Fénix','MVP después de un muertazo']);
+  if(f.nota8)b.push(['8','Notable',f.nota8>1?f.nota8+' veces con 8 o más':'Un 8 o más en un partido']);
   if(x.pj>=1)b.push(['1','Debut','Primer partido jugado']);
   if(x.g>=10)b.push(['G','Goleador',x.g+' goles']);
   if(x.a>=10)b.push(['A','Asistidor',x.a+' asistencias']);
@@ -837,7 +877,7 @@ function badgesFor(x,st){
   const mu=Math.max(0,...all.map(o=>o.muerto));if(x.muerto>=2&&x.muerto===mu)b.push(['☠','Rey del muertazo',x.muerto+' muertazos']);
   return b;
 }
-const LOGROS=[['Debut','👟','Juega tu primer partido'],['Hat-trick','🎩','Mete 3 goles en un partido'],['En racha','🔥','Gana 3 partidos seguidos'],['Fijo','📅','Ve 5 domingos seguidos'],['Crack','⭐','Sé MVP 3 veces'],['Veterano','🎖️','Juega 20 partidos'],['Pichichi','⚽','Sé el máximo goleador del grupo'],['Rey del muertazo','☠️','Lleva más muertazos que nadie (mínimo 2)'],['Goleador','🥅','Mete 10 goles'],['Asistidor','🎯','Da 10 asistencias'],['Partidazo','💯','Saca un 9 o más de nota en un partido'],['Leyenda','👑','Juega 50 partidos'],['Primer gol','🎉','Marca tu primer gol'],['Primera victoria','🥇','Gana tu primer partido'],['Ganador','🏆','Gana 10 partidos'],['Estrella','🌟','Sé MVP por primera vez'],['Cañonero','💣','Mete 25 goles'],['Imparable','⚡','Gana 5 partidos seguidos'],['Hombre de hierro','🛡️','Ve 10 domingos seguidos'],['Centenario','💎','Llega a 100 puntos'],['Bautizo','🤡','Llévate tu primer muertazo']];
+const LOGROS=[['Debut','👟','Juega tu primer partido'],['Hat-trick','🎩','Mete 3 goles en un partido'],['En racha','🔥','Gana 3 partidos seguidos'],['Fijo','📅','Ve 5 domingos seguidos'],['Crack','⭐','Sé MVP 3 veces'],['Veterano','🎖️','Juega 20 partidos'],['Pichichi','⚽','Sé el máximo goleador del grupo'],['Rey del muertazo','☠️','Lleva más muertazos que nadie (mínimo 2)'],['Goleador','🥅','Mete 10 goles'],['Asistidor','🎯','Da 10 asistencias'],['Partidazo','💯','Saca un 9 o más de nota en un partido'],['Leyenda','👑','Juega 50 partidos'],['Primer gol','🎉','Marca tu primer gol'],['Primera victoria','🥇','Gana tu primer partido'],['Ganador','🏆','Gana 10 partidos'],['Estrella','🌟','Sé MVP por primera vez'],['Cañonero','💣','Mete 25 goles'],['Imparable','⚡','Gana 5 partidos seguidos'],['Hombre de hierro','🛡️','Ve 10 domingos seguidos'],['Doblete','✌️','Mete 2 goles en un partido'],['Póker','🃏','Mete 4 goles en un partido'],['Completo','🧩','Marca y asiste en el mismo partido'],['Mago','🪄','Da 2 asistencias en un partido'],['Paliza','🔨','Gana por 3 goles o más'],['Notable','📈','Saca un 8 o más en un partido'],['Del revés','🙃','Mete un gol en propia'],['Silbato','📣','Arbitra un partido'],['Madrugador','🐓','Sé el primero en votar en un partido'],['Juez','⚖️','Vota en 3 partidos'],['Ave Fénix','🦅','Sé MVP después de haber sido muertazo'],['Bautizo','🤡','Llévate tu primer muertazo']];
 function myLogros(){const me=meId();const{st}=compute();const x=me&&st[me];const got=x?badgesFor(x,st):[];return LOGROS.map(([t,ic,need])=>{const g=got.find(b=>b[1]===t);return{t,ic,need,ok:!!g,got:g?g[2]:''}})}
 function rivals(p,pairs){
   let socio=null,bestia=null;
@@ -1126,10 +1166,15 @@ function streakOf(x){const f=x?.form||[];if(f.length<3)return'';const l=f.slice(
 function streakTag(x){const k=streakOf(x);return k?`<span class="stk-${k}" title="${k==='hot'?'3 victorias seguidas':'3 derrotas seguidas'}" aria-label="${k==='hot'?'En racha: 3 victorias seguidas':'Mala racha: 3 derrotas seguidas'}">${k==='hot'?'🔥':'🧊'}</span>`:''}
 function rsvpTag(id){const m=upcoming()[0];if(!m)return'';const v=m.rsvp?.[id]||'maybe';const k={yes:['ok','✓','Va al próximo partido'],maybe:['mb','?','En duda para el próximo partido'],no:['no','✕','No va al próximo partido']}[v];return k?`<span class="rsv ${k[0]}" title="${k[2]}" aria-label="${k[2]}">${k[1]}</span>`:''}
 function cardTier(x){const lk=x?.id&&S.players[x.id]?.look?.tier;if(x.avg==null&&['elite','gold','silver','bronze'].includes(lk))return lk==='gold'?'':lk;return x.avg==null?'silver':x.avg>=8?'':x.avg>=6?'silver':'bronze'}
+let GC=null;
+function cardGems(id){const sel=S.players[id]?.showL;if(!Array.isArray(sel)||!sel.length)return'';const C=GC||(GC=compute()),x=C.st[id];if(!x)return'';
+  const got=new Set(badgesFor(x,C.st).map(b=>b[1]));const L=sel.filter(t=>got.has(t)).slice(0,3).map(t=>LOGROS.find(l=>l[0]===t)).filter(Boolean);
+  return L.length?`<div class="gems">${L.map(l=>`<span class="gem" title="${esc(l[0])}"><i>${l[1]}</i></span>`).join('')}</div>`:''}
 function futCard(x,big,o){o=o||{};
   const cp=cardPhoto(x.id),ph=cp?.src,tr=x.tr==='▲'?'<span class="tr up" aria-label="Sube">▲</span>':x.tr==='▼'?'<span class="tr dn" aria-label="Baja">▼</span>':'';
   const st=o.st||[['PJ',x.pj],['GOL',x.g],['MVP',x.mvp],['ASI',x.a],['VIC',x.w],['MUE',x.muerto]];const cls=o.cls!==undefined?o.cls:(specCls(x.id)||cardTier(x));
-  return`<button class="fut ${cls} ${big?'big':''}" data-act="player" data-pid="${esc(x.id)}" aria-label="${esc(x.name)}, media ${fmtAvg(x.avg)}${specCls(x.id)==='motm'?', MVP de la última jornada':specCls(x.id)==='dead'?', muertazo de la última jornada':''}"><div class="sh"></div>${o.tag!==undefined?o.tag:specTag(x.id)}${o.bare?'':streakTag(x)+rsvpTag(x.id)}
+  const gm=cardGems(x.id);
+  return`<button class="fut ${cls} ${big?'big':''}" data-act="player" data-pid="${esc(x.id)}" aria-label="${esc(x.name)}, media ${fmtAvg(x.avg)}${specCls(x.id)==='motm'?', MVP de la última jornada':specCls(x.id)==='dead'?', muertazo de la última jornada':''}"><div class="sh"></div>${gm}${o.tag!==undefined?o.tag:specTag(x.id)}${o.bare?'':streakTag(x)+rsvpTag(x.id)}
   <div class="rt"><div class="ovr ${x.avg==null?'na':''}">${fmtAvg(x.avg)}</div><div class="lb">${o.lb||'MEDIA'}</div>${tr}<img class="crest" src="icons/crest.png" alt=""></div>
   <div class="av ${cp?.cut?'cut':''}">${ph?`<img src="${esc(ph)}" alt="">`:`<span class="ini">${esc(ini(x.name))}</span>`}</div>
   <div class="nm">${esc(x.name)}</div><div class="vs"></div>
@@ -1315,7 +1360,11 @@ function vPerfil(){
     <p class="muted" style="margin:0 0 14px">${esc(I.email||'')}${isAdmin()?' · Administrador':''}</p>
     </div>
   <div class="card"><h3 style="margin:0 0 2px">Mis logros</h3><p class="muted" style="margin:0">${(()=>{const n=myLogros().filter(l=>l.ok).length;return n+' de '+LOGROS.length+' conseguidos'})()}</p>
-    <div class="logros">${(()=>{const L=myLogros().sort((x,y)=>y.ok-x.ok);return logOpen?L:L.slice(0,4)})().map(l=>`<button type="button" class="logro ${l.ok?'ok':''}" data-act="logro" data-t="${esc(l.t)}" aria-label="${esc(l.t)}: ${esc(l.ok?'conseguido, '+l.got:'pendiente, '+l.need)}"><i>${l.ic}${l.ok?'':'<u>🔒</u>'}</i><b>${l.t}</b></button>`).join('')}</div><p class="muted" style="margin:10px 0 0;font-size:13px;text-align:center">${logSel?esc(logSel):'Toca un logro para ver cómo se consigue.'}</p><button class="sm" data-act="logopen" style="width:100%;margin-top:10px">${logOpen?'Ver menos':'Ver todos ('+LOGROS.length+')'}</button></div>
+    <div class="logros">${(()=>{const L=myLogros().sort((x,y)=>y.ok-x.ok);return logOpen?L:L.slice(0,4)})().map(l=>`<button type="button" class="logro ${l.ok?'ok':''}" data-act="logro" data-t="${esc(l.t)}" aria-label="${esc(l.t)}: ${esc(l.ok?'conseguido, '+l.got:'pendiente, '+l.need)}"><i>${l.ic}${l.ok?'':'<u>🔒</u>'}</i><b>${l.t}</b></button>`).join('')}</div><p class="muted" style="margin:10px 0 0;font-size:13px;text-align:center">${logSel?esc(logSel):'Toca un logro para ver cómo se consigue.'}</p>
+    ${(()=>{const me=meId();const ok=myLogros().filter(l=>l.ok);const sel=(S.players[me]?.showL||[]).filter(t=>ok.some(l=>l.t===t));
+      return`<div class="pinbox"><div class="pinh"><b>💎 Logros en tu carta</b><span>${sel.length}/3</span></div><p class="muted">Elige hasta 3 logros conseguidos para lucirlos en tu carta. Todos los verán en Jugadores.</p>
+      ${ok.length?`<div class="pins">${ok.map(l=>`<button type="button" class="pin ${sel.includes(l.t)?'on':''}" data-act="logpin" data-t="${esc(l.t)}" aria-pressed="${sel.includes(l.t)}"><i>${l.ic}</i><span>${esc(l.t)}</span></button>`).join('')}</div>`:'<p class="muted" style="margin:6px 0 0">Aún no tienes logros. ¡A por ellos!</p>'}
+      ${me&&S.players[me]?`<div class="pinprev">${futCard({...compute().st[me],tr:''},false,{bare:1})}</div>`:''}</div>`})()}<button class="sm" data-act="logopen" style="width:100%;margin-top:10px">${logOpen?'Ver menos':'Ver todos ('+LOGROS.length+')'}</button></div>
   <div class="card"><ul class="set">
     <li><div><b>Avisos${nNew?` <span class="nbadge">${nNew>9?'9+':nNew}</span>`:''}</b><span class="muted">Lo que ha pasado en la liga y te afecta</span></div><button class="sm" data-act="avopen" aria-expanded="${avOpen}">${avOpen?'Cerrar':'Ver'}</button></li>
     ${avOpen?`<li style="display:block">${(()=>{const ns=notifs().slice(0,40);return ns.length?`<ul class="list">${ns.map(n=>`<li class="nt ${n.isNew?'new':''}" ${n.mid&&S.matches[n.mid]?`data-act="open" data-m="${esc(n.mid)}"`:''}><i>${NT[n.type][0]}</i><span style="flex:1">${esc(n.text)}</span><time class="muted">${ago(n.ts)}</time></li>`).join('')}</ul>`:'<p class="muted" style="margin:0">Todavía no hay avisos.</p>'})()}</li>`:''}
@@ -1523,7 +1572,7 @@ document.addEventListener('paste',e=>{if(e.target.id!=='chatIn')return;const fs=
 document.addEventListener('keydown',e=>{if(e.target.id==='chatIn'&&e.key==='Enter'&&!e.shiftKey&&matchMedia('(hover:hover)').matches){e.preventDefault();$('#fChat').requestSubmit()}});
 
 function render(){
-  window.hideSplash?.();setTimeout(()=>{checkReveal();nfSum()},0);
+  XF=null;GC=null;window.hideSplash?.();setTimeout(()=>{checkReveal();nfSum()},0);
   const me=meId();
   $('#liga').textContent=window.GRP?.name||'Baradicto';
   $('#lsub').textContent=Object.keys(S.players).length+' jugadores · '+playedMatches().length+' partidos ▾';
@@ -1554,6 +1603,7 @@ document.addEventListener('click',async e=>{
   if(act==='avopen'){avOpen=!avOpen;render();if(avOpen&&notifs().some(n=>n.isNew)&&myUid)await w(()=>db.doc('data/users/'+myUid+'/notif').set({seen:Date.now()}));return}
   if(act==='nophotoO'){const pid=b.dataset.pid;if(!isAdmin()||!S.players[pid])return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Toca otra vez para quitarla';return}return w(()=>db.doc('players/'+pid).update({photo:null,cardPh:null,cut:null,cutFor:null}),'Foto quitada')}
   if(act==='phmenu'){phMenu=!phMenu;return render()}
+  if(act==='logpin'){const me=need();if(!me)return;const t=b.dataset.t;const ok=myLogros().filter(l=>l.ok).map(l=>l.t);let sel=(S.players[me]?.showL||[]).filter(x=>ok.includes(x));if(sel.includes(t))sel=sel.filter(x=>x!==t);else{if(sel.length>=3)return toast('Máximo 3 logros. Quita uno primero.');sel=[...sel,t]}S.players[me]={...S.players[me],showL:sel};render();return w(()=>db.doc('players/'+me).update({showL:sel}))}
   if(act==='logro'){const l=myLogros().find(x=>x.t===b.dataset.t);if(l)logSel=l.t+': '+(l.ok?'¡conseguido! '+l.got:l.need);return render()}
   if(act==='logopen'){logOpen=!logOpen;return render()}
   if(act==='prefs'){prefsOpen=!prefsOpen;return render()}
