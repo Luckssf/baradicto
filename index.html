@@ -1425,7 +1425,7 @@ function vAvisos(){
 let infoEd=false,IFD=null;
 const POS=[['POR','Portero'],['DEF','Defensa'],['MED','Medio'],['DEL','Delantero']],FOOT=[['D','Diestro'],['Z','Zurdo'],['A','Ambidiestro']];
 function infoChips(i){if(!i)return'';const c=[];const ps=POS.find(x=>x[0]===i.pos),ft=FOOT.find(x=>x[0]===i.foot);
-  if(ps)c.push(`<span class="ich ichp"><b>${ps[0]}</b>${ps[1]}</span>`);if(ft)c.push(`<span class="ich"><svg viewBox="0 0 24 24" class="lgi"><path d="M3.5 15.5c0-1.5 1-2 2.5-2h3.5l2-6.5 2.5 1-1 4 5.5 1.5c1.5.4 2 1.5 2 2.8v.7H3.5z"/></svg>${ft[1]}</span>`);
+if(ft)c.push(`<span class="ich"><svg viewBox="0 0 24 24" class="lgi"><path d="M3.5 15.5c0-1.5 1-2 2.5-2h3.5l2-6.5 2.5 1-1 4 5.5 1.5c1.5.4 2 1.5 2 2.8v.7H3.5z"/></svg>${ft[1]}</span>`);
   if(i.num)c.push(`<span class="ich"><b>#${esc(i.num)}</b>Dorsal</span>`);if(i.h)c.push(`<span class="ich"><b>${esc((i.h/100).toFixed(2).replace('.',','))} m</b>Altura</span>`);
   if(i.fav)c.push(`<span class="ich"><svg viewBox="0 0 24 24" class="lgi"><path d="M12 3l7 3v5.5c0 4.5-3 7.6-7 9.5-4-1.9-7-5-7-9.5V6z"/></svg>${esc(i.fav)}</span>`);
   return c.length?`<div class="ichips">${c.join('')}</div>`:''}
@@ -1440,10 +1440,10 @@ function vPerfil(){
       :`<h2 class="nmrow">${esc(p?.name||'')}<button class="pen" data-act="editname" aria-label="Cambiar mi nombre">${pencil}</button></h2>`}
     <p class="muted" style="margin:0 0 14px">${esc(I.email||'')}${isAdmin()?' · Administrador':''}</p>
     ${(()=>{const inf=p?.info||{};if(!me)return'';
-      if(!infoEd)return`<div class="pfi"><div class="pfih"><b>Mi ficha de jugador</b><button class="sm" data-act="infoedit">${Object.keys(inf).length?'Editar':'Rellenar'}</button></div>${infoChips(inf)||'<p class="muted" style="margin:6px 0 0;font-size:13px">Pon tu posición, tu pierna buena, tu dorsal… Saldrá en tu ficha para que todos lo vean.</p>'}</div>`;
+      if(!infoEd)return`<div class="pfi"><div class="pfih"><b>Mi ficha de jugador</b><button class="sm" data-act="infoedit">${Object.keys(inf).length?'Editar':'Rellenar'}</button></div>${infoChips(inf)||'<p class="muted" style="margin:6px 0 0;font-size:13px">Pon tu pierna buena, tu dorsal, tu altura… Saldrá en tu ficha para que todos lo vean.</p>'}</div>`;
       const d=IFD||(IFD={...inf});const grp=(k,arr)=>`<div class="ifg">${arr.map(([v,t])=>`<button type="button" class="chip ${d[k]===v?'on':''}" data-act="infoset" data-k="${k}" data-v="${v}"><b>${t}</b></button>`).join('')}</div>`;
       return`<form id="fInfo" class="pfi edit"><div class="pfih"><b>Mi ficha de jugador</b></div>
-        <span class="ifl">Posición</span>${grp('pos',POS)}<span class="ifl">Pierna buena</span>${grp('foot',FOOT)}
+        <span class="ifl">Pierna buena</span>${grp('foot',FOOT)}
         <div class="ifrow"><label><span class="ifl">Dorsal</span><input id="iNum" type="number" min="1" max="99" inputmode="numeric" value="${esc(d.num||'')}" placeholder="7"></label><label><span class="ifl">Altura (cm)</span><input id="iH" type="number" min="120" max="220" inputmode="numeric" value="${esc(d.h||'')}" placeholder="178"></label></div>
         <label><span class="ifl">Equipo favorito</span><input id="iFav" maxlength="24" value="${esc(d.fav||'')}" placeholder="Osasuna"></label>
         <div class="row" style="justify-content:center;margin-top:12px"><button class="pri">Guardar</button><button type="button" class="sm" data-act="infocancel">Cancelar</button></div></form>`})()}
@@ -1823,7 +1823,7 @@ document.addEventListener('input',e=>{const t=e.target;
 });
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
   if(f.id==='fInfo'){const me=meId();if(!me)return;const d={...(IFD||{})};const n=parseInt($('#iNum').value,10),h=parseInt($('#iH').value,10);
-    d.num=n>=1&&n<=99?n:'';d.h=h>=120&&h<=220?h:'';d.fav=$('#iFav').value.trim().slice(0,24);const info={};for(const k of ['pos','foot','num','h','fav'])if(d[k])info[k]=d[k];
+    d.num=n>=1&&n<=99?n:'';d.h=h>=120&&h<=220?h:'';d.fav=$('#iFav').value.trim().slice(0,24);const info={};for(const k of ['foot','num','h','fav'])if(d[k])info[k]=d[k];
     infoEd=false;IFD=null;S.players[me]={...S.players[me],info};render();return w(()=>db.doc('players/'+me).update({info}),'Ficha guardada')}
   if(f.id==='fName'){const me=meId();const n=$('#nameIn').value.trim();if(!me||!n)return;if(Object.entries(S.players).some(([id,p])=>id!==me&&p.name.toLowerCase()===n.toLowerCase()))return toast('Ese nombre ya lo tiene otro');
     $('#nameIn').blur();editName=false;if(await w(()=>db.doc('players/'+me).update({name:n}),'Nombre guardado'))window.Shim?.rename?.(n);render();return}
