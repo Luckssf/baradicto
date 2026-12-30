@@ -699,6 +699,29 @@ tbody tr:nth-child(3) .pos{background:radial-gradient(circle at 35% 30%,#ffd9b8,
 .pin{display:flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px 6px 8px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);color:var(--ink);font-size:13.5px;font-weight:600}
 .pin i{font-style:normal;font-size:17px}.pin.on{background:linear-gradient(160deg,#fff3c4,#e2b13c 55%,#a5761a);color:#160d00;border-color:transparent;box-shadow:0 4px 12px rgba(212,166,42,.35)}
 .pinprev{width:150px;margin:16px auto 0}.pinprev .fut{pointer-events:none}
+
+.lgi{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.lgi text{stroke:none;fill:currentColor;font:800 8px "Barlow Condensed",sans-serif;text-anchor:end}.lgi text.c{text-anchor:middle;font-size:7.5px}.lgi text.b{font-size:11px}
+.lgi text.n:not(.c){paint-order:stroke;stroke:var(--psbg,#1a1236);stroke-width:2.6px}
+/* PlayStyle (hexágono) */
+.gem{width:15cqw!important;height:16.5cqw!important;display:grid;place-items:center;clip-path:none}
+.gem::before{transform:none!important;inset:0!important;border-radius:0!important;clip-path:polygon(50% 0,100% 24%,100% 76%,50% 100%,0 76%,0 24%);background:linear-gradient(160deg,var(--g1) 0%,var(--g2) 48%,var(--g3) 100%)!important;box-shadow:none!important}
+.gem::after{transform:none!important;inset:1.1cqw!important;border-radius:0!important;clip-path:polygon(50% 0,100% 24%,100% 76%,50% 100%,0 76%,0 24%);background:linear-gradient(160deg,rgba(14,9,30,.92),rgba(36,24,80,.95))!important;opacity:1!important}
+.gem{filter:drop-shadow(0 1cqw 1.6cqw rgba(0,0,0,.55))}
+.gem .lgi{position:relative;z-index:1;width:9.4cqw;height:9.4cqw;color:var(--g1);stroke-width:2.1;--psbg:#1b1238}
+.fut.motm .gem::before{background:linear-gradient(160deg,#fff3c4,#d4a62a 50%,#6b4a0e)!important}.fut.motm .gem::after{background:linear-gradient(160deg,#141008,#000)!important}.fut.motm .gem .lgi{color:#f6d77a}
+.fut.dead .gem::after{background:linear-gradient(160deg,#2a2714,#15130a)!important}.fut.dead .gem .lgi{color:#d9df8f;--psbg:#1f1c0e}
+.logro i{border-radius:0!important;border:0!important;background:none!important;width:64px;height:70px;filter:grayscale(1) brightness(.8);opacity:.4}
+.logro i::before{content:"";position:absolute;inset:0;clip-path:polygon(50% 0,100% 24%,100% 76%,50% 100%,0 76%,0 24%);background:linear-gradient(160deg,#c9c2e6,#6d6596)}
+.logro i::after{content:"";position:absolute;inset:3px;clip-path:polygon(50% 0,100% 24%,100% 76%,50% 100%,0 76%,0 24%);background:linear-gradient(160deg,#1d1438,#2c1f5c)}
+.logro i .lgi{position:relative;z-index:1;width:32px;height:32px;color:#e9e4ff;--psbg:#241a4a}
+.logro.ok i{filter:drop-shadow(0 4px 10px rgba(226,177,60,.35));opacity:1}.logro.ok i::before{background:linear-gradient(160deg,#fff6cf,#e2b13c 50%,#8a5f12)}.logro.ok i .lgi{color:#f6d77a}
+.logro i u{z-index:2;color:#cfc6ee}.logro i u .lgi{width:13px;height:13px;stroke-width:2.4}
+.pin i{width:22px;height:22px;display:grid;place-items:center}.pin i .lgi{width:20px;height:20px;--psbg:transparent}.pin .lgi text.n:not(.c){stroke:none}
+.badge i.psb{width:36px;height:40px;border-radius:0;background:none;position:relative;color:#f6d77a}
+.badge i.psb::before{content:"";position:absolute;inset:0;clip-path:polygon(50% 0,100% 24%,100% 76%,50% 100%,0 76%,0 24%);background:linear-gradient(160deg,#fff6cf,#e2b13c 50%,#8a5f12)}
+.badge i.psb::after{content:"";position:absolute;inset:2px;clip-path:polygon(50% 0,100% 24%,100% 76%,50% 100%,0 76%,0 24%);background:linear-gradient(160deg,#1d1438,#2c1f5c)}
+.badge i.psb .lgi{position:relative;z-index:1;width:20px;height:20px;--psbg:#241a4a}
 </style>
 </head>
 <body>
@@ -831,6 +854,46 @@ function compute(filter){
   return{st,infos,pairs,wts,all};
 }
 function trend(p,infos){const ms=playedMatches().filter(m=>sideOf(m,p)&&infos[m.id]?.avg[p]!=null);if(ms.length<2)return'';const l=infos[ms.at(-1).id].avg[p],pr=infos[ms.at(-2).id].avg[p];return l>pr+.2?'▲':l<pr-.2?'▼':''}
+
+const BALL='<circle cx="12" cy="12" r="8.5"/><path d="M12 7.2l3.4 2.5-1.3 4h-4.2l-1.3-4z"/><path d="M12 3.5v3.7M15.4 9.7l3.9-1.1M14.1 13.7l2.3 3.3M9.9 13.7l-2.3 3.3M8.6 9.7L4.7 8.6"/>';
+const STAR='<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/>';
+const CROWN='<path d="M4 17.5h16M5 17.5L3.5 8l4.8 3.6L12 5l3.7 6.6L20.5 8 19 17.5z"/>';
+const SKULL='<path d="M12 3.5c-4.4 0-7.5 3-7.5 7 0 2.4 1.1 4 2.8 5v2.8h9.4V15.5c1.7-1 2.8-2.6 2.8-5 0-4-3.1-7-7.5-7z"/><circle cx="9.2" cy="11" r="1.6"/><circle cx="14.8" cy="11" r="1.6"/><path d="M10.5 18.3v-2M13.5 18.3v-2"/>';
+const IC={
+ 'Debut':'<path d="M3.5 15.5c0-1.5 1-2 2.5-2h3.5l2-6.5 2.5 1-1 4 5.5 1.5c1.5.4 2 1.5 2 2.8v.7H3.5z"/><path d="M3.5 18.5h17M7 18.5v1.5M11 18.5v1.5M15 18.5v1.5"/>',
+ 'Hat-trick':BALL+'<text x="19" y="22" class="n">3</text>',
+ 'En racha':'<path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.3 2.4-5 3.4-8.3 1.8 1.2 2.6 2.9 2.6 4.6 1-1 1.6-2.4 1.6-4.1 3 2.1 5.4 5 5.4 8 0 3.5-2.6 6-6.5 6z"/><path d="M12 21c-1.6 0-2.8-1.1-2.8-2.7 0-1.6 1.4-2.4 2.8-4.1 1.4 1.7 2.8 2.5 2.8 4.1 0 1.6-1.2 2.7-2.8 2.7z"/>',
+ 'Fijo':'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M8.5 14.5l2.3 2.3 4.7-4.6"/>',
+ 'Crack':STAR+'<text x="19.5" y="22" class="n">3</text>',
+ 'Veterano':'<path d="M12 3l7 3v5.5c0 4.5-3 7.6-7 9.5-4-1.9-7-5-7-9.5V6z"/><text x="12" y="15.2" class="n c">20</text>',
+ 'Pichichi':BALL.replace('r="8.5"','r="7"').replace('cy="12"','cy="13.5"')+'<path d="M7 5.5l1.5 1.6L12 3l3.5 4.1L17 5.5" />',
+ 'Rey del muertazo':'<path d="M7.5 6.5l1.5 1.3L12 4.5l3 3.3 1.5-1.3"/>'+SKULL.replace('M12 3.5c','M12 8c').replace('c-4.4 0-7.5 3-7.5 7 0 2.4','c-3.6 0-6 2.3-6 5.4 0 2'),
+ 'Goleador':BALL+'<text x="19" y="22" class="n">10</text>',
+ 'Asistidor':'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/><text x="19" y="22" class="n">10</text>',
+ 'Partidazo':'<circle cx="12" cy="12" r="8.5"/><text x="12" y="16.3" class="n c b">9</text>',
+ 'Leyenda':CROWN+'<text x="12" y="23" class="n c">50</text>',
+ 'Primer gol':BALL,
+ 'Primera victoria':'<path d="M8 3.5h8l-1.5 6h-5zM9.5 9.5L7.5 3.5M14.5 9.5l2-6"/><circle cx="12" cy="15" r="5"/><path d="M12 12.6l.8 1.6 1.7.2-1.3 1.2.3 1.7-1.5-.8-1.5.8.3-1.7-1.3-1.2 1.7-.2z"/>',
+ 'Ganador':'<path d="M7 4h10v4.5a5 5 0 01-10 0z"/><path d="M7 6H4.5v1.5A3 3 0 007.6 10.5M17 6h2.5v1.5a3 3 0 01-3.1 3M12 13.5v3.5M8.5 20.5h7M9.5 17h5v3.5h-5z"/>',
+ 'Estrella':STAR,
+ 'Cañonero':BALL.replace('cx="12"','cx="14"').replace('r="8.5"','r="6.5"')+'<path d="M2.5 9h4M2 12.5h4.5M2.5 16h4"/><text x="19" y="22.5" class="n">25</text>',
+ 'Imparable':'<path d="M13.5 2.5L5.5 13.5h6l-1 8 8-11h-6z"/>',
+ 'Hombre de hierro':'<path d="M12 3l7 3v5.5c0 4.5-3 7.6-7 9.5-4-1.9-7-5-7-9.5V6z"/><path d="M12 7v10M8 11h8"/>',
+ 'Bautizo':SKULL,
+ 'Doblete':BALL+'<text x="19" y="22" class="n">2</text>',
+ 'Póker':BALL+'<text x="19" y="22" class="n">4</text>',
+ 'Completo':'<circle cx="7" cy="16.5" r="4"/><path d="M10.5 13.5L18 6M13.5 5.5H18.5V10.5"/>',
+ 'Mago':'<path d="M4 20L15 9M13.5 7.5l3 3"/><path d="M17.5 3l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8zM8.5 4.5l.5 1 1 .5-1 .5-.5 1-.5-1-1-.5 1-.5zM19.5 13l.5 1 1 .5-1 .5-.5 1-.5-1-1-.5 1-.5z"/>',
+ 'Paliza':'<path d="M6 19l7-7M10.5 5.5l8 8-2.5 2.5-8-8z"/><path d="M12.8 3.2l8 8"/>',
+ 'Notable':'<path d="M3.5 19.5h17M5 16l4.5-4.5 3.5 3 6-7"/><path d="M14.5 7.5H19V12"/>',
+ 'Del revés':'<path d="M18 19V10a5 5 0 00-10 0v4"/><path d="M4.5 11L8 14.5 11.5 11"/>',
+ 'Silbato':'<path d="M3.5 12a5 5 0 105-5h9.5v4h-5"/><circle cx="8.5" cy="12" r="1.6"/><path d="M14 4.5V7"/>',
+ 'Madrugador':'<path d="M3.5 18h17M7 18a5 5 0 0110 0M12 7.5V10M5.5 11l1.7 1.5M18.5 11l-1.7 1.5M3 14.5h2M19 14.5h2"/><path d="M9.5 4.5L12 2l2.5 2.5"/>',
+ 'Juez':'<path d="M12 4v15M7 19.5h10M5 7h14M5 7l-2.5 6a2.8 2.8 0 005 0zM19 7l-2.5 6a2.8 2.8 0 005 0z"/>',
+ 'Ave Fénix':'<path d="M12 21c-2-1.5-3-3.3-3-5.5 0-1.7.8-3 2-4-2.3.4-5.3-.5-8-4 3 .3 5.5 0 8 .8 0-2 .5-3.8 1-5.3.5 1.5 1 3.3 1 5.3 2.5-.8 5-.5 8-.8-2.7 3.5-5.7 4.4-8 4 1.2 1 2 2.3 2 4 0 2.2-1 4-3 5.5z"/>'
+};
+function logIcon(t){return`<svg viewBox="0 0 24 24" class="lgi" aria-hidden="true">${IC[t]||STAR}</svg>`}
+function ps(t,cls){return`<span class="ps ${cls||''}">${logIcon(t)}</span>`}
 let XF=null;
 function xflags(){if(XF)return XF;XF={};const F=id=>XF[id]||(XF[id]={dob:0,pok:0,comp:0,mago:0,pal:0,og:0,ref:0,early:0,votes:0,fenix:0,nota8:0,_mu:0});
   const ps=playedMatches(),C=compute();
@@ -1169,7 +1232,7 @@ function cardTier(x){const lk=x?.id&&S.players[x.id]?.look?.tier;if(x.avg==null&
 let GC=null;
 function cardGems(id){const sel=S.players[id]?.showL;if(!Array.isArray(sel)||!sel.length)return'';const C=GC||(GC=compute()),x=C.st[id];if(!x)return'';
   const got=new Set(badgesFor(x,C.st).map(b=>b[1]));const L=sel.filter(t=>got.has(t)).slice(0,3).map(t=>LOGROS.find(l=>l[0]===t)).filter(Boolean);
-  return L.length?`<div class="gems">${L.map(l=>`<span class="gem" title="${esc(l[0])}"><i>${l[1]}</i></span>`).join('')}</div>`:''}
+  return L.length?`<div class="gems">${L.map(l=>`<span class="gem" title="${esc(l[0])}">${logIcon(l[0])}</span>`).join('')}</div>`:''}
 function futCard(x,big,o){o=o||{};
   const cp=cardPhoto(x.id),ph=cp?.src,tr=x.tr==='▲'?'<span class="tr up" aria-label="Sube">▲</span>':x.tr==='▼'?'<span class="tr dn" aria-label="Baja">▼</span>':'';
   const st=o.st||[['PJ',x.pj],['GOL',x.g],['MVP',x.mvp],['ASI',x.a],['VIC',x.w],['MUE',x.muerto]];const cls=o.cls!==undefined?o.cls:(specCls(x.id)||cardTier(x));
@@ -1209,7 +1272,7 @@ function vPlayer(x,st,pairs,infos){
   <h3>Últimos partidos</h3><div>${fm||'<span class="muted">Sin partidos aún</span>'}</div>
   <h3>Rivalidades</h3><p>${rv.socio?`Mejor socio: <b>${esc(nm(rv.socio.id))}</b> (ganáis el ${Math.round(rv.socio.r*100)}% juntos)`:'<span class="muted">Mejor socio: hace falta jugar más juntos.</span>'}<br>${rv.bestia?`Bestia negra: <b>${esc(nm(rv.bestia.id))}</b> (le ganas el ${Math.round(rv.bestia.r*100)}%)`:'<span class="muted">Bestia negra: aún no hay.</span>'}</p>
   ${h2h(x,st,pairs)}
-  <h3>Logros</h3>${b.length?`<div class="badges">${b.map(a=>`<div class="badge"><i>${esc(a[0])}</i><div><b>${esc(a[1])}</b><div class="muted">${esc(a[2])}</div></div></div>`).join('')}</div>`:'<p class="muted">Ninguno todavía.</p>'}
+  <h3>Logros</h3>${b.length?`<div class="badges">${b.map(a=>`<div class="badge"><i class="psb">${logIcon(a[1])}</i><div><b>${esc(a[1])}</b><div class="muted">${esc(a[2])}</div></div></div>`).join('')}</div>`:'<p class="muted">Ninguno todavía.</p>'}
   <h3>Su ${y}</h3><p>${yr&&yr.pj?`${yr.pj} partidos, ${yr.g} goles, ${yr.a} asistencias, ${yr.mvp} veces MVP y ${yr.muerto} muertazos. Gana el ${Math.round(yr.w/yr.pj*100)}% de las veces.${x.best?` Su mejor nota: ${x.best.v.toFixed(1)} el ${esc(fdate(x.best.date))}.`:''}`:'<span class="muted">Sin partidos este año.</span>'}</p>
   ${S.players[x.id]?.uid?'<div class="actv on"><b>✓ Jugador activado</b><span>Ya ha entrado en la app con su cuenta.</span></div>':'<div class="actv"><b>Sin activar</b><span>Su carta está creada, pero todavía no ha entrado en la app.</span></div>'}</div></div></div>`;
 }
@@ -1360,10 +1423,10 @@ function vPerfil(){
     <p class="muted" style="margin:0 0 14px">${esc(I.email||'')}${isAdmin()?' · Administrador':''}</p>
     </div>
   <div class="card"><h3 style="margin:0 0 2px">Mis logros</h3><p class="muted" style="margin:0">${(()=>{const n=myLogros().filter(l=>l.ok).length;return n+' de '+LOGROS.length+' conseguidos'})()}</p>
-    <div class="logros">${(()=>{const L=myLogros().sort((x,y)=>y.ok-x.ok);return logOpen?L:L.slice(0,4)})().map(l=>`<button type="button" class="logro ${l.ok?'ok':''}" data-act="logro" data-t="${esc(l.t)}" aria-label="${esc(l.t)}: ${esc(l.ok?'conseguido, '+l.got:'pendiente, '+l.need)}"><i>${l.ic}${l.ok?'':'<u>🔒</u>'}</i><b>${l.t}</b></button>`).join('')}</div><p class="muted" style="margin:10px 0 0;font-size:13px;text-align:center">${logSel?esc(logSel):'Toca un logro para ver cómo se consigue.'}</p>
+    <div class="logros">${(()=>{const L=myLogros().sort((x,y)=>y.ok-x.ok);return logOpen?L:L.slice(0,4)})().map(l=>`<button type="button" class="logro ${l.ok?'ok':''}" data-act="logro" data-t="${esc(l.t)}" aria-label="${esc(l.t)}: ${esc(l.ok?'conseguido, '+l.got:'pendiente, '+l.need)}"><i>${logIcon(l.t)}${l.ok?'':'<u><svg viewBox="0 0 24 24" class="lgi"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></u>'}</i><b>${l.t}</b></button>`).join('')}</div><p class="muted" style="margin:10px 0 0;font-size:13px;text-align:center">${logSel?esc(logSel):'Toca un logro para ver cómo se consigue.'}</p>
     ${(()=>{const me=meId();const ok=myLogros().filter(l=>l.ok);const sel=(S.players[me]?.showL||[]).filter(t=>ok.some(l=>l.t===t));
-      return`<div class="pinbox"><div class="pinh"><b>💎 Logros en tu carta</b><span>${sel.length}/3</span></div><p class="muted">Elige hasta 3 logros conseguidos para lucirlos en tu carta. Todos los verán en Jugadores.</p>
-      ${ok.length?`<div class="pins">${ok.map(l=>`<button type="button" class="pin ${sel.includes(l.t)?'on':''}" data-act="logpin" data-t="${esc(l.t)}" aria-pressed="${sel.includes(l.t)}"><i>${l.ic}</i><span>${esc(l.t)}</span></button>`).join('')}</div>`:'<p class="muted" style="margin:6px 0 0">Aún no tienes logros. ¡A por ellos!</p>'}
+      return`<div class="pinbox"><div class="pinh"><b>Logros en tu carta</b><span>${sel.length}/3</span></div><p class="muted">Elige hasta 3 logros conseguidos para lucirlos en tu carta. Todos los verán en Jugadores.</p>
+      ${ok.length?`<div class="pins">${ok.map(l=>`<button type="button" class="pin ${sel.includes(l.t)?'on':''}" data-act="logpin" data-t="${esc(l.t)}" aria-pressed="${sel.includes(l.t)}"><i>${logIcon(l.t)}</i><span>${esc(l.t)}</span></button>`).join('')}</div>`:'<p class="muted" style="margin:6px 0 0">Aún no tienes logros. ¡A por ellos!</p>'}
       ${me&&S.players[me]?`<div class="pinprev">${futCard({...compute().st[me],tr:''},false,{bare:1})}</div>`:''}</div>`})()}<button class="sm" data-act="logopen" style="width:100%;margin-top:10px">${logOpen?'Ver menos':'Ver todos ('+LOGROS.length+')'}</button></div>
   <div class="card"><ul class="set">
     <li><div><b>Avisos${nNew?` <span class="nbadge">${nNew>9?'9+':nNew}</span>`:''}</b><span class="muted">Lo que ha pasado en la liga y te afecta</span></div><button class="sm" data-act="avopen" aria-expanded="${avOpen}">${avOpen?'Cerrar':'Ver'}</button></li>
