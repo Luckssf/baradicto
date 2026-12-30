@@ -723,6 +723,16 @@ tbody tr:nth-child(3) .pos{background:radial-gradient(circle at 35% 30%,#ffd9b8,
 .badge i.psb::after{content:"";position:absolute;inset:2px;clip-path:polygon(50% 0,100% 24%,100% 76%,50% 100%,0 76%,0 24%);background:linear-gradient(160deg,#1d1438,#2c1f5c)}
 .badge i.psb .lgi{position:relative;z-index:1;width:20px;height:20px;--psbg:#241a4a}
 html{background:#07050e}@media (max-width:1023px){.chatv{bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}}
+
+.pfi{margin:4px 0 6px;padding:14px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);text-align:left}
+.pfih{display:flex;justify-content:space-between;align-items:center;gap:8px}.pfih b{font:800 17px/1 "Barlow Condensed",sans-serif;letter-spacing:.6px;text-transform:uppercase;color:#f6d77a}
+.ichips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ich{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:12px;background:linear-gradient(160deg,rgba(122,92,240,.25),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.12);font-size:13.5px;color:var(--ink)}
+.ich b{font:800 16px/1 "Barlow Condensed",sans-serif;color:#f6d77a}.ich .lgi{width:17px;height:17px;color:#f6d77a}
+.ich.ichp{background:linear-gradient(160deg,#fff3c4,#e2b13c 55%,#a5761a);color:#160d00;border-color:transparent}.ich.ichp b{color:#160d00}
+.ifl{display:block;margin:12px 0 6px;font:800 13px/1 "Barlow Condensed",sans-serif;letter-spacing:.8px;text-transform:uppercase;color:#cfc6ee}
+.ifg{display:flex;flex-wrap:wrap;gap:8px}.ifg .chip{min-width:0;min-height:42px;padding:6px 14px}
+.ifrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pfi.edit input{width:100%}
 </style>
 </head>
 <body>
@@ -1268,7 +1278,7 @@ function vPlayer(x,st,pairs,infos){
   return`<div class="plg"><div class="plL"><button data-act="back" class="sm" style="margin-bottom:10px">← Plantilla</button>${futCard({...x,tr:trend(x.id,infos)},true)}<p class="muted" style="text-align:center;margin:8px 0 0;font-size:13px">PJ partidos · GOL goles · MVP · ASI asistencias · VIC victorias · MUE muertazos</p>
   ${S.players[x.id]?.uid&&S.players[x.id].uid===myUid?`<div class="row" style="justify-content:center;margin-top:12px"><label class="photo-btn" for="photoIn">${photoOf(x.id)?'Cambiar mi foto':'Poner mi foto'}<input type="file" id="photoIn" accept="image/*"></label>${photoOf(x.id)?`<button class="sm" data-act="nophoto">Quitar foto</button>`:''}</div>`:isAdmin()&&S.players[x.id]?`<div class="row" style="justify-content:center;margin-top:12px"><label class="photo-btn" for="photoInO">${photoOf(x.id)?'Cambiar su foto':'Poner su foto'}<input type="file" id="photoInO" data-pid="${esc(x.id)}" accept="image/*"></label>${photoOf(x.id)?`<button class="sm" data-act="nophotoO" data-pid="${esc(x.id)}">Quitar su foto</button>`:''}</div>`:''}
   ${isAdmin()&&S.players[x.id]&&x.id!==meId()?`<div class="row" style="justify-content:center;margin-top:12px"><button class="sm danger" data-act="kick" data-pid="${esc(x.id)}">Borrar jugador del grupo</button></div>`:''}</div>
-  <div class="plR"><div class="card" style="margin-top:14px"><h2>${esc(x.name)}</h2><div class="grid2"><div><div class="muted">Media</div><b style="font-size:26px">${fmtAvg(x.avg)}</b></div><div><div class="muted">Récord</div><b style="font-size:26px">${x.w}-${x.d}-${x.l}</b></div><div><div class="muted">Asistencias</div><b style="font-size:26px">${x.a}</b></div><div><div class="muted">Muertazos</div><b style="font-size:26px">${x.muerto}</b></div></div>
+  <div class="plR"><div class="card" style="margin-top:14px"><h2>${esc(x.name)}</h2>${infoChips(S.players[x.id]?.info)}<div class="grid2"><div><div class="muted">Media</div><b style="font-size:26px">${fmtAvg(x.avg)}</b></div><div><div class="muted">Récord</div><b style="font-size:26px">${x.w}-${x.d}-${x.l}</b></div><div><div class="muted">Asistencias</div><b style="font-size:26px">${x.a}</b></div><div><div class="muted">Muertazos</div><b style="font-size:26px">${x.muerto}</b></div></div>
   ${noteChart(x.id,infos)}
   <h3>Últimos partidos</h3><div>${fm||'<span class="muted">Sin partidos aún</span>'}</div>
   <h3>Rivalidades</h3><p>${rv.socio?`Mejor socio: <b>${esc(nm(rv.socio.id))}</b> (ganáis el ${Math.round(rv.socio.r*100)}% juntos)`:'<span class="muted">Mejor socio: hace falta jugar más juntos.</span>'}<br>${rv.bestia?`Bestia negra: <b>${esc(nm(rv.bestia.id))}</b> (le ganas el ${Math.round(rv.bestia.r*100)}%)`:'<span class="muted">Bestia negra: aún no hay.</span>'}</p>
@@ -1412,6 +1422,13 @@ function vAvisos(){
   return`<button data-act="profile" class="sm" style="margin-bottom:10px">← Volver</button><div class="card"><h2>Avisos</h2><ul class="list">${ns.map(n=>`<li class="nt ${n.isNew?'new':''}" ${n.mid&&S.matches[n.mid]?`data-act="open" data-m="${esc(n.mid)}"`:''}><i>${NT[n.type][0]}</i><span style="flex:1">${esc(n.text)}</span><time class="muted">${ago(n.ts)}</time></li>`).join('')}</ul>
   <p class="muted" style="margin-top:10px">Aquí se guardan todos los avisos de la liga. Si activas los avisos, también te llegan al móvil aunque tengas la app cerrada.</p></div>`;
 }
+let infoEd=false,IFD=null;
+const POS=[['POR','Portero'],['DEF','Defensa'],['MED','Medio'],['DEL','Delantero']],FOOT=[['D','Diestro'],['Z','Zurdo'],['A','Ambidiestro']];
+function infoChips(i){if(!i)return'';const c=[];const ps=POS.find(x=>x[0]===i.pos),ft=FOOT.find(x=>x[0]===i.foot);
+  if(ps)c.push(`<span class="ich ichp"><b>${ps[0]}</b>${ps[1]}</span>`);if(ft)c.push(`<span class="ich"><svg viewBox="0 0 24 24" class="lgi"><path d="M3.5 15.5c0-1.5 1-2 2.5-2h3.5l2-6.5 2.5 1-1 4 5.5 1.5c1.5.4 2 1.5 2 2.8v.7H3.5z"/></svg>${ft[1]}</span>`);
+  if(i.num)c.push(`<span class="ich"><b>#${esc(i.num)}</b>Dorsal</span>`);if(i.h)c.push(`<span class="ich"><b>${esc((i.h/100).toFixed(2).replace('.',','))} m</b>Altura</span>`);
+  if(i.fav)c.push(`<span class="ich"><svg viewBox="0 0 24 24" class="lgi"><path d="M12 3l7 3v5.5c0 4.5-3 7.6-7 9.5-4-1.9-7-5-7-9.5V6z"/></svg>${esc(i.fav)}</span>`);
+  return c.length?`<div class="ichips">${c.join('')}</div>`:''}
 function vPerfil(){
   const me=meId();const I=window.Shim?.info?.()||{};const p=me?S.players[me]:null;const ph=me&&photoOf(me);
   const push={granted:['Activadas','Te llegan al móvil aunque tengas la app cerrada.',''],default:['Desactivadas','Actívalas para enterarte de partidos y votaciones.','<button class="sm pri" data-act="pushon">Activar</button>'],denied:['Bloqueadas','Las bloqueaste en el móvil: actívalas en los ajustes del navegador para esta web.',''],ios:['Falta un paso','En iPhone: Compartir → «Añadir a pantalla de inicio» y abre Baradicto desde el icono.',''],none:['No disponibles','Este navegador no permite notificaciones.','']}[I.push||'none'];
@@ -1422,6 +1439,14 @@ function vPerfil(){
     ${editName?`<form id="fName" class="row" style="justify-content:center;margin:6px 0 10px"><input id="nameIn" maxlength="24" value="${esc(p?.name||'')}" style="flex:0 1 220px" aria-label="Tu nombre"><button class="pri">Guardar</button><button type="button" class="sm" data-act="canceln">Cancelar</button></form>`
       :`<h2 class="nmrow">${esc(p?.name||'')}<button class="pen" data-act="editname" aria-label="Cambiar mi nombre">${pencil}</button></h2>`}
     <p class="muted" style="margin:0 0 14px">${esc(I.email||'')}${isAdmin()?' · Administrador':''}</p>
+    ${(()=>{const inf=p?.info||{};if(!me)return'';
+      if(!infoEd)return`<div class="pfi"><div class="pfih"><b>Mi ficha de jugador</b><button class="sm" data-act="infoedit">${Object.keys(inf).length?'Editar':'Rellenar'}</button></div>${infoChips(inf)||'<p class="muted" style="margin:6px 0 0;font-size:13px">Pon tu posición, tu pierna buena, tu dorsal… Saldrá en tu ficha para que todos lo vean.</p>'}</div>`;
+      const d=IFD||(IFD={...inf});const grp=(k,arr)=>`<div class="ifg">${arr.map(([v,t])=>`<button type="button" class="chip ${d[k]===v?'on':''}" data-act="infoset" data-k="${k}" data-v="${v}"><b>${t}</b></button>`).join('')}</div>`;
+      return`<form id="fInfo" class="pfi edit"><div class="pfih"><b>Mi ficha de jugador</b></div>
+        <span class="ifl">Posición</span>${grp('pos',POS)}<span class="ifl">Pierna buena</span>${grp('foot',FOOT)}
+        <div class="ifrow"><label><span class="ifl">Dorsal</span><input id="iNum" type="number" min="1" max="99" inputmode="numeric" value="${esc(d.num||'')}" placeholder="7"></label><label><span class="ifl">Altura (cm)</span><input id="iH" type="number" min="120" max="220" inputmode="numeric" value="${esc(d.h||'')}" placeholder="178"></label></div>
+        <label><span class="ifl">Equipo favorito</span><input id="iFav" maxlength="24" value="${esc(d.fav||'')}" placeholder="Osasuna"></label>
+        <div class="row" style="justify-content:center;margin-top:12px"><button class="pri">Guardar</button><button type="button" class="sm" data-act="infocancel">Cancelar</button></div></form>`})()}
     </div>
   <div class="card"><h3 style="margin:0 0 2px">Mis logros</h3><p class="muted" style="margin:0">${(()=>{const n=myLogros().filter(l=>l.ok).length;return n+' de '+LOGROS.length+' conseguidos'})()}</p>
     <div class="logros">${(()=>{const L=myLogros().sort((x,y)=>y.ok-x.ok);return logOpen?L:L.slice(0,4)})().map(l=>`<button type="button" class="logro ${l.ok?'ok':''}" data-act="logro" data-t="${esc(l.t)}" aria-label="${esc(l.t)}: ${esc(l.ok?'conseguido, '+l.got:'pendiente, '+l.need)}"><i>${logIcon(l.t)}${l.ok?'':'<u><svg viewBox="0 0 24 24" class="lgi"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></u>'}</i><b>${l.t}</b></button>`).join('')}</div><p class="muted" style="margin:10px 0 0;font-size:13px;text-align:center">${logSel?esc(logSel):'Toca un logro para ver cómo se consigue.'}</p>
@@ -1663,6 +1688,9 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,mid=b.dataset.m,pid=b.dataset.pid;
   if(act==='online'){const ids=ONLINE.length?ONLINE:[meId()].filter(Boolean);const d=document.createElement('div');d.id='msheet';d.innerHTML=`<div class="sheet" role="dialog" aria-label="En línea"><h4 style="margin-top:0"><span class="ondot"></span> En línea ahora · ${ids.length}</h4><ul class="plist">${ids.map(id=>`<li><span class="mini">${photoOf(id)?`<img src="${esc(photoOf(id))}" alt="">`:esc(ini(nm(id)))}</span><b>${esc(nm(id))}${id===meId()?' (tú)':''}</b></li>`).join('')}</ul><button type="button" class="sm" data-act="closesheet" style="width:100%;margin-top:10px">Cerrar</button></div>`;d.addEventListener('click',e=>{if(e.target===d)d.remove()});document.body.appendChild(d);return}
   if(act==='grupo'){tab='grupo';openMatch=null;openPlayer=null;document.body.scrollTo(0,0);return render()}
+  if(act==='infoedit'){infoEd=true;IFD=null;return render()}
+  if(act==='infocancel'){infoEd=false;IFD=null;return render()}
+  if(act==='infoset'){if(!IFD)IFD={};const k=b.dataset.k,v=b.dataset.v;const keep={num:$('#iNum')?.value,h:$('#iH')?.value,fav:$('#iFav')?.value};Object.assign(IFD,keep);IFD[k]=IFD[k]===v?'':v;return render()}
   if(act==='editname'){editName=true;render();setTimeout(()=>$('#nameIn')?.focus(),50);return}
   if(act==='canceln'){editName=false;return render()}
   if(act==='avopen'){avOpen=!avOpen;render();if(avOpen&&notifs().some(n=>n.isNew)&&myUid)await w(()=>db.doc('data/users/'+myUid+'/notif').set({seen:Date.now()}));return}
@@ -1795,6 +1823,9 @@ document.addEventListener('input',e=>{const t=e.target;
   if(t.dataset.r&&rDraft[t.dataset.m])rDraft[t.dataset.m][t.dataset.r]=Math.max(0,+t.value||0);
 });
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
+  if(f.id==='fInfo'){const me=meId();if(!me)return;const d={...(IFD||{})};const n=parseInt($('#iNum').value,10),h=parseInt($('#iH').value,10);
+    d.num=n>=1&&n<=99?n:'';d.h=h>=120&&h<=220?h:'';d.fav=$('#iFav').value.trim().slice(0,24);const info={};for(const k of ['pos','foot','num','h','fav'])if(d[k])info[k]=d[k];
+    infoEd=false;IFD=null;S.players[me]={...S.players[me],info};render();return w(()=>db.doc('players/'+me).update({info}),'Ficha guardada')}
   if(f.id==='fName'){const me=meId();const n=$('#nameIn').value.trim();if(!me||!n)return;if(Object.entries(S.players).some(([id,p])=>id!==me&&p.name.toLowerCase()===n.toLowerCase()))return toast('Ese nombre ya lo tiene otro');
     $('#nameIn').blur();editName=false;if(await w(()=>db.doc('players/'+me).update({name:n}),'Nombre guardado'))window.Shim?.rename?.(n);render();return}
   if(f.id==='fAddMe'){const n=$('#meName').value.trim();if(!n)return;if(!myUid)return toast('No se te puede identificar en esta vista');
