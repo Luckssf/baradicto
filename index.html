@@ -1178,7 +1178,7 @@ function vGrupo(){
   const gs=(window.Shim?.myGroups?.()||[{id:cur,name:window.GRP?.name||'Grupo',code:window.GRP?.code,owner:isAdmin(),cur:true}]).sort((a,b)=>b.cur-a.cur||a.name.localeCompare(b.name,'es'));
   gs.forEach(g=>{if(!g.cur)loadGPL(g.id)});
   const code=(window.GRP?.code||'').replace(/(\d{3})(\d{3})/,'$1 $2');
-  const row=(id,name,hasUid,seen,ph,canKick)=>{const isOn=on.has(id)&&gs.find(g=>g.cur);const st=id===me?'Tú':isOn?'En línea':!hasUid?'Sin cuenta':seen?'Activo · '+agoTxt(seen):'Aún sin conectar';
+  const row=(id,name,hasUid,seen,ph,canKick,isCur)=>{const isOn=isCur&&hasUid&&on.has(id);const st=id===me&&isCur?'Tú':isOn?'En línea':!hasUid?'Sin cuenta':seen?'Activo · '+agoTxt(seen):'Aún sin conectar';
     return`<li><span class="gpav">${ph?`<img src="${esc(ph)}" alt="">`:esc(ini(name))}${isOn?'<i class="ondot"></i>':''}</span><span class="gpn"><b>${esc(name)}</b><small class="${isOn||id===me?'on':''}">${esc(st)}</small></span>${canKick?`<button class="sm danger" data-act="kick" data-pid="${esc(id)}">Quitar</button>`:''}</li>`};
   const card=g=>{const open=!!GX[g.id];let ps,n;
     if(g.cur){ps=Object.entries(S.players).map(([id,x])=>({id,name:x.name,uid:x.uid,seen:x.seen,ph:photoOf(id)}));n=ps.length}else{const l=GPL[g.id];ps=(l||[]).map(x=>({id:x.id,name:x.name||'',uid:x.uid,seen:x.seen}));n=l?l.length:null}
@@ -1186,7 +1186,7 @@ function vGrupo(){
     return`<div class="grpc ${g.cur?'cur':''}"><div class="grph" ${g.cur?'':`data-act="grsw" data-g="${esc(g.id)}" role="button" tabindex="0" aria-label="Cambiar a ${esc(g.name)}"`}>
       <img src="icons/crest.png" alt=""><div class="grpt"><b>${esc(g.name)}</b><small>${n==null?'…':n+' jugadores'}${g.owner?' · Admin':''}</small>${g.cur?'<span class="here">Estás aquí</span>':'<span class="go">Toca para entrar</span>'}</div>
       <button type="button" class="grx ${open?'on':''}" data-act="grx" data-g="${esc(g.id)}" aria-expanded="${open}" aria-label="Ver jugadores">▾</button></div>
-      ${open?`<div class="grpl">${n==null?'<p class="muted">Cargando…</p>':`<ul>${ps.map(x=>row(x.id,x.name,x.uid,x.seen,x.ph,g.cur&&isAdmin()&&x.id!==me)).join('')}</ul>`}
+      ${open?`<div class="grpl">${n==null?'<p class="muted">Cargando…</p>':`<ul>${ps.map(x=>row(x.id,x.name,x.uid,x.seen,x.ph,g.cur&&isAdmin()&&x.id!==me,g.cur)).join('')}</ul>`}
         ${g.cur&&isAdmin()?`<form id="fAddP" class="row" style="margin-top:10px"><input id="pName" maxlength="24" placeholder="Añadir a alguien sin la app" autocomplete="off" style="flex:1 1 180px"><button class="pri">Añadir</button></form>`:''}</div>`:''}</div>`};
   return`<div class="card grps"><h2>Tus grupos</h2>${gs.map(card).join('')}
     <div class="grpb"><button data-act="groups">🔑 Unirme a un grupo</button><button data-act="groups">＋ Crear grupo</button></div></div>
