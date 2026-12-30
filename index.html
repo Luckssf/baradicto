@@ -13,8 +13,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Baradicto">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/bc-800.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Barlow Condensed";font-weight:600;font-style:normal;font-display:block;src:url(fonts/bc-600.woff2) format("woff2")}@font-face{font-family:"Barlow Condensed";font-weight:700;font-style:normal;font-display:block;src:url(fonts/bc-700.woff2) format("woff2")}@font-face{font-family:"Barlow Condensed";font-weight:800;font-style:normal;font-display:block;src:url(fonts/bc-800.woff2) format("woff2")}@font-face{font-family:"Barlow";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/b-400.woff2) format("woff2")}@font-face{font-family:"Barlow";font-weight:500;font-style:normal;font-display:swap;src:url(fonts/b-500.woff2) format("woff2")}@font-face{font-family:"Barlow";font-weight:600;font-style:normal;font-display:swap;src:url(fonts/b-600.woff2) format("woff2")}@font-face{font-family:"Barlow";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/b-700.woff2) format("woff2")}</style>
 <style>
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}*{touch-action:manipulation}input,textarea,select{font-size:16px!important}
 [hidden]{display:none!important}
@@ -450,7 +450,7 @@ body.in-chat #pushBar{display:none}
 #splash.out{opacity:0;pointer-events:none}
 #splash .spw{perspective:700px;width:42vw;max-width:190px}
 #splash img{width:100%;display:block;animation:spin 1.6s cubic-bezier(.45,.05,.55,.95) infinite;filter:drop-shadow(0 14px 22px rgba(0,0,0,.5));backface-visibility:visible}
-#splash b{font:800 46px/1 "Barlow Condensed",sans-serif;letter-spacing:.5px;text-transform:uppercase;background:linear-gradient(180deg,#fff3c4,#e2b13c 60%,#a5761a);-webkit-background-clip:text;background-clip:text;color:transparent;animation:pulse 1.6s ease-in-out infinite}
+#splash b{visibility:hidden}#splash b.ok{visibility:visible}#splash b{font:800 46px/1 "Barlow Condensed",sans-serif;letter-spacing:.5px;text-transform:uppercase;background:linear-gradient(180deg,#fff3c4,#e2b13c 60%,#a5761a);-webkit-background-clip:text;background-clip:text;color:transparent;animation:pulse 1.6s ease-in-out infinite}
 @keyframes spin{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
 @keyframes pulse{50%{opacity:.6}}
 @media (prefers-reduced-motion:reduce){#splash img{animation:pulse 1.6s ease-in-out infinite}}
@@ -558,7 +558,8 @@ tbody tr:nth-child(3) .pos{background:radial-gradient(circle at 35% 30%,#ffd9b8,
 </style>
 </head>
 <body>
-<div id="splash" role="status" aria-label="Cargando Baradicto"><div class="spw"><img src="icons/crest.png" alt=""></div><b>Baradicto</b></div>
+<div id="splash" role="status" aria-label="Cargando Baradicto"><div class="spw"><img src="icons/crest.png" alt=""></div><b id="spT">Baradicto</b></div>
+<script>(function(){var t=document.getElementById("spT"),ok=function(){t&&t.classList.add("ok")};try{document.fonts.load('800 46px "Barlow Condensed"').then(ok,ok)}catch(e){ok()}setTimeout(ok,1500)})()</script>
 <script>window.__sp0=Date.now();window.hideSplash=function(){var e=document.getElementById('splash');if(!e||e.dataset.out)return;e.dataset.out=1;setTimeout(function(){e.classList.add('out');setTimeout(function(){e.remove()},450)},Math.max(0,900-(Date.now()-window.__sp0)))};setTimeout(window.hideSplash,12000);</script>
 <header><div class="wrap"><img class="logo" src="icons/icon-192.png" alt=""><button class="grp" data-act="grupo" aria-label="Ver el grupo"><h1 id="liga">Baradicto</h1><span id="lsub">Tu grupo</span></button><div class="hright"><button class="onl" id="onBtn" data-act="online" aria-label="Gente en línea"><i></i><b id="onN">1</b></button><button class="me" id="meBtn" data-act="profile" aria-label="Mi perfil">·</button></div></div></header>
 <main class="wrap" id="main"><div class="card empty"><h2>Cargando la liga…</h2><p class="muted">Conectando con los datos del grupo.</p></div></main>
