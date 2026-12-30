@@ -961,6 +961,7 @@ function summaryCard(m){
   const jn=jornada(m);let h=`<div class="card"><h2>${jn?'Jornada '+jn:'La jornada'}</h2>`;
   if(info.n){h+=`<div class="grid2" style="margin-bottom:10px"><div class="badge"><i>★</i><div><b>MVP</b><div>${esc(info.mvp?nm(info.mvp):'—')}</div></div></div><div class="badge"><i style="background:#cfd6d1">☠</i><div><b>Muertazo</b><div>${esc(info.muerto?nm(info.muerto):'—')}</div></div></div></div>`}
   else h+=`<p class="muted">Cuando votéis saldrán las notas, el MVP y el muertazo.</p>`;
+  if(info.n)h+=`<button class="pri" data-act="revopen" data-m="${esc(m.id)}" style="width:100%;margin:4px 0 6px">✨ Ver resumen</button>`;
   if(info.n)h+=`<button class="gold" data-act="sharej" data-m="${esc(m.id)}" style="width:100%;margin:4px 0 6px">Compartir resumen de la jornada</button>`+idealPitch(m,info)+'<h3>Notas</h3>';
   h+=`<div class="scroll"><table><thead><tr><th>Jugador</th><th class="n">Nota</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(nm(r.p))}${r.p===info.mvp?' ★':r.p===info.muerto?' ☠':''}</td><td class="n"><b>${fmtAvg(r.avg)}</b></td></tr>`).join('')}</tbody></table></div>`;
   h+=`<h3>Crónica</h3>${m.chronicle?`<div class="chron">${esc(m.chronicle)}</div><div class="row" style="margin-top:10px"><button class="sm" data-act="ai" data-m="${esc(m.id)}" ${aiBusy?'disabled':''}>Reescribir</button></div>`:`<p class="muted">La IA os escribe la crónica del partido, en plan periódico deportivo y con pique.</p><button class="gold" data-act="ai" data-m="${esc(m.id)}" ${aiBusy?'disabled':''}>${aiBusy?'Escribiendo…':'Escribir crónica con IA'}</button>`}`;
@@ -1237,8 +1238,9 @@ function vGrupo(){
 let REV=null;const MUQ=['Hoy paga las cañas 🍺','Que alguien le explique dónde está la portería 🥅','Ha jugado con las botas al revés 👟','Se le ha visto más en el bar que en el campo 🍻','Mañana entrena a las 7 de la mañana ⏰','El balón le tiene miedo 😱'];
 function revKey(m){return'rev_'+(window.GRP?.id||'')+'_'+m.id}
 function checkReveal(){if(REV||$('#rev'))return;const ps=playedMatches();const m=ps[ps.length-1];if(!m||!revealed(m))return;
-  const info=compute().infos[m.id];if(!info||!info.mvp)return;if(m.playedAt&&Date.now()-(+m.playedAt)>7*864e5)return;
+  const info=compute().infos[m.id];if(!info||!info.mvp)return;if(m.playedAt&&Date.now()-(+m.playedAt)>7*864e5)return;if((+m.playedAt||0)<1798585200000)return; // desde el 30/12/2026: la J1 no salta sola
   try{if(localStorage.getItem(revKey(m)))return}catch(e){return}REV={m,step:0};showRev()}
+function openRev(mid){const m=S.matches[mid];if(!m||!revealed(m))return;REV={m,step:0};showRev()}
 function closeRev(){try{localStorage.setItem(revKey(REV.m),'1')}catch(e){}REV=null;const o=$('#rev');if(o){o.classList.add('out');setTimeout(()=>o.remove(),300)}}
 function showRev(){if(!REV)return;const{m,step}=REV,info=compute().infos[m.id],st=compute().st,jn=jornada(m);
   let o=$('#rev');if(!o){o=document.createElement('div');o.id='rev';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.appendChild(o)}
@@ -1466,6 +1468,7 @@ document.addEventListener('click',async e=>{
   if(act==='muopen'){const d=vDraft[mid];if(d){d.muOpen=!d.muOpen;render()}return}
   if(act==='mupick'){const d=vDraft[mid];if(d){d.muerto=b.dataset.pid;d.muOpen=false;render()}return}
   if(act==='closev'){const m=S.matches[mid];if(!m||!(isAdmin()||isOwner(m)))return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='¿Seguro? Toca otra vez para cerrar';return}return w(()=>db.doc('matches/'+mid).update({closed:true}),'Votación cerrada').then(()=>render())}
+  if(act==='revopen')return openRev(mid);
   if(act==='jor'){jorSel=b.dataset.k||'';return render()}
   if(act==='player'){tab='jugadores';openPlayer=pid;document.body.scrollTo(0,0);return render()}
   if(act==='per'){period=b.dataset.p;return render()}
