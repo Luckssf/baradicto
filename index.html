@@ -368,7 +368,7 @@ tr.lead .pos{color:var(--gold)}
 .rcount{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin:16px 0 6px;padding:14px;border-radius:18px;background:linear-gradient(160deg,rgba(53,208,127,.14),rgba(255,255,255,.03));border:1px solid rgba(53,208,127,.3)}
 .rbig{display:flex;flex-direction:column;align-items:center}.rbig b{font:800 46px/1 "Barlow Condensed",sans-serif;color:#35d07f}.rbig span{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:1px}
 .rmt{display:flex;justify-content:space-between;gap:8px;font-size:14px}.rmt b{color:#35d07f}.rmt small{color:var(--mute)}
-.rbar2{height:10px;border-radius:5px;background:rgba(255,255,255,.08);margin-top:8px;overflow:hidden}.rbar2 i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#13874a,#35d07f)}
+.rsub2{display:block;margin-top:6px;font-size:12.5px;color:var(--mute)}.rbar2{height:10px;border-radius:5px;background:rgba(255,255,255,.08);margin-top:8px;overflow:hidden}.rbar2 i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#13874a,#35d07f)}
 .rgrp{margin-top:14px}.rgh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.rgh span{font:800 15px/1 "Barlow Condensed",sans-serif;letter-spacing:.8px;text-transform:uppercase}.rgh b{font:800 15px/1 "Barlow Condensed",sans-serif;min-width:26px;height:24px;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.08)}
 .rgrp.yes .rgh span{color:#35d07f}.rgrp.maybe .rgh span{color:#f2d14b}.rgrp.no .rgh span{color:#ff5a5f}.rgrp.none .rgh span{color:var(--mute)}
 .rppl{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px 6px}
@@ -861,10 +861,10 @@ function rsvpBox(m,me){
   return`<div class="rsvp2">${o.map(([v,i,t])=>`<button data-act="rsvp" data-m="${esc(m.id)}" data-v="${v}" class="${v} ${r===v?'on':''}" aria-pressed="${r===v}"><i>${i}</i><b>${t}</b></button>`).join('')}</div>`;
 }
 function rsvpPanel(m){const ids=Object.keys(S.players);const by=v=>ids.filter(p=>(m.rsvp?.[p]||'')===v);const none=ids.filter(p=>!m.rsvp?.[p]);
-  const go=by('yes'),mb=by('maybe'),no=by('no'),goal=10,pct=Math.min(100,Math.round(go.length/goal*100));
+  const go=by('yes'),mb=by('maybe'),no=by('no');
   const av=p=>`<span class="rav">${photoOf(p)?`<img src="${esc(photoOf(p))}" alt="">`:esc(ini(nm(p)))}</span>`;
   const grp=(arr,t,cls,open)=>arr.length?`<div class="rgrp ${cls}"><div class="rgh"><span>${t}</span><b>${arr.length}</b></div><div class="rppl">${arr.map(p=>`<span class="rp">${av(p)}<small>${esc(nm(p))}</small></span>`).join('')}</div></div>`:'';
-  return`<div class="rcount"><div class="rbig"><b>${go.length}</b><span>van</span></div><div class="rmeter"><div class="rmt"><span>${go.length>=goal?'¡Hay partido! ⚽':`Faltan <b>${goal-go.length}</b> para el 5 contra 5`}</span><small>${go.length}/${goal}</small></div><div class="rbar2"><i style="width:${pct}%"></i></div></div></div>
+  return`<div class="rcount"><div class="rbig"><b>${go.length}</b><span>${go.length===1?'va':'van'}</span></div><div class="rmeter"><div class="rmt"><span>${go.length?(go.length===1?'Apuntado 1 jugador':'Apuntados <b>'+go.length+'</b> jugadores'):'Aún no se ha apuntado nadie'}</span></div><small class="rsub2">${[mb.length?mb.length+' en duda':'',no.length?no.length+' no van':'',none.length?none.length+' sin contestar':''].filter(Boolean).join(' · ')}</small></div></div>
   ${grp(go,'✓ Van','yes')}${grp(mb,'? En duda','maybe')}${grp(no,'✕ No van','no')}${grp(none,'… Sin contestar','none')}`}
 const isAdmin=()=>!!window.GRP?.isOwner;
 const isOwner=m=>!m.createdBy||m.createdBy===meId()||isAdmin();
@@ -945,7 +945,7 @@ function vMatch(m){
   const by=v=>Object.keys(m.rsvp||{}).filter(p=>m.rsvp[p]===v&&S.players[p]);
   let h=`<button data-act="back" class="sm" style="margin-bottom:10px">← Partidos</button><div class="card"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">${esc(fdate(m.date))}${m.time?' · '+esc(m.time):''}</h2><div class="muted">${esc(m.place||'Campo de siempre')}${m.createdBy?' · creado por '+esc(nm(m.createdBy)):''}</div></div>${played?`<span class="pill yes">Jugado</span>`:''}</div>`;
   if(!played){h+=`<div style="margin:14px 0 6px">${me?rsvpBox(m,me):''}</div>
-    ${isAdmin()?`<details id="admRsvp" style="margin:10px 0" ${admOpen?'open':''}><summary style="cursor:pointer;font-weight:600">Apuntar a otros (administrador)</summary><ul class="list">${Object.keys(S.players).filter(p=>p!==me).sort((a,b)=>nm(a).localeCompare(nm(b))).map(p=>`<li><span>${esc(nm(p))}${S.players[p].uid?'':' <span class="muted">(sin cuenta)</span>'}</span><span class="row" style="gap:6px">${[['yes','Va'],['maybe','Duda'],['no','No']].map(([v,t])=>`<button class="sm${m.rsvp?.[p]===v?' pri':''}" data-act="rsvpfor" data-m="${esc(m.id)}" data-pid="${esc(p)}" data-v="${v}">${t}</button>`).join('')}</span></li>`).join('')}</ul></details>`:''}
+    ${isOwner(m)?`<details id="admRsvp" style="margin:10px 0" ${admOpen?'open':''}><summary style="cursor:pointer;font-weight:600">Apuntar a otros</summary><ul class="list">${Object.keys(S.players).filter(p=>p!==me).sort((a,b)=>nm(a).localeCompare(nm(b))).map(p=>`<li><span>${esc(nm(p))}${S.players[p].uid?'':' <span class="muted">(sin cuenta)</span>'}</span><span class="row" style="gap:6px">${[['yes','Va'],['maybe','Duda'],['no','No']].map(([v,t])=>`<button class="sm${m.rsvp?.[p]===v?' pri':''}" data-act="rsvpfor" data-m="${esc(m.id)}" data-pid="${esc(p)}" data-v="${v}">${t}</button>`).join('')}</span></li>`).join('')}</ul></details>`:''}
     ${rsvpPanel(m)}`}
   h+='</div>';
   if(own&&editMatch===m.id)h+=editForm(m);
@@ -1538,7 +1538,7 @@ document.addEventListener('click',async e=>{
     if(await w(()=>db.doc('players/'+pid).update({uid:myUid}),'¡Hola, '+nm(pid)+'!')){claimOpen=false;feed(nm(pid)+' ha entrado en la liga')}return render()}
   if(act==='rsvp'){const me=need();if(!me)return;const m=S.matches[mid];const v=b.dataset.v;const was=m?.rsvp?.[me];
     if(await w(()=>db.doc('matches/'+mid).update({rsvp:{[me]:v}}))&&v!==was){feed(nm(me)+(v==='yes'?' se apunta':v==='no'?' no va':' está en duda')+' para el '+fdate(m.date),{type:'rsvp',mid,by:me});shortCheck(m,me,was,v,me)}return}
-  if(act==='rsvpfor'){const me=need();if(!me||!isAdmin())return;const m=S.matches[mid];const v=b.dataset.v;
+  if(act==='rsvpfor'){const me=need();const m=S.matches[mid];if(!me||!m||!isOwner(m))return;const v=b.dataset.v;
     const was=m?.rsvp?.[pid];if(await w(()=>db.doc('matches/'+mid).update({rsvp:{[pid]:v}}))&&v!==was&&!shortCheck(m,pid,was,v,me))feed(nm(me)+(v==='yes'?' apunta a ':v==='no'?' borra a ':' pone en duda a ')+nm(pid)+' para el '+fdate(m.date),{type:'rsvp',mid,by:me});return}
   if(act==='teams'){const me=need();if(!me)return;const m=S.matches[mid];if(!ownOk(m))return;const t=makeTeams(going(m).filter(p=>p!==m.ref),b.dataset.mode);
     if(await w(()=>db.doc('matches/'+mid).update({teams:{a:t.a,b:t.b},status:'teams'}),'Equipos hechos'))feed('Ya están los equipos del '+fdate(m.date)+(b.dataset.mode==='sorteo'?' (a sorteo)':' (equilibrados)')+'. ¡Mira en cuál te ha tocado!',{type:'teams',mid,by:me});return}
