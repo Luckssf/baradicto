@@ -665,6 +665,22 @@ tbody tr:nth-child(3) .pos{background:radial-gradient(circle at 35% 30%,#ffd9b8,
 }
 @media (min-width:1440px){.wrap{max-width:1320px}.cards{grid-template-columns:repeat(auto-fill,minmax(196px,1fr))!important}}
 .card.next::after{inset:auto;right:-40px;bottom:-40px;width:180px;height:180px;border-radius:50%;padding:0;background:none;-webkit-mask:none;mask:none;border:3px solid rgba(253,191,51,.25)}
+
+@media (min-width:1024px){
+ header{z-index:8!important}
+ .plg{display:grid;grid-template-columns:340px minmax(0,1fr);gap:32px;align-items:start}
+ .plL{position:sticky;top:100px}.plR>.card{margin-top:0!important}
+ .plR h3{margin-top:22px}
+ .nchart svg{max-height:240px;width:100%}
+ .lmideal{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));overflow:visible;margin:0;padding:8px 0 4px}
+ .lmideal>div{flex:none!important}
+ .chatv{left:264px!important;bottom:0!important}
+ .chatv .chatbg{padding-left:max(24px,calc((100% - 860px)/2))!important;padding-right:max(24px,calc((100% - 860px)/2))!important}
+ .chatv .cbar,.chatv .menbox,.chatv .stkbox,.chatv .recbar{width:100%;max-width:860px;margin-left:auto;margin-right:auto}
+ .chatv{background:radial-gradient(60% 50% at 50% 0%,rgba(107,79,240,.25),transparent 70%),#0e0a1f!important}
+ .chatv .cbar{padding:12px 16px 18px}
+}
+@media (min-width:1024px){.plR .grid2{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.plR .grid2>div{padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}.plR .grid2 b{font:800 32px/1.1 "Barlow Condensed",sans-serif!important;color:#f6d77a}}
 </style>
 </head>
 <body>
@@ -1140,17 +1156,17 @@ function vPlayer(x,st,pairs,infos){
   const b=badgesFor(x,st),rv=rivals(x.id,pairs),y=new Date().getFullYear();
   const yr=compute(m=>m.date.startsWith(String(y))).st[x.id];
   const fm=x.form.map(r=>`<span class="pill ${r==='w'?'yes':r==='l'?'no':''}">${r==='w'?'V':r==='l'?'D':'E'}</span>`).join(' ');
-  return`<button data-act="back" class="sm" style="margin-bottom:10px">← Plantilla</button>${futCard({...x,tr:trend(x.id,infos)},true)}<p class="muted" style="text-align:center;margin:8px 0 0;font-size:13px">PJ partidos · GOL goles · MVP · ASI asistencias · VIC victorias · MUE muertazos</p>
+  return`<div class="plg"><div class="plL"><button data-act="back" class="sm" style="margin-bottom:10px">← Plantilla</button>${futCard({...x,tr:trend(x.id,infos)},true)}<p class="muted" style="text-align:center;margin:8px 0 0;font-size:13px">PJ partidos · GOL goles · MVP · ASI asistencias · VIC victorias · MUE muertazos</p>
   ${S.players[x.id]?.uid&&S.players[x.id].uid===myUid?`<div class="row" style="justify-content:center;margin-top:12px"><label class="photo-btn" for="photoIn">${photoOf(x.id)?'Cambiar mi foto':'Poner mi foto'}<input type="file" id="photoIn" accept="image/*"></label>${photoOf(x.id)?`<button class="sm" data-act="nophoto">Quitar foto</button>`:''}</div>`:isAdmin()&&S.players[x.id]?`<div class="row" style="justify-content:center;margin-top:12px"><label class="photo-btn" for="photoInO">${photoOf(x.id)?'Cambiar su foto':'Poner su foto'}<input type="file" id="photoInO" data-pid="${esc(x.id)}" accept="image/*"></label>${photoOf(x.id)?`<button class="sm" data-act="nophotoO" data-pid="${esc(x.id)}">Quitar su foto</button>`:''}</div>`:''}
-  ${isAdmin()&&S.players[x.id]&&x.id!==meId()?`<div class="row" style="justify-content:center;margin-top:12px"><button class="sm danger" data-act="kick" data-pid="${esc(x.id)}">Borrar jugador del grupo</button></div>`:''}
-  <div class="card" style="margin-top:14px"><h2>${esc(x.name)}</h2><div class="grid2"><div><div class="muted">Media</div><b style="font-size:26px">${fmtAvg(x.avg)}</b></div><div><div class="muted">Récord</div><b style="font-size:26px">${x.w}-${x.d}-${x.l}</b></div><div><div class="muted">Asistencias</div><b style="font-size:26px">${x.a}</b></div><div><div class="muted">Muertazos</div><b style="font-size:26px">${x.muerto}</b></div></div>
+  ${isAdmin()&&S.players[x.id]&&x.id!==meId()?`<div class="row" style="justify-content:center;margin-top:12px"><button class="sm danger" data-act="kick" data-pid="${esc(x.id)}">Borrar jugador del grupo</button></div>`:''}</div>
+  <div class="plR"><div class="card" style="margin-top:14px"><h2>${esc(x.name)}</h2><div class="grid2"><div><div class="muted">Media</div><b style="font-size:26px">${fmtAvg(x.avg)}</b></div><div><div class="muted">Récord</div><b style="font-size:26px">${x.w}-${x.d}-${x.l}</b></div><div><div class="muted">Asistencias</div><b style="font-size:26px">${x.a}</b></div><div><div class="muted">Muertazos</div><b style="font-size:26px">${x.muerto}</b></div></div>
   ${noteChart(x.id,infos)}
   <h3>Últimos partidos</h3><div>${fm||'<span class="muted">Sin partidos aún</span>'}</div>
   <h3>Rivalidades</h3><p>${rv.socio?`Mejor socio: <b>${esc(nm(rv.socio.id))}</b> (ganáis el ${Math.round(rv.socio.r*100)}% juntos)`:'<span class="muted">Mejor socio: hace falta jugar más juntos.</span>'}<br>${rv.bestia?`Bestia negra: <b>${esc(nm(rv.bestia.id))}</b> (le ganas el ${Math.round(rv.bestia.r*100)}%)`:'<span class="muted">Bestia negra: aún no hay.</span>'}</p>
   ${h2h(x,st,pairs)}
   <h3>Logros</h3>${b.length?`<div class="badges">${b.map(a=>`<div class="badge"><i>${esc(a[0])}</i><div><b>${esc(a[1])}</b><div class="muted">${esc(a[2])}</div></div></div>`).join('')}</div>`:'<p class="muted">Ninguno todavía.</p>'}
   <h3>Su ${y}</h3><p>${yr&&yr.pj?`${yr.pj} partidos, ${yr.g} goles, ${yr.a} asistencias, ${yr.mvp} veces MVP y ${yr.muerto} muertazos. Gana el ${Math.round(yr.w/yr.pj*100)}% de las veces.${x.best?` Su mejor nota: ${x.best.v.toFixed(1)} el ${esc(fdate(x.best.date))}.`:''}`:'<span class="muted">Sin partidos este año.</span>'}</p>
-  ${S.players[x.id]?.uid?'<div class="actv on"><b>✓ Jugador activado</b><span>Ya ha entrado en la app con su cuenta.</span></div>':'<div class="actv"><b>Sin activar</b><span>Su carta está creada, pero todavía no ha entrado en la app.</span></div>'}</div>`;
+  ${S.players[x.id]?.uid?'<div class="actv on"><b>✓ Jugador activado</b><span>Ya ha entrado en la app con su cuenta.</span></div>':'<div class="actv"><b>Sin activar</b><span>Su carta está creada, pero todavía no ha entrado en la app.</span></div>'}</div></div></div>`;
 }
 
 function noteChart(id,infos){
