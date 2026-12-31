@@ -2468,7 +2468,7 @@ document.addEventListener('click',async e=>{
   if(act==='cityx'){cityEd=false;return render()}
   if(act==='aurasel'){const me=meId();if(!me)return;S.players[me]={...S.players[me],auraSel:b.dataset.k};render();return void await w(()=>db.doc('players/'+me).update({auraSel:b.dataset.k}),'Aura cambiada')}
   if(act==='monopen'){const me=meId();if(!me)return;closeSheet();const d=document.createElement('div');d.id='msheet';d.innerHTML=`<div class="sheet avsheet" role="dialog" aria-label="Editar mi monigote"><div id="avBody">${avEditor(me)}</div><button type="button" class="pri" data-act="closesheet" style="width:100%;margin-top:12px">Listo</button></div>`;d.addEventListener('click',e=>{if(e.target===d)d.remove()});document.body.appendChild(d);return}
-  if(act==='avset'){const me=meId();if(!me)return;const av={...avOf(me),[b.dataset.k]:b.dataset.v};S.players[me]={...S.players[me],avatar:av};const ab=$('#avBody');if(ab)ab.innerHTML=avEditor(me);render();return void await w(()=>db.doc('players/'+me).update({avatar:av}))}
+  if(act==='avset'){const me=meId();if(!me)return;const av={...avOf(me),[b.dataset.k]:b.dataset.v};S.players[me]={...S.players[me],avatar:av};const ab=$('#avBody');if(ab)ab.innerHTML=avEditor(me);render();window.Shim?.avatarAll?.(av);return void await w(()=>db.doc('players/'+me).update({avatar:av}))}
   if(act==='penopen')return penOpen();if(act==='pentab'){penTab=b.dataset.t;return penLadder()}if(act==='penx')return penClose();if(act==='penback')return penLadder();if(act==='penplay')return penPlay(b.dataset.pid);
   if(act==='feedmore'){feedN=1e9;return render()}
   if(act==='feedless'){feedN=5;return render()}

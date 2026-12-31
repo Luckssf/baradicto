@@ -201,6 +201,7 @@ function pushState(){if(!('serviceWorker' in navigator)||!CFG.vapid)return'none'
 window.geoCity=async q=>{if(!q)return null;try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=es&format=json&name='+encodeURIComponent(q));const j=await r.json();const x=j.results&&j.results[0];return x?{city:x.name+(x.admin1&&x.admin1!==x.name?', '+x.admin1:''),lat:+x.latitude.toFixed(4),lon:+x.longitude.toFixed(4)}:null}catch(e){return null}};
 let presCh=null;
 window.Shim={groups:()=>showGroups(),
+  avatarAll:async av=>{try{const uid=session?.user?.id;if(!uid)return;for(const g of groups){if(g.id===group?.id)continue;const{data}=await sb.from('docs').select('id').eq('group_id',g.id).eq('col','players').eq('data->>uid',uid);for(const r of data||[])await sb.rpc('doc_merge',{p_group:g.id,p_col:'players',p_id:r.id,p_patch:{avatar:av}})}}catch(e){}},
   myGroups:()=>groups.map(x=>({id:x.id,name:x.name,code:x.code,owner:!!x.is_owner,cur:x.id===group?.id})),
   switchGroup:id=>{if(!groups.some(x=>x.id===id))return;LS.set('grupo',id);location.reload()},
   groupPlayers:async gid=>{const{data,error}=await sb.from('docs').select('id,name:data->>name,uid:data->>uid,seen:data->>seen').eq('group_id',gid).eq('col','players');if(error)return null;return data||[]},
