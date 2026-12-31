@@ -1058,6 +1058,7 @@ button.gold .uii,.sptag .uii,.crk .uii,.pill .uii,.jbar .on .uii,.seg .on .uii,.
 .penhd .penxb{width:40px!important;height:40px!important;min-width:40px;max-width:40px;min-height:0!important;max-height:40px;aspect-ratio:1;padding:0!important;border-radius:50%!important;flex:0 0 40px;align-self:center;display:grid;place-items:center;line-height:1}
 
 .pnx{padding-top:calc(env(safe-area-inset-top,0px) + 10px)}.pensh{max-height:calc(100dvh - env(safe-area-inset-top,0px) - 10px)!important}
+.pentab.sub{margin-top:-4px}.pentab.sub button{min-height:34px;font-size:13px}.penwk{margin:-4px 0 10px;font-size:12.5px;color:#cfc6ee;text-align:center}.pglead{font-style:normal;font:800 10px/1 Barlow,sans-serif;text-transform:uppercase;padding:3px 6px;border-radius:6px;background:#e2b13c;color:#160d00;flex:none}
 </style>
 </head>
 <body>
@@ -1077,8 +1078,8 @@ function startApp(){
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const S={places:[],reads:{},players:{},matches:{},votes:{},chat:[],feed:[],liga:null,loaded:false,offline:false,seen:undefined};
-const NT={new_match:['+','Nuevo partido'],rsvp:['✓','Encuesta'],teams:['⇄','Equipos'],short:['!','Falta gente'],remind_day:['⏰','Recordatorio'],remind_hour:['⏰','En una hora'],vote_open:['✎','A votar'],vote10:['⏳','Quedan 10 min'],scores:['★','Puntuaciones'],milestone:['🏅','Logro']};
-const PREFS=[['chat','Mensajes del chat','Agrupados: si alguien escribe varios seguidos, suena una vez'],['mention','Cuando te mencionan','Cuando alguien escribe @'+'tu nombre en el chat'],['new_match','Partido nuevo',''],['rsvp','Encuesta','Cada vez que alguien dice si va o no'],['teams','Equipos hechos','Y en cuál te ha tocado'],['remind_day','Recordatorio el día antes','Si aún no has contestado'],['remind_hour','Una hora antes','Si vas al partido'],['short','Falta gente','Si alguien se baja y estás en duda'],['vote_open','Ya se puede votar',''],['vote10','Quedan 10 minutos para votar','Si aún no has votado'],['scores','Puntuaciones','MVP y muertazo'],['milestone','Tus logros','Logros nuevos y cuando tu carta sube a oro']];
+const NT={game:['⚽','Penaltis'],new_match:['+','Nuevo partido'],rsvp:['✓','Encuesta'],teams:['⇄','Equipos'],short:['!','Falta gente'],remind_day:['⏰','Recordatorio'],remind_hour:['⏰','En una hora'],vote_open:['✎','A votar'],vote10:['⏳','Quedan 10 min'],scores:['★','Puntuaciones'],milestone:['🏅','Logro']};
+const PREFS=[['chat','Mensajes del chat','Agrupados: si alguien escribe varios seguidos, suena una vez'],['mention','Cuando te mencionan','Cuando alguien escribe @'+'tu nombre en el chat'],['new_match','Partido nuevo',''],['rsvp','Encuesta','Cada vez que alguien dice si va o no'],['teams','Equipos hechos','Y en cuál te ha tocado'],['remind_day','Recordatorio el día antes','Si aún no has contestado'],['remind_hour','Una hora antes','Si vas al partido'],['short','Falta gente','Si alguien se baja y estás en duda'],['vote_open','Ya se puede votar',''],['vote10','Quedan 10 minutos para votar','Si aún no has votado'],['scores','Puntuaciones','MVP y muertazo'],['milestone','Tus logros','Logros nuevos y cuando tu carta sube a oro'],['game','Penaltis Baradicto','Récords y quién te adelanta en la tabla']];
 const forMe=(f,me)=>!f.to||(me&&f.to.includes(me));
 const bootTs=Date.now(),seenFeed=new Set();
 let db=null,usr=null,sampleApi=null,myUid=null,myName='';
@@ -1411,7 +1412,7 @@ function vInicio(){
   if(me){const pend=playedMatches().filter(m=>sideOf(m,me)&&!S.votes[m.id+'_'+me]&&!revealed(m));
     for(const m of pend)h+=`<div class="notice row" style="justify-content:space-between"><span>Te falta votar el partido del ${esc(fdate(m.date))}${m.playedAt?' · quedan '+cd(m):''}</span><button class="sm" data-act="open" data-m="${esc(m.id)}">Votar</button></div>`}
   h+=`<a class="igb" href="https://www.instagram.com/cf_baradicto/" target="_blank" rel="noopener"><span class="igi"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#fff" stroke="none"/></svg></span><span class="igt"><b>Síguenos en Instagram</b><small>@cf_baradicto</small></span><span class="iga">Seguir</span></a>`;
-  h+=`<div class="card"><h2>Muro de la liga</h2>${S.feed.some(f=>!f.to)?(()=>{const all=S.feed.filter(f=>!f.to).sort((x,y)=>(y.ts||0)-(x.ts||0)).slice(0,50),sh=all.slice(0,feedN);return`<ul class="list feed">${sh.map(f=>`<li><span>${esc(f.text)}</span><time>${ago(f.ts)}</time></li>`).join('')}</ul>${all.length>feedN?`<button class="sm" data-act="feedmore" style="width:100%;margin-top:8px">Ver todo (${all.length-feedN} más)</button>`:feedN>5?`<button class="sm" data-act="feedless" style="width:100%;margin-top:8px">Ver menos</button>`:''}`})():'<p class="muted">Aquí verás todo lo que pasa: quién se apunta, quién vota, quién marca.</p>'}</div>`;
+  h+=`<div class="card"><h2>Muro de la liga</h2>${S.feed.some(f=>!f.to&&f.type!=='game')?(()=>{const all=S.feed.filter(f=>!f.to&&f.type!=='game').sort((x,y)=>(y.ts||0)-(x.ts||0)).slice(0,50),sh=all.slice(0,feedN);return`<ul class="list feed">${sh.map(f=>`<li><span>${esc(f.text)}</span><time>${ago(f.ts)}</time></li>`).join('')}</ul>${all.length>feedN?`<button class="sm" data-act="feedmore" style="width:100%;margin-top:8px">Ver todo (${all.length-feedN} más)</button>`:feedN>5?`<button class="sm" data-act="feedless" style="width:100%;margin-top:8px">Ver menos</button>`:''}`})():'<p class="muted">Aquí verás todo lo que pasa: quién se apunta, quién vota, quién marca.</p>'}</div>`;
   return h+'</div></div>';
 }
 
@@ -1439,7 +1440,12 @@ const PT={bronze:{n:'Bronce',read:.12,reach:.15,hgt:.6,spd:.9,delay:.2,corner:.3
 const PIMG={};
 function penImg(id){if(PIMG[id]!==undefined)return PIMG[id];const src=photoOf(id);if(!src)return PIMG[id]=null;const im=new Image();im.onload=()=>{PIMG[id]=im};im.src=src;PIMG[id]=false;return false}
 function penTier(a){return a>=9?'icon':a>=7?'gold':a>=5?'silver':'bronze'}
-function penRivals(){const me=meId(),st=compute().st;return Object.keys(S.players).filter(id=>id!==me&&st[id]?.avg!=null).map(id=>({id,avg:st[id].avg,t:penTier(st[id].avg)})).sort((a,b)=>a.avg-b.avg)}
+function penRivals(){const me=meId(),st=compute().st;const base=Object.keys(S.players).filter(id=>id!==me&&st[id]?.avg!=null).map(id=>({id,avg:st[id].avg,t:penTier(st[id].avg)}));
+  const pr=penLoad();const seed=pr.run?.seed||1;let x=seed>>>0;const rnd=()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296};const TO=['bronze','silver','gold','icon'];const out=[];
+  for(const t of TO){const g=base.filter(r=>r.t===t).map(r=>({...r,k:rnd()})).sort((a,b)=>a.k-b.k);out.push(...g)}return out}
+function penRun(pr){if(!pr.run)pr.run={seed:(Math.random()*4e9)>>>0,at:0};return pr.run}
+function weekKey(d=new Date()){const day=(d.getDay()+6)%7,m=new Date(d.getFullYear(),d.getMonth(),d.getDate()-day);return m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0')+'-'+String(m.getDate()).padStart(2,'0')}
+function penWk(pr){const k=weekKey();if(!pr.wk||pr.wk.k!==k)pr.wk={k,goals:0,shots:0,best:0,wins:0};return pr.wk}
 function penKey(){return'pen_'+(window.GRP?.id||'')+'_'+(meId()||'')}
 function penLoad(){try{return JSON.parse(localStorage.getItem(penKey())||'{}')||{}}catch(e){return{}}}
 function penSave(o){try{localStorage.setItem(penKey(),JSON.stringify(o))}catch(e){}}
@@ -1449,18 +1455,21 @@ function penOpen(){penClose();const d=document.createElement('div');d.id='penOv'
   d.addEventListener('click',e=>{if(e.target===d)penClose()});document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add('on'));penLadder();penFetchRank()}
 function penClose(){if(PEN){PEN.stop=true;PEN=null}document.getElementById('penOv')?.remove()}
 async function penFetchRank(){try{const s=await db.collection('game').get();penRank=s.docs.map(d=>d.data()).filter(x=>S.players[x.pid]);if(!PEN)penLadder()}catch(e){}}
-function penLadder(){if(PEN){PEN.stop=true;PEN=null}const b=document.getElementById('penBody');if(!b)return;const me=meId(),rs=penRivals(),pr=penLoad(),beat=new Set(pr.beat||[]);
-  const next=rs.findIndex(r=>!beat.has(r.id));const done=rs.filter(r=>beat.has(r.id)).length;
-  const rank=(penRank||[]).slice().sort((a,b)=>(b.beat||0)-(a.beat||0)||(b.goals||0)-(a.goals||0)).slice(0,5);
-  const tabs=`<div class="pentab"><button type="button" class="${penTab==='r'?'on':''}" data-act="pentab" data-t="r">Rivales</button><button type="button" class="${penTab==='t'?'on':''}" data-act="pentab" data-t="t">Tabla</button></div>`;
-  if(penTab==='t'){const mine={pid:me,beat:(pr.beat||[]).length,goals:pr.goals||0,shots:pr.shots||0,wins:pr.wins||0,games:pr.games||0};const all=[...(penRank||[]).filter(x=>x.pid!==me),...(me&&(pr.games||0)?[mine]:[])].filter(x=>S.players[x.pid]).sort((a,b)=>(b.beat||0)-(a.beat||0)||(b.goals||0)-(a.goals||0));
-    b.innerHTML=tabs+(all.length?`<div class="pentb"><div class="pgh"><span>#</span><span>Jugador</span><span>Rivales</span><span>Goles</span><span>Acierto</span></div>${all.map((x,i)=>`<div class="pgr ${x.pid===me?'pgme':''} ${i===0?'pgtop':''}"><span class="pgp">${i+1}</span><span class="pgn"><img src="${avPreview(x.pid)}" alt=""><b>${esc(nm(x.pid))}</b></span><span>${x.beat||0}</span><span>${x.goals||0}</span><span>${x.shots?Math.round((x.goals||0)/x.shots*100)+'%':'–'}</span></div>`).join('')}</div><p class="muted" style="font-size:12.5px;margin:10px 0 0">Ordenada por rivales superados y, si hay empate, por goles.</p>`:'<p class="muted" style="margin:14px 0">Aún no ha jugado nadie. ¡Estrena tú la tabla!</p>');return}
-  b.innerHTML=tabs+`<p class="penint">Gana la tanda a cada rival de la liga y sube de nivel. Los bronces son fáciles, la plata aprieta, el oro para casi todo y el Icono es una pared.</p>
-   <div class="penprog"><b>${done}</b><span>de ${rs.length} rivales superados</span><i style="width:${rs.length?done/rs.length*100:0}%"></i></div>
+function penLadder(){if(PEN){PEN.stop=true;PEN=null}const b=document.getElementById('penBody');if(!b)return;const me=meId(),pr=penLoad();const run=penRun(pr);penSave(pr);const rs=penRivals();
+  const next=Math.min(run.at,rs.length-1);const done=run.at;const beat=new Set(rs.slice(0,run.at).map(r=>r.id));
+    const tabs=`<div class="pentab"><button type="button" class="${penTab==='r'?'on':''}" data-act="pentab" data-t="r">Rivales</button><button type="button" class="${penTab!=='r'?'on':''}" data-act="pentab" data-t="t">Tabla</button></div>`;
+  if(penTab==='t'||penTab==='h'){const wk=penWk(pr),cur=weekKey();const mine={pid:me,best:pr.bestRun||0,goals:pr.goals||0,shots:pr.shots||0,games:pr.games||0,wk};
+    const pool=[...(penRank||[]).filter(x=>x.pid!==me),...(me&&(pr.games||0)?[mine]:[])].filter(x=>S.players[x.pid]);const W=penTab==='t';
+    const rows=(W?pool.filter(x=>x.wk&&x.wk.k===cur&&x.wk.shots).map(x=>({pid:x.pid,best:x.wk.best||0,goals:x.wk.goals||0,shots:x.wk.shots||0})):pool.map(x=>({pid:x.pid,best:x.best||0,goals:x.goals||0,shots:x.shots||0}))).sort((a,b)=>b.best-a.best||b.goals-a.goals);
+    const mon=new Date(cur+'T12:00'),sun=new Date(mon.getTime()+6*864e5),f=d=>d.getDate()+' '+['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][d.getMonth()];
+    const sub=`<div class="pentab sub"><button type="button" class="${W?'on':''}" data-act="pentab" data-t="t">Esta semana</button><button type="button" class="${!W?'on':''}" data-act="pentab" data-t="h">Histórico</button></div>`;
+    b.innerHTML=tabs+sub+(W?`<p class="penwk">Semana del ${f(mon)} al ${f(sun)} · se reinicia el lunes</p>`:'')+(rows.length?`<div class="pentb"><div class="pgh"><span>#</span><span>Jugador</span><span>Récord</span><span>Goles</span><span>Acierto</span></div>${rows.map((x,i)=>`<div class="pgr ${x.pid===me?'pgme':''} ${i===0?'pgtop':''}"><span class="pgp">${i+1}</span><span class="pgn"><img src="${avPreview(x.pid)}" alt=""><b>${esc(nm(x.pid))}</b>${i===0?'<i class="pglead">'+(W?'Líder':'Récord')+'</i>':''}</span><span>${x.best}</span><span>${x.goals}</span><span>${x.shots?Math.round(x.goals/x.shots*100)+'%':'–'}</span></div>`).join('')}</div><p class="muted" style="font-size:12.5px;margin:10px 0 0">Récord: hasta qué rival has llegado sin caer. Si hay empate, manda quien más goles ha metido.</p>`:`<p class="muted" style="margin:14px 0">${W?'Esta semana aún no ha jugado nadie. ¡Estrena tú la tabla!':'Aún no ha jugado nadie.'}</p>`);return}
+  b.innerHTML=tabs+`<p class="penint">Gana a cada rival de la liga sin caer. Si uno te elimina, vuelves a empezar desde el primero y se reparten de nuevo los puestos y las habilidades. El jefe final siempre es el último.</p>
+   <div class="penprog"><b>${done}</b><span>de ${rs.length} en este intento · tu récord: ${pr.bestRun||0}</span><i style="width:${rs.length?done/rs.length*100:0}%"></i></div>
    ${!me?'<p class="muted">Entra con tu jugador para poder jugar.</p>':''}
    ${!rs.length?'<p class="muted">Aún no hay rivales con nota en el grupo.</p>':''}
-   <ol class="penlad">${rs.map((r,i)=>{const st=beat.has(r.id)?'ok':i===next?'go':i<next||next<0?'ok':'lock';const ph=photoOf(r.id);
-     return`<li class="pl ${st} t-${r.t}" data-rid="${esc(r.id)}"><span class="pln">${i+1}</span><span class="plav">${ph?`<img src="${esc(ph)}" alt="">`:esc(ini(nm(r.id)))}</span><span class="plm"><b>${esc(nm(r.id))}</b><small><i class="tch t-${r.t}">${PT[r.t].n}</i>${penPow(i,rs.length)?`<i class="tch pw">${i===rs.length-1?'Jefe final · ':''}${PWR[penPow(i,rs.length)].n}</i>`:''}${fmtAvg(r.avg)}${pr.best?.[r.id]!=null?' · tu mejor: '+pr.best[r.id]+'/5':''}</small></span>${st==='lock'?`<span class="plk"><svg viewBox="0 0 24 24" class="uii">${UIP.lock}</svg></span>`:me?`<button type="button" class="${st==='go'?'gold':'sm'}" data-act="penplay" data-pid="${esc(r.id)}">${st==='ok'?'Repetir':'Jugar'}</button>`:''}</li>`}).join('')}</ol>
+   <ol class="penlad">${rs.map((r,i)=>{const st=i<run.at?'ok':i===next?'go':'lock';const ph=photoOf(r.id);
+     return`<li class="pl ${st} t-${r.t}" data-rid="${esc(r.id)}"><span class="pln">${i+1}</span><span class="plav">${ph?`<img src="${esc(ph)}" alt="">`:esc(ini(nm(r.id)))}</span><span class="plm"><b>${esc(nm(r.id))}</b><small><i class="tch t-${r.t}">${PT[r.t].n}</i>${penPow(i,rs.length)?`<i class="tch pw">${i===rs.length-1?'Jefe final · ':''}${PWR[penPow(i,rs.length)].n}</i>`:''}${fmtAvg(r.avg)}</small></span>${st==='ok'?`<span class="plk"><svg viewBox="0 0 24 24" class="uii"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>`:st==='lock'?`<span class="plk"><svg viewBox="0 0 24 24" class="uii">${UIP.lock}</svg></span>`:me?`<button type="button" class="${st==='go'?'gold':'sm'}" data-act="penplay" data-pid="${esc(r.id)}">${st==='ok'?'Repetir':'Jugar'}</button>`:''}</li>`}).join('')}</ol>
 `}
 function penPlay(rid){if(PEN)PEN.stop=true;const me=meId();if(!me||!S.players[rid])return;const st=compute().st,r=st[rid],T=PT[penTier(r.avg)];const b=document.getElementById('penBody');if(!b)return;
   const mx={...(st[me]||{}),id:me,name:nm(me)},rx={...r,id:rid,name:nm(rid)};
@@ -1497,15 +1506,26 @@ function penShoot(){const P=PEN,T=P.T,u=P.u,v=P.v;let r;
   if(pwSave&&!cov.includes(sz))kz=sz;
   const[gu,gv]=r==='parada'?[u,Math.max(.08,Math.min(.95,v))]:PZ[kz];
   P.phase='fly';P.anim={t0:performance.now(),u,v,gu,gv,kz,r,cov};penMsg('...')}
-function penEnd(){const P=PEN;const g=P.shots.filter(s=>s.r==='gol').length,win=g>=P.T.need;const pr=penLoad();pr.best=pr.best||{};pr.best[P.rid]=Math.max(pr.best[P.rid]||0,g);
-  if(win){pr.beat=[...new Set([...(pr.beat||[]),P.rid])]}pr.goals=(pr.goals||0)+g;pr.shots=(pr.shots||0)+5;pr.games=(pr.games||0)+1;pr.wins=(pr.wins||0)+(win?1:0);penSave(pr);
-  try{db.doc('game/'+P.me).set({pid:P.me,beat:(pr.beat||[]).length,goals:pr.goals,shots:pr.shots,games:pr.games,wins:pr.wins,ts:Date.now()})}catch(e){}
-  const ft=document.getElementById('penFt');const rs=penRivals(),beat=new Set(pr.beat||[]),nx=rs.find(r=>!beat.has(r.id));
+async function penNotify(me,o){try{const s=await db.collection('game').get();const others=s.docs.map(d=>d.data()).filter(x=>x.pid!==me&&S.players[x.pid]);const cur=weekKey();
+  const post=(text,extra)=>db.collection('feed').doc().set({type:'game',text,by:me,ts:Date.now(),...(extra||{})}).catch(()=>{});const N=nm(me);
+  if(o.complete){post('🏆 '+N+' se ha pasado Penaltis Baradicto entero: ha tumbado a La Muralla.');return}
+  const oMax=Math.max(0,...others.map(x=>x.best||0));if(o.newBest>o.prevBest&&o.newBest>oMax&&o.newBest>=2&&others.length)post('👑 '+N+' ha batido el récord: ha llegado hasta el rival '+(o.newBest+1)+' sin caer. ¿Quién se atreve?');
+  const ow=others.filter(x=>x.wk&&x.wk.k===cur&&x.wk.shots).sort((a,b)=>(b.wk.best-a.wk.best)||(b.wk.goals-a.wk.goals));const L=ow[0];if(!L)return;
+  const beats=(a,b)=>a.best>b.best||(a.best===b.best&&a.goals>b.goals);if(beats(o.wk,L.wk)&&!beats(o.prevWk,L.wk)){post('⚽ '+N+' ha superado a '+nm(L.pid)+' en la tabla semanal de Penaltis: '+o.wk.goals+' goles. ¿Le respondes?');post('😤 '+N+' te ha quitado el primer puesto de la semana en Penaltis.',{to:[L.pid]})}}catch(e){}}
+function penEnd(){const P=PEN;const g=P.shots.filter(s=>s.r==='gol').length,win=g>=P.T.need;const pr=penLoad();const run=penRun(pr),wk=penWk(pr);const rs=penRivals();
+  const prevBest=pr.bestRun||0,prevWk={best:wk.best,goals:wk.goals};let complete=false,nx=null,fell=null;
+  if(win){run.at++;if(run.at>=rs.length){complete=true}else nx=rs[run.at]}else fell=run.at;
+  const reached=win?run.at:run.at;pr.bestRun=Math.max(prevBest,reached);wk.best=Math.max(wk.best,reached);wk.goals+=g;wk.shots+=5;wk.wins+=win?1:0;
+  pr.goals=(pr.goals||0)+g;pr.shots=(pr.shots||0)+5;pr.games=(pr.games||0)+1;pr.wins=(pr.wins||0)+(win?1:0);
+  if(!win||complete)pr.run={seed:(Math.random()*4e9)>>>0,at:0};penSave(pr);
+  try{db.doc('game/'+P.me).set({pid:P.me,best:pr.bestRun,goals:pr.goals,shots:pr.shots,games:pr.games,wins:pr.wins,wk,ts:Date.now()})}catch(e){}
+  penNotify(P.me,{prevBest,newBest:pr.bestRun,prevWk,wk,complete});
+  const ft=document.getElementById('penFt');
   const pw2=nx?penPow(rs.findIndex(r=>r.id===nx.id),rs.length):null,ph=photoOf(P.rid),nph=nx?photoOf(nx.id):null;
-  if(ft)ft.innerHTML=`<div class="pend ${win?'w':'l'}"><div class="pendh"><span class="pendav">${ph?`<img src="${esc(ph)}" alt="">`:esc(ini(nm(P.rid)))}${win?'<i class="stamp">SUPERADO</i>':''}</span><div><b>${win?'¡Has ganado a '+esc(nm(P.rid))+'!':esc(nm(P.rid))+' te ha ganado'}</b><span>${g} de 5 goles · necesitabas ${P.T.need}</span><div class="pendd">${P.shots.map(x=>`<i class="${x.r==='gol'?'g':'x'}"></i>`).join('')}</div></div></div>
+  if(ft)ft.innerHTML=`<div class="pend ${win?'w':'l'}"><div class="pendh"><span class="pendav">${ph?`<img src="${esc(ph)}" alt="">`:esc(ini(nm(P.rid)))}${win?'<i class="stamp">SUPERADO</i>':''}</span><div><b>${win?'¡Has ganado a '+esc(nm(P.rid))+'!':esc(nm(P.rid))+' te ha ganado'}</b><span>${g} de 5 goles · necesitabas ${P.T.need}${!win?' · has caído en el rival '+(fell+1)+'. Vuelta a empezar':''}</span><div class="pendd">${P.shots.map(x=>`<i class="${x.r==='gol'?'g':'x'}"></i>`).join('')}</div></div></div>
    ${win&&nx?`<div class="pnext"><small>Siguiente rival</small><div class="pnr"><span class="pendav sm t-${nx.t}">${nph?`<img src="${esc(nph)}" alt="">`:esc(ini(nm(nx.id)))}</span><div><b>${esc(nm(nx.id))}</b><span><i class="tch t-${nx.t}">${PT[nx.t].n}</i>${pw2?`<i class="tch pw">${PWR[pw2].n}</i>`:''}</span></div></div><button type="button" class="gold pbig" data-act="penplay" data-pid="${esc(nx.id)}">Siguiente rival ›</button></div>`:''}
-   ${win&&!nx?'<div class="pnext"><b class="penall">¡Has superado a toda la liga!</b></div>':''}
-   <div class="penbt"><button type="button" class="${win?'sm':'gold pbig'}" data-act="penplay" data-pid="${esc(P.rid)}">${win?'Repetir':'Reintentar'}</button><button type="button" class="sm" data-act="penback">Rivales</button></div></div>`}
+   ${complete?'<div class="pnext"><b class="penall">¡Has superado a toda la liga! Empiezas un intento nuevo.</b></div>':''}
+   <div class="penbt">${!win||complete?`<button type="button" class="gold pbig" data-act="penplay" data-pid="${esc(penRivals()[0]?.id||'')}">Empezar de nuevo</button>`:''}<button type="button" class="sm" data-act="penback">Rivales</button></div></div>`}
 function penLoop(P,now){if(!P||P.stop||PEN!==P||!document.getElementById('penCv'))return;try{penDraw(now)}catch(e){console.error(e)}requestAnimationFrame(t=>penLoop(P,t))}
 const SKINS=['#f6d7c3','#eec1a0','#e0ac85','#c68a62','#9c6644','#6b4128'];
 const HAIRC=['#1b1410','#3b2416','#6b4423','#a87b4f','#d9b26a','#a8441f','#b9b4ad'];
