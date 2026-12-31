@@ -876,6 +876,9 @@ html{background:#07050e}@media (max-width:1023px){.chatv{bottom:calc(74px + max(
 .rvrec p{margin:8px 0 0;font-size:12.5px;color:#d9d1f5}.rvrec p b{color:#f6d77a}
 @keyframes rvrecIn{to{opacity:1}}@keyframes rvrnIn{to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.rvrec,.rvrn span{animation:none;opacity:1;transform:none}}
+
+.seg button.on{background:linear-gradient(160deg,#fff3c4,#e2b13c 55%,#a5761a);color:#140c00;box-shadow:0 3px 10px rgba(212,166,42,.3)}
+.pill.done{border-color:rgba(246,215,122,.6);color:#f6d77a;background:rgba(226,177,60,.12)}
 </style>
 </head>
 <body>
@@ -1252,7 +1255,7 @@ function vPartidos(){
 function vMatch(m){
   const me=meId(),g=going(m),played=m.status==='played',own=isOwner(m);
   const by=v=>Object.keys(m.rsvp||{}).filter(p=>m.rsvp[p]===v&&S.players[p]);
-  let h=`<button data-act="back" class="sm" style="margin-bottom:10px">← Partidos</button><div class="card"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">${esc(fdate(m.date))}${m.time?' · '+esc(m.time):''}</h2><div class="muted">${esc(m.place||'Campo de siempre')}${m.createdBy?' · creado por '+esc(nm(m.createdBy)):''}</div></div>${played?`<span class="pill yes">Jugado</span>`:''}</div>`;
+  let h=`<button data-act="back" class="sm" style="margin-bottom:10px">← Partidos</button><div class="card"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">${esc(fdate(m.date))}${m.time?' · '+esc(m.time):''}</h2><div class="muted">${esc(m.place||'Campo de siempre')}${m.createdBy?' · creado por '+esc(nm(m.createdBy)):''}</div></div>${played?`<span class="pill done">Jugado</span>`:''}</div>`;
   if(!played){h+=`<div style="margin:14px 0 6px">${me?rsvpBox(m,me):''}</div>
     ${isOwner(m)?`<details id="admRsvp" style="margin:10px 0" ${admOpen?'open':''}><summary style="cursor:pointer;font-weight:600">Apuntar a otros</summary><ul class="list">${Object.keys(S.players).filter(p=>p!==me).sort((a,b)=>nm(a).localeCompare(nm(b))).map(p=>`<li><span>${esc(nm(p))}${S.players[p].uid?'':' <span class="muted">(sin cuenta)</span>'}</span><span class="row" style="gap:6px">${[['yes','Va'],['maybe','Duda'],['no','No']].map(([v,t])=>`<button class="sm${m.rsvp?.[p]===v?' pri':''}" data-act="rsvpfor" data-m="${esc(m.id)}" data-pid="${esc(p)}" data-v="${v}">${t}</button>`).join('')}</span></li>`).join('')}</ul></details>`:''}
     ${rsvpPanel(m)}`}
@@ -1270,8 +1273,8 @@ function vMatch(m){
   }
   h+='</div>';
   if(m.teams)h+=resultCard(m,played);
-  if(played)h+=voteCard(m,me)+summaryCard(m)+(me&&votesOf(m.id).some(v=>v.voter===me)?`<button class="myvb" data-act="myvote" data-m="${esc(m.id)}"><span>🗳️</span><b>¿Qué voté?</b><small>Mira las notas que pusiste</small></button>`:'');
-  h+=`<div class="row" style="justify-content:center;margin:8px 0 20px">${own?`<button class="sm" data-act="medit" data-m="${esc(m.id)}">Editar partido</button><button class="sm" data-act="del" data-m="${esc(m.id)}">Borrar partido</button>`:''}</div>`;
+  if(played)h+=voteCard(m,me)+summaryCard(m)+(me&&votesOf(m.id).some(v=>v.voter===me)?`<button class="myvb" data-act="myvote" data-m="${esc(m.id)}"><span><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#f6d77a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13h16v7H4z"/><path d="M8 13V5h8v8"/><path d="M10.5 9l1.3 1.3L14 8"/></svg></span><b>¿Qué voté?</b><small>Mira las notas que pusiste</small></button>`:'');
+  h+=`<div class="row" style="justify-content:center;margin:8px 0 20px">${own?`<button class="sm" data-act="medit" data-m="${esc(m.id)}">Editar partido</button><button class="sm danger" data-act="del" data-m="${esc(m.id)}">Borrar partido</button>`:''}</div>`;
   return h;
 }
 
@@ -1363,8 +1366,8 @@ function summaryCard(m){
   const jn=jornada(m);let h=`<div class="card"><h2>${jn?'Partido '+jn:'El partido'}</h2>`;
   if(info.n){h+=`<div class="grid2" style="margin-bottom:10px"><div class="badge"><i>★</i><div><b>MVP</b><div>${esc(info.mvp?nm(info.mvp):'—')}</div></div></div><div class="badge"><i style="background:#cfd6d1">☠</i><div><b>Muertazo</b><div>${esc(info.muerto?nm(info.muerto):'—')}</div></div></div></div>`}
   else h+=`<p class="muted">Cuando votéis saldrán las notas, el MVP y el muertazo.</p>`;
-  if(info.n)h+=`<button class="pri" data-act="revopen" data-m="${esc(m.id)}" style="width:100%;margin:4px 0 6px">✨ Ver resumen</button>`;
-  if(info.n)h+=`<button class="gold" data-act="sharej" data-m="${esc(m.id)}" style="width:100%;margin:4px 0 6px">Compartir resumen del partido</button>`+idealPitch(m,info)+'<h3>Notas</h3>';
+  if(info.n)h+=`<button class="gold" data-act="revopen" data-m="${esc(m.id)}" style="width:100%;margin:4px 0 6px">✨ Ver resumen</button>`;
+  if(info.n)h+=`<button class="pri" data-act="sharej" data-m="${esc(m.id)}" style="width:100%;margin:4px 0 6px">Compartir resumen del partido</button>`+idealPitch(m,info)+'<h3>Notas</h3>';
   h+=`<div class="scroll"><table><thead><tr><th>Jugador</th><th class="n">Nota</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(nm(r.p))}${r.p===info.mvp?' ★':r.p===info.muerto?' ☠':''}</td><td class="n"><b>${fmtAvg(r.avg)}</b></td></tr>`).join('')}</tbody></table></div>`;
   if(revealed(m)&&info&&info.mvp)h+=cronica(m,info);
   return h+'</div>';
@@ -1628,7 +1631,7 @@ function vPerfil(){
         <label><span class="ifl">Equipo favorito</span><input id="iFav" maxlength="24" value="${esc(d.fav||'')}" placeholder="Osasuna"></label>
         <div class="row" style="justify-content:center;margin-top:12px"><button class="pri">Guardar</button><button type="button" class="sm" data-act="infocancel">Cancelar</button></div></form>`})()}
     </div>
-  <div class="card"><h3 style="margin:0 0 2px">Mis logros</h3><p class="muted" style="margin:0">${(()=>{const n=myLogros().filter(l=>l.ok).length;return n+' de '+LOGROS.length+' conseguidos'})()}</p>
+  <div class="card"><h2 style="margin:0 0 2px">Mis logros</h2><p class="muted" style="margin:0">${(()=>{const n=myLogros().filter(l=>l.ok).length;return n+' de '+LOGROS.length+' conseguidos'})()}</p>
     <div class="logros">${(()=>{const L=myLogros().sort((x,y)=>y.ok-x.ok);return logOpen?L:L.slice(0,4)})().map(l=>`<button type="button" class="logro ${l.ok?'ok':''}" data-act="logro" data-t="${esc(l.t)}" aria-label="${esc(l.t)}: ${esc(l.ok?'conseguido, '+l.got:'pendiente, '+l.need)}"><i>${logIcon(l.t)}${l.ok?'':'<u><svg viewBox="0 0 24 24" class="lgi"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></u>'}</i><b>${l.t}</b></button>`).join('')}</div><p class="muted" style="margin:10px 0 0;font-size:13px;text-align:center">${logSel?esc(logSel):'Toca un logro para ver cómo se consigue.'}</p>
     <button class="sm" data-act="logopen" style="width:100%;margin-top:10px">${logOpen?'Ver menos':'Ver todos ('+LOGROS.length+')'}</button>
     ${(()=>{const me=meId();const ok=myLogros().filter(l=>l.ok);const sel=(S.players[me]?.showL||[]).filter(t=>ok.some(l=>l.t===t));
@@ -1640,7 +1643,7 @@ function vPerfil(){
     ${avOpen?`<li style="display:block">${(()=>{const ns=notifs().slice(0,40);return ns.length?`<ul class="list">${ns.map(n=>`<li class="nt ${n.isNew?'new':''}" ${n.mid&&S.matches[n.mid]?`data-act="open" data-m="${esc(n.mid)}"`:''}><i>${NT[n.type][0]}</i><span style="flex:1">${esc(n.text)}</span><time class="muted">${ago(n.ts)}</time></li>`).join('')}</ul>`:'<p class="muted" style="margin:0">Todavía no hay avisos.</p>'})()}</li>`:''}
     <li><div><b>Notificaciones</b><span class="muted">${push[0]} · ${push[1]}</span></div><span class="row" style="flex-wrap:nowrap;gap:6px">${push[2]}<button class="sm" data-act="prefs" aria-expanded="${prefsOpen}">${prefsOpen?'Cerrar':'Editar'}</button></span></li></ul>
     ${prefsOpen?`<ul class="set" style="margin-top:6px">${PREFS.map(([k,t,sub])=>`<li><div><b>${t}</b>${sub?`<span class="muted">${esc(sub)}</span>`:''}</div><label class="sw"><input type="checkbox" data-pref="${k}" ${(I.off||[]).includes(k)?'':'checked'} aria-label="${t}"><span></span></label></li>`).join('')}</ul>`:''}</div>
-  <div class="card"><h3 style="margin-top:0">Cuenta</h3><div class="row" style="justify-content:center"><button data-act="logout">Cerrar sesión</button>${isAdmin()?'':'<button data-act="leave">Salir del grupo</button>'}<button class="danger" data-act="delacct">Borrar mi cuenta</button></div><p class="muted" style="margin-bottom:0;text-align:center"><a href="privacy.html" style="color:inherit">Política de privacidad</a></p></div>`;
+  <div class="card"><h2>Cuenta</h2><div class="row" style="justify-content:center"><button data-act="logout">Cerrar sesión</button>${isAdmin()?'':'<button data-act="leave">Salir del grupo</button>'}<button class="danger" data-act="delacct">Borrar mi cuenta</button></div><p class="muted" style="margin-bottom:0;text-align:center"><a href="privacy.html" style="color:inherit">Política de privacidad</a></p></div>`;
 }
 let GX={},GPL={};
 const agoTxt=t=>{t=+t;if(!t)return'';const d=(Date.now()-t)/60000;if(d<2)return'Hace un momento';if(d<60)return'Hace '+Math.round(d)+' min';if(d<24*60)return'Hace '+Math.round(d/60)+' h';const days=Math.floor(d/1440);if(days===1)return'Ayer';if(days<30)return'Hace '+days+' días';return new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'short'})};
