@@ -1673,7 +1673,7 @@ function checkReveal(){if(REV||$('#rev'))return;const ps=playedMatches();const m
   const info=compute().infos[m.id];if(!info||!info.mvp)return;if(m.playedAt&&Date.now()-(+m.playedAt)>7*864e5)return;if((+m.playedAt||0)<1798585200000)return; // desde el 30/12/2026: la J1 no salta sola
   try{if(localStorage.getItem(revKey(m)))return}catch(e){return}REV={m,step:0};showRev()}
 function openRev(mid){const m=S.matches[mid];if(!m||!revealed(m))return;REV={m,step:0};showRev()}
-function revSteps(m,info){const me=meId();const all=[...(m.teams?.a||[]),...(m.teams?.b||[])];const s=['intro','mvp'];if(info.muerto)s.push('mu');s.push('all');if(me&&all.includes(me)&&info.avg[me]!=null)s.push('me');return s}
+function revSteps(m,info){const me=meId();const all=[...(m.teams?.a||[]),...(m.teams?.b||[])];const s=['intro','mvp'];if(info.muerto)s.push('mu');s.push('all');if(me&&all.includes(me)&&S.players[me])s.push('me');return s}
 function closeRev(){try{localStorage.setItem(revKey(REV.m),'1')}catch(e){}REV=null;const o=$('#rev');if(o){o.classList.add('out');setTimeout(()=>o.remove(),300)}}
 function showRev(){if(!REV)return;const{m,step}=REV,info=compute().infos[m.id],st=compute().st,jn=jornada(m);
   let o=$('#rev');if(!o){o=document.createElement('div');o.id='rev';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.appendChild(o)}
@@ -1693,11 +1693,11 @@ function showRev(){if(!REV)return;const{m,step}=REV,info=compute().infos[m.id],s
   else if(kind==='me'){const v=info.avg[me],pos=rank.indexOf(me)+1;const r=resOf(m,me);const sp=me===info.mvp?'motm':me===info.muerto?'dead':tierOf(v);
     o.innerHTML=`<div class="rvbox rv3 t-${sp||'gold'}">${X}<div class="rvflash"></div><div class="rvring"></div><div class="rays soft"></div>${'<i class="cf"></i>'.repeat(26)}<span class="rvk">Tu carta del ${jn?'partido '+jn:'partido'}</span>
     <div class="flip"><div class="fin"><div class="fback"><img src="icons/crest.png" alt=""></div><div class="ffront">${mc(me,sp,'')}</div></div></div>
-    <div class="rvmine"><b class="cnt" data-to="${v}">0,0</b><span>${pos}º de ${rank.length}</span></div>${(()=>{const rs=votesOf(m.id).filter(x=>x.voter!==me&&x.ratings&&x.ratings[me]!=null).map(x=>+x.ratings[me]).sort((x,y)=>y-x);if(!rs.length)return'';const mu=votesOf(m.id).filter(x=>x.muerto===me).length;
+    ${v!=null?`<div class="rvmine"><b class="cnt" data-to="${v}">0,0</b><span>${pos}º de ${rank.length}</span></div>`:`<div class="rvmine"><b>–</b><span>Aún nadie te ha puesto nota</span></div>`}${(()=>{const rs=votesOf(m.id).filter(x=>x.voter!==me&&x.ratings&&x.ratings[me]!=null).map(x=>+x.ratings[me]).sort((x,y)=>y-x);if(!rs.length)return'';const mu=votesOf(m.id).filter(x=>x.muerto===me).length;
       return`<div class="rvrec"><h4>Lo que te han votado <small>${rs.length} votos · anónimos</small></h4><div class="rvrn">${rs.map((n,i)=>`<span class="${n>=8?'hi':n<6?'lo':''}" style="animation-delay:${2.9+i*.08}s">${fmtAvg(n)}</span>`).join('')}</div><p>Más alta <b>${fmtAvg(rs[0])}</b> · Más baja <b>${fmtAvg(rs[rs.length-1])}</b>${mu?` · ☠ ${mu} voto${mu>1?'s':''} a muertazo`:''}</p></div>`})()}<p class="rvd">${r==='w'?'Y encima ganaste 💪':r==='l'?'Esta vez tocó perder':r==='d'?'Empate a todo':''}</p>
     <button class="gold rvgo" data-rv="${nx?'next':'match'}">${nextLab(nx)}</button></div>`}
   else if(kind==='all')o.innerHTML=`<div class="rvbox rv4">${X}<span class="rvk">Notas del ${jn?'partido '+jn:'partido'}</span><h2>Todas las notas</h2>
-    <div class="rvgrid">${rank.map((p,i)=>`<div class="rvc" style="animation-delay:${i*70}ms"><span class="rvpos">${i+1}</span>${mc(p,p===info.mvp?'motm':p===info.muerto?'dead':tierOf(info.avg[p]),'',false)}</div>`).join('')}</div>
+    <div class="rvgrid">${rank.map((p,i)=>`<div class="rvc" style="animation-delay:${i*70}ms">${mc(p,p===info.mvp?'motm':p===info.muerto?'dead':tierOf(info.avg[p]),'',false)}</div>`).join('')}</div>
     <button class="gold rvgo" data-rv="${nx?'next':'match'}">${nextLab(nx)}</button></div>`;
   else o.innerHTML=`<div class="rvbox rv2">${X}${'<i class="skl">☠</i>'.repeat(10)}<span class="rvk">☠ Muertazo del ${jn?'partido '+jn:'partido'} ☠</span>
     <div class="drop">${mc(info.muerto,'dead','<span class="sptag">☠ MUERTAZO</span>')}</div>
