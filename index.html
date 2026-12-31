@@ -820,6 +820,28 @@ html{background:#07050e}@media (max-width:1023px){.chatv{bottom:calc(74px + max(
 .mvr{display:grid;grid-template-columns:36px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:7px 12px 7px 8px;border-radius:14px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 16%,transparent),rgba(255,255,255,.03) 70%);border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
 .mvn{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mvr b{font:800 26px/1 "Barlow Condensed",sans-serif;color:var(--c);min-width:40px;text-align:right}
 .mvr em{font-style:normal;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:99px;background:linear-gradient(170deg,#a7ad66,#77693a);color:#1f1c08;white-space:nowrap}
+
+/* resultado: botones redondos y filas centradas */
+.res2 .rb{-webkit-appearance:none;appearance:none;flex:none;box-sizing:border-box;display:grid;place-items:center;width:38px!important;height:38px!important;min-width:38px;min-height:38px!important;max-width:38px;padding:0!important;margin:0;border-radius:50%!important;aspect-ratio:1/1;font:700 22px/1 Barlow,sans-serif!important;background:rgba(255,255,255,.1)!important;border:1.5px solid #e2b13c!important;color:#f6d77a!important;box-shadow:none}
+.res2 .rb:active{transform:scale(.92);background:rgba(226,177,60,.25)!important}
+.res2 .rsb.edit .rst{gap:8px;padding:12px 8px 10px}
+.scin{width:92px;height:72px;padding:0;text-align:center;font:800 56px/1 "Barlow Condensed",sans-serif;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.16);border-radius:16px;color:#fff;-moz-appearance:textfield}
+.scin::-webkit-inner-spin-button,.scin::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.res2 .scs{display:flex;justify-content:center;gap:14px}
+.res2 .rrow{display:flex!important;flex-direction:column;align-items:stretch;gap:8px;padding:10px 0;grid-template-columns:none!important}
+.rrh{display:flex;align-items:center;gap:10px;min-width:0}.rrh .rn{flex:1;min-width:0;font-size:16px}
+.rrs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.res2 .stp{display:flex!important;align-items:center;justify-content:space-between;gap:6px;padding:6px;border-radius:99px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.1)}
+.res2 .stp::after,.res2 .stp::before{display:none!important;content:none!important}
+.stv{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.stv b{font:800 24px/1 "Barlow Condensed",sans-serif;color:rgba(255,255,255,.45);min-width:0!important}.stv b.pos{color:#f6d77a}.stv b.negv{color:#ff5a5f}
+.stp.assists .stv b.pos{color:#c4b2ff}
+.stv small{font-size:10.5px;color:var(--mute);margin-top:2px;text-transform:uppercase;letter-spacing:.5px}
+@media (min-width:1024px){.res2 .rrow{flex-direction:row;align-items:center}.rrh{flex:1}.rrs{flex:none;width:340px}}
+.res2 .rrs .stp{grid-area:auto!important}.res2 .rrh .rsav,.res2 .rrh .rn{grid-area:auto!important}
+.res2 .scin{width:92px!important;height:72px!important;min-height:0!important;padding:0!important;font:800 56px/1 "Barlow Condensed",sans-serif!important;text-align:center!important;color:#fff!important}
+.vsend,.vsend.nost{position:static!important;background:none!important;margin:16px 0 0!important;padding:0!important}
+.vrow{align-items:center}.vav{align-self:center}.vmid{display:flex;flex-direction:column;justify-content:center;min-width:0}.vrow output{align-self:center}
 </style>
 </head>
 <body>
@@ -1232,12 +1254,12 @@ function resultCard(m,played){
     return`<div class="card res2"><h2>Resultado</h2><div class="rsb">${['a','b'].map(k=>`<div class="rst ${k} ${win===k?'w':''}"><span>Equipo ${k.toUpperCase()}</span><b>${esc(m.score[k])}</b>${win===k?'<i>Victoria</i>':''}</div>`).join('<span class="rsx">-</span>')}</div>
     <div class="rscl">${['a','b'].map(k=>`<ul class="${k}">${sc(k)||'<li class="muted" style="justify-content:center">—</li>'}</ul>`).join('')}</div>
     ${own?`<div class="row" style="justify-content:center;margin-top:12px"><button class="sm" data-act="redit" data-m="${esc(m.id)}">Corregir resultado</button></div>`:''}</div>`}
-  const st=(p,k)=>`<span class="stp ${k}"><button type="button" data-act="st" data-m="${esc(m.id)}" data-k="${k}" data-pid="${esc(p)}" data-d="-1" aria-label="Quitar ${k==='goals'?'gol':'asistencia'} a ${esc(nm(p))}">−</button><b class="${(d[k][p]||0)<0?'negv':(d[k][p]||0)>0?'pos':''}">${d[k][p]||0}</b><button type="button" data-act="st" data-m="${esc(m.id)}" data-k="${k}" data-pid="${esc(p)}" data-d="1" aria-label="Añadir ${k==='goals'?'gol':'asistencia'} a ${esc(nm(p))}">+</button></span>`;
+  const st=(p,k)=>`<span class="stp ${k}"><button type="button" class="rb" data-act="st" data-m="${esc(m.id)}" data-k="${k}" data-pid="${esc(p)}" data-d="-1" aria-label="Quitar ${k==='goals'?'gol':'asistencia'} a ${esc(nm(p))}">−</button><span class="stv"><b class="${(d[k][p]||0)<0?'negv':(d[k][p]||0)>0?'pos':''}">${d[k][p]||0}</b><small>${k==='goals'?'goles':'asist.'}</small></span><button type="button" class="rb" data-act="st" data-m="${esc(m.id)}" data-k="${k}" data-pid="${esc(p)}" data-d="1" aria-label="Añadir ${k==='goals'?'gol':'asistencia'} a ${esc(nm(p))}">+</button></span>`;
   const sum=k=>(m.teams[k]||[]).reduce((t,p)=>t+Math.max(0,d.goals[p]||0),0)+(m.teams[k==='a'?'b':'a']||[]).reduce((t,p)=>t+Math.max(0,-(d.goals[p]||0)),0);
   return`<div class="card res2"><h2>Apuntar resultado</h2>
-    <div class="rsb edit">${['a','b'].map(k=>`<div class="rst ${k}"><span>Equipo ${k.toUpperCase()}</span><div class="scs"><button type="button" data-act="sc" data-side="${k}" data-m="${esc(m.id)}" data-d="-1" aria-label="Quitar gol a Equipo ${k.toUpperCase()}">−</button><input type="number" min="0" max="99" id="s${k}_${esc(m.id)}" data-r="${k}" data-m="${esc(m.id)}" value="${d[k]}" aria-label="Goles de Equipo ${k.toUpperCase()}"><button type="button" data-act="sc" data-side="${k}" data-m="${esc(m.id)}" data-d="1" aria-label="Sumar gol a Equipo ${k.toUpperCase()}">+</button></div><small class="${sum(k)===d[k]?'ok':''}">${sum(k)===d[k]?'✓ Goles cuadran':`Apuntados ${sum(k)} de ${d[k]}`}</small></div>`).join('<span class="rsx">-</span>')}</div>
+    <div class="rsb edit">${['a','b'].map(k=>`<div class="rst ${k}"><span>Equipo ${k.toUpperCase()}</span><input class="scin" type="number" min="0" max="99" id="s${k}_${esc(m.id)}" data-r="${k}" data-m="${esc(m.id)}" value="${d[k]}" aria-label="Goles de Equipo ${k.toUpperCase()}"><div class="scs"><button type="button" class="rb" data-act="sc" data-side="${k}" data-m="${esc(m.id)}" data-d="-1" aria-label="Quitar gol a Equipo ${k.toUpperCase()}">−</button><button type="button" class="rb" data-act="sc" data-side="${k}" data-m="${esc(m.id)}" data-d="1" aria-label="Sumar gol a Equipo ${k.toUpperCase()}">+</button></div><small class="${sum(k)===d[k]?'ok':''}">${sum(k)===d[k]?'✓ Goles cuadran':`Apuntados ${sum(k)} de ${d[k]}`}</small></div>`).join('<span class="rsx">-</span>')}</div>
     <div class="rsleg"><span>${BI} Goles</span><span>${AI} Asistencias</span></div>
-    ${['a','b'].map(k=>`<div class="rteam ${k}"><div class="rth">Equipo ${k.toUpperCase()}</div>${(m.teams[k]||[]).slice().sort((x,y)=>nm(x).localeCompare(nm(y),'es')).map(p=>`<div class="rrow">${av(p)}<span class="rn">${esc(nm(p))}</span>${st(p,'goals')}${st(p,'assists')}</div>`).join('')}</div>`).join('')}
+    ${['a','b'].map(k=>`<div class="rteam ${k}"><div class="rth">Equipo ${k.toUpperCase()}</div>${(m.teams[k]||[]).slice().sort((x,y)=>nm(x).localeCompare(nm(y),'es')).map(p=>`<div class="rrow"><div class="rrh">${av(p)}<span class="rn">${esc(nm(p))}</span></div><div class="rrs">${st(p,'goals')}${st(p,'assists')}</div></div>`).join('')}</div>`).join('')}
     <p class="muted" style="font-size:12.5px;margin:10px 0 0;text-align:center">Un gol en negativo (−1) es un gol en propia: cuenta para el otro equipo.</p>
     <div class="row" style="margin-top:14px"><button class="gold" style="flex:1;min-height:54px;font-size:17px" data-act="save" data-m="${esc(m.id)}">Guardar resultado</button>${played?`<button data-act="rcancel" data-m="${esc(m.id)}">Cancelar</button>`:''}</div></div>`;
 }
