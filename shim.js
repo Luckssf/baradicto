@@ -73,7 +73,7 @@ function showGroups(msg){
   gate(`<h2>Hola, ${esc(profile?.name||'')}</h2>
   ${groups.length?`<p class="muted">Tus grupos:</p>${list}<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">`:'<p class="muted">Todavía no estás en ningún grupo.</p>'}
   <form id="gJoin"><label for="gJ">Unirme a un grupo</label><input id="gJ" class="code" inputmode="numeric" maxlength="7" required placeholder="000000" autocomplete="off"><button class="pri">Unirme</button></form>
-  <form id="gNew" style="margin-top:14px"><label for="gG">O crea tu grupo</label><input id="gG" maxlength="40" required placeholder="Nombre del grupo"><button>Crear grupo</button></form>
+  <form id="gNew" style="margin-top:14px"><label for="gG">O crea tu grupo</label><input id="gG" maxlength="40" required placeholder="Nombre del grupo"><input id="gC" maxlength="40" required placeholder="¿De qué ciudad es? (p. ej. Pamplona)" style="margin-top:8px" autocomplete="address-level2"><button>Crear grupo</button></form>
   <p class="err" id="gErr">${esc(msg||'')}</p>
   ${group?'<button class="sm" id="gClose">Volver al grupo</button>':''}<button class="sm" id="gOut">Cerrar sesión</button>`);
 }
@@ -84,7 +84,8 @@ document.addEventListener('submit',async e=>{
     if(f.id==='gPass'){const{data,error}=await sb.auth.signInWithPassword({email:$('#gPE').value.trim().toLowerCase(),password:$('#gPP').value});if(error)return showPass('Correo o contraseña incorrectos.');session=data.session;afterAuth()}
     if(f.id==='gName'){const n=$('#gN').value.trim();if(!n)return;const{error}=await sb.from('profiles').upsert({user_id:session.user.id,name:n});if(error)return showName('No se pudo guardar. Inténtalo otra vez.');profile={name:n};afterAuth()}
     if(f.id==='gJoin'){const c=$('#gJ').value.replace(/\D/g,'');if(c.length!==6)return showGroups('El código tiene 6 cifras.');const{data,error}=await sb.rpc('join_group',{p_code:c});if(error||!data)return showGroups('No hay ningún grupo con ese código.');LS.set('grupo',data);afterAuth()}
-    if(f.id==='gNew'){const{data,error}=await sb.rpc('create_group',{p_name:$('#gG').value.trim()});if(error||!data)return showGroups('No se pudo crear el grupo.');LS.set('grupo',data.id);afterAuth()}
+    if(f.id==='gNew'){const cityQ=$('#gC').value.trim();const geo=await window.geoCity(cityQ);if(!geo)return showGroups('No encuentro esa ciudad. Prueba a escribirla de otra forma.');const{data,error}=await sb.rpc('create_group',{p_name:$('#gG').value.trim()});if(error||!data)return showGroups('No se pudo crear el grupo.');
+      try{await sb.from('docs').upsert({group_id:data.id,col:'config',id:'liga',data:{city:geo.city,lat:geo.lat,lon:geo.lon},updated_at:new Date().toISOString()})}catch(e){}LS.set('grupo',data.id);afterAuth()}
   }finally{btn.disabled=false}
 },true);
 document.addEventListener('click',async e=>{
@@ -197,6 +198,7 @@ function askPush(ps){return new Promise(res=>{
     if(r||Notification.permission!=='default')return done();on.disabled=false;on.textContent='Activar notificaciones';$('#pkErr').textContent='No se han podido activar. Puedes hacerlo luego desde tu perfil.'};
 })}
 function pushState(){if(!('serviceWorker' in navigator)||!CFG.vapid)return'none';if(isIOS&&!standalone)return'ios';if(!('PushManager' in window)||!('Notification' in window))return'none';return Notification.permission}
+window.geoCity=async q=>{if(!q)return null;try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=es&format=json&name='+encodeURIComponent(q));const j=await r.json();const x=j.results&&j.results[0];return x?{city:x.name+(x.admin1&&x.admin1!==x.name?', '+x.admin1:''),lat:+x.latitude.toFixed(4),lon:+x.longitude.toFixed(4)}:null}catch(e){return null}};
 let presCh=null;
 window.Shim={groups:()=>showGroups(),
   myGroups:()=>groups.map(x=>({id:x.id,name:x.name,code:x.code,owner:!!x.is_owner,cur:x.id===group?.id})),

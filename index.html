@@ -984,6 +984,9 @@ button.gold .uii,.sptag .uii,.crk .uii,.pill .uii,.jbar .on .uii,.seg .on .uii,.
 .wxm{grid-area:m;display:flex;flex-direction:column}.wxm b{font:800 30px/1 "Barlow Condensed",sans-serif;color:#fff}.wxm span{font-size:13px;color:#cfc6ee}
 .wxd{grid-area:d;display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:13px;color:#e7e1fa}.wxd span{display:inline-flex;align-items:center;gap:5px}
 .wx em{grid-area:t;font-style:normal;font-weight:700;font-size:13px;color:#f6d77a}.wx small{grid-area:s;font-size:11.5px;color:#a59dc6}
+
+.grcity{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:10px 0 2px;padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid rgba(246,215,122,.2)}
+.gck{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#a59dc6}.grcity>b{flex:1;min-width:0;font-size:15px}
 </style>
 </head>
 <body>
@@ -1496,7 +1499,7 @@ function summaryCard(m){
   return h+'</div>';
 }
 
-const GEO={liceo:[42.8046,-1.6668],mendillorri:[42.8163,-1.6096]},PAMP=[42.8125,-1.6458],WX={};
+const WX={};let cityEd=false;
 const WXI={sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>',
  csun:'<circle cx="8.5" cy="8.5" r="3"/><path d="M8.5 2.8v1.4M3 8.5h1.4M4.6 4.6l1 1M12.4 4.6l-1 1"/><path d="M8 19.5h9.5a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.6 1.2A3 3 0 0 0 8 19.5z"/>',
  cloud:'<path d="M7 19h10.5a4 4 0 0 0 .4-8 6 6 0 0 0-11.5 1.6A3.3 3.3 0 0 0 7 19z"/>',
@@ -1507,14 +1510,13 @@ const WXI={sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M
  drop:'<path d="M12 3.5s-5.5 6.2-5.5 10a5.5 5.5 0 0 0 11 0c0-3.8-5.5-10-5.5-10z"/>',
  wind:'<path d="M3 9h11a2.5 2.5 0 1 0-2.5-2.5M3 13h15a2.5 2.5 0 1 1-2.5 2.5M3 17h8"/>'};
 function wxKind(c){return c===0?['sun','Despejado']:c<=2?['csun','Poco nuboso']:c===3?['cloud','Nublado']:c<=48?['fog','Niebla']:c<=67||(c>=80&&c<=82)?['rain',c<=57?'Llovizna':'Lluvia']:c<=86?['snow','Nieve']:['storm','Tormenta']}
-function geoOf(pl){const k=norm(pl||'');for(const n in GEO)if(k.includes(n))return GEO[n];return PAMP}
 function wxHTML(m){if(!m?.date)return'';const tm=/^\d{1,2}:\d{2}/.test(m.time||'')?m.time:'12:00';const d=new Date(m.date+'T'+tm.padStart(5,'0'));const days=(d-Date.now())/864e5;if(isNaN(days)||days<-0.15||days>14)return'';
-  const[la,lo]=geoOf(m.place);const key=la+','+lo+'|'+m.date;const w=WX[key];
+  const la=+S.liga?.lat,lo=+S.liga?.lon;if(!la&&!lo)return'';const key=la+','+lo+'|'+m.date;const w=WX[key];
   if(w===undefined){WX[key]=null;fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&hourly=temperature_2m,precipitation_probability,weather_code,wind_speed_10m&timezone=Europe%2FMadrid&start_date=${m.date}&end_date=${m.date}`).then(r=>r.ok?r.json():null).then(j=>{WX[key]=j?.hourly?.temperature_2m?j.hourly:false;if(tab!=='chat')render()}).catch(()=>{WX[key]=false});return''}
   if(!w)return'';const i=Math.max(0,Math.min(23,parseInt(tm,10)));const t=Math.round(w.temperature_2m[i]),pp=w.precipitation_probability?.[i],ws=Math.round(w.wind_speed_10m?.[i]||0);const[k,lab]=wxKind(w.weather_code?.[i]??3);
   const tip=pp>=60?'Lleva chubasquero':t<=5?'Abrígate bien':t>=28?'Lleva agua de sobra':ws>=30?'Viento fuerte':'';
   const I=x=>`<svg viewBox="0 0 24 24" class="uii" aria-hidden="true">${WXI[x]}</svg>`;
-  return`<div class="wx"><span class="wxi">${I(k)}</span><div class="wxm"><b>${t}°</b><span>${lab}</span></div><div class="wxd">${pp!=null?`<span>${I('drop')}${pp}%</span>`:''}<span>${I('wind')}${ws} km/h</span></div>${tip?`<em>${tip}</em>`:''}<small>Previsión para las ${esc(tm.padStart(5,'0'))}</small></div>`}
+  return`<div class="wx"><span class="wxi">${I(k)}</span><div class="wxm"><b>${t}°</b><span>${lab}</span></div><div class="wxd">${pp!=null?`<span>${I('drop')}${pp}%</span>`:''}<span>${I('wind')}${ws} km/h</span></div>${tip?`<em>${tip}</em>`:''}<small>Previsión para las ${esc(tm.padStart(5,'0'))} en ${esc(String(S.liga?.city||'').split(',')[0])}</small></div>`}
 function fieldStats(f){const C=compute();const by={};
   for(const m of playedMatches().filter(m=>!f||f(m))){const k=(m.place||'Campo de siempre').trim();const o=by[k]||(by[k]={name:k,n:0,ms:[],g:{},ns:{},goals:0});o.n++;o.ms.push(m);
     for(const p of [...(m.teams?.a||[]),...(m.teams?.b||[])]){const g=+m.goals?.[p]||0;if(g)o.g[p]=(o.g[p]||0)+g}o.goals+=(+m.score?.a||0)+(+m.score?.b||0);
@@ -1811,6 +1813,7 @@ function vGrupo(){
     return`<div class="grpc ${g.cur?'cur':''}"><div class="grph" ${g.cur?'':`data-act="grsw" data-g="${esc(g.id)}" role="button" tabindex="0" aria-label="Cambiar a ${esc(g.name)}"`}>
       <img src="icons/crest.png" alt=""><div class="grpt"><b>${esc(g.name)}</b><small>${n==null?'…':n+' jugadores'}${g.owner?' · Admin':''}</small>${g.cur?'<span class="here">Estás aquí</span>':'<span class="go">Toca para entrar</span>'}</div>
       <button type="button" class="grx ${open?'on':''}" data-act="grx" data-g="${esc(g.id)}" aria-expanded="${open}" aria-label="Ver jugadores">▾</button></div>
+      ${g.cur?`<div class="grcity"><span class="gck"><svg viewBox="0 0 24 24" class="uii">${UIP.pin}</svg>Ciudad</span>${cityEd&&isAdmin()?`<form id="fCity" class="row" style="flex:1"><input id="cityIn" maxlength="40" required placeholder="p. ej. Pamplona" value="${esc(String(S.liga?.city||'').split(',')[0])}" style="flex:1 1 140px" autocomplete="address-level2"><button class="pri sm">Guardar</button><button type="button" class="sm" data-act="cityx">Cancelar</button></form>`:`<b>${S.liga?.city?esc(S.liga.city):'Sin ciudad'}</b>${isAdmin()?`<button type="button" class="sm" data-act="cityed">${S.liga?.city?'Cambiar':'Poner ciudad'}</button>`:''}`}</div>`:''}
       ${open?`<div class="grpl">${n==null?'<p class="muted">Cargando…</p>':`<ul>${ps.map(x=>row(x.id,x.name,x.uid,x.seen,x.ph,g.cur&&isAdmin()&&x.id!==me,g.cur)).join('')}</ul>`}
         ${g.cur&&isAdmin()?`<form id="fAddP" class="row" style="margin-top:10px"><input id="pName" maxlength="24" placeholder="Añadir a alguien sin la app" autocomplete="off" style="flex:1 1 180px"><button class="pri">Añadir</button></form>`:''}</div>`:''}</div>`};
   return`<div class="card grps"><h2>Tus grupos</h2>${gs.map(card).join('')}
@@ -2097,6 +2100,8 @@ document.addEventListener('click',async e=>{
       <div class="fdrow"><span class="fdk"><svg viewBox="0 0 24 24" class="uii st">${STAR}</svg>Mejor nota aquí</span><div>${best}</div></div>
       ${last?`<div class="fdrow"><span class="fdk"><svg viewBox="0 0 24 24" class="uii">${UIP.clock}</svg>Último partido</span><div><b>${esc(fdate(last.date))}</b><span>Equipo A ${esc(last.score?.a??'-')} - ${esc(last.score?.b??'-')} Equipo B</span></div></div><button type="button" class="pri" data-act="open" data-m="${esc(last.id)}" style="width:100%;margin-top:12px">Ver ese partido</button>`:''}</div>`;
     d.addEventListener('click',e=>{if(e.target===d)d.remove()});document.body.appendChild(d);return}
+  if(act==='cityed'){cityEd=true;render();setTimeout(()=>$('#cityIn')?.focus(),50);return}
+  if(act==='cityx'){cityEd=false;return render()}
   if(act==='feedmore'){feedN=1e9;return render()}
   if(act==='feedless'){feedN=5;return render()}
   if(act==='sharej'){return shareJornada(S.matches[b.dataset.m])}
@@ -2237,6 +2242,8 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
     if(await w(()=>ref.set({date,time,place,status:'open',rsvp:{[me]:'yes'},createdBy:me,ts:Date.now()}),'Partido creado')){showNew=false;openMatch=ref.id;document.activeElement?.blur();feed(nm(me)+' ha creado pachanga para el '+fdate(date)+(time?' a las '+time:'')+'. ¡Apuntaos!',{type:'new_match',mid:ref.id,by:me});render()}}
   if(f.id==='fEdit'){const mid=f.dataset.m,m=S.matches[mid];if(!ownOk(m))return;const date=$('#eDate').value,time=$('#eTime').value,place=$('#ePlace').value.trim();if(!date)return toast('Pon el día');document.activeElement?.blur();
     if(await w(()=>db.doc('matches/'+mid).update({date,time,place}),'Partido actualizado')){editMatch=null;feed(nm(m.createdBy)+' ha cambiado el partido al '+fdate(date)+(time?' a las '+time:''));render()}}
+  if(f.id==='fCity'){if(!isAdmin())return;const q=$('#cityIn').value.trim();if(!q)return;toast('Buscando la ciudad…');const geo=await window.geoCity?.(q);if(!geo)return toast('No encuentro esa ciudad. Prueba de otra forma');
+    S.liga={...(S.liga||{}),city:geo.city,lat:geo.lat,lon:geo.lon};cityEd=false;for(const k in WX)delete WX[k];render();return void await w(()=>db.doc('config/liga').set(S.liga),'Ciudad guardada: '+geo.city)}
   if(f.id==='fChat'){const me=need();if(!me)return;const i=$('#chatIn');const t=i.value.trim();if(!t)return;i.value='';chatInput();i.focus();
     if(editId){const id=editId;editId=null;drawRpl();const c=S.chat.find(x=>x._id===id);if(c){c.text=t.slice(0,1000);c.edited=true;renderChatMsgs(true)}return void await w(()=>db.collection('chat').doc(id).update({text:t.slice(0,1000),edited:true}))}
     const rp=replyTo;replyTo=null;drawRpl();typSent=0;
