@@ -988,8 +988,8 @@ button.gold .uii,.sptag .uii,.crk .uii,.pill .uii,.jbar .on .uii,.seg .on .uii,.
 .grcity{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:10px 0 2px;padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid rgba(246,215,122,.2)}
 .gck{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#a59dc6}.grcity>b{flex:1;min-width:0;font-size:15px}
 
-.pengo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;align-items:center;gap:10px;padding:8px 18px 8px 8px;border-radius:999px;min-height:56px;background:linear-gradient(160deg,#2a1d63,#120c26);border:1.5px solid #e2b13c;box-shadow:0 10px 26px rgba(0,0,0,.5),0 0 18px rgba(226,177,60,.35);text-align:left;color:#fff;animation:pgIn .5s ease}
-.pengo b{display:block;font:800 17px/1.05 "Barlow Condensed",sans-serif;letter-spacing:.6px;text-transform:uppercase;color:#f6d77a}.pengo small{display:block;font-size:12px;color:#cfc6ee}
+.pengo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;align-items:center;gap:10px;padding:8px 18px 8px 8px;border-radius:999px;min-height:56px;background:linear-gradient(160deg,#2a1d63,#120c26);border:1.5px solid #e2b13c;box-shadow:0 10px 26px rgba(0,0,0,.5),0 0 18px rgba(226,177,60,.35);text-align:left;color:#fff;animation:pgIn .5s ease}
+.pengo b{display:block;white-space:nowrap;font:800 17px/1.05 "Barlow Condensed",sans-serif;letter-spacing:.6px;text-transform:uppercase;color:#f6d77a}.pengo small{display:block;font-size:12px;color:#cfc6ee}
 .pgb{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#3a2a86,#120c26);border:1px solid rgba(246,215,122,.6);flex:none}.pgb .uii{width:24px;height:24px}
 @keyframes pgIn{from{opacity:0;transform:translate(-50%,20px)}}
 .pnx{position:fixed;inset:0;z-index:300;background:rgba(6,4,14,.7);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .25s}.pnx.on{opacity:1}
@@ -1018,6 +1018,23 @@ button.gold .uii,.sptag .uii,.crk .uii,.pill .uii,.jbar .on .uii,.seg .on .uii,.
 
 .avbox{margin-top:12px}.avwrap{display:flex;gap:14px;align-items:center;margin:6px 0 4px}.avpv{width:96px;height:96px;border-radius:20px;border:1.5px solid rgba(226,177,60,.5);flex:none}
 .avctl{flex:1;min-width:0}.avsw{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 8px}.avsw button{width:30px;height:30px;min-height:0;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.25)}.avsw button.on{border-color:#f6d77a;box-shadow:0 0 0 2px #120c26,0 0 0 4px #f6d77a}
+
+.avbtn{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:8px 12px 8px 8px;border-radius:16px;text-align:left;background:linear-gradient(160deg,rgba(122,92,240,.25),rgba(20,14,40,.85));border:1px solid rgba(246,215,122,.35)}
+.avbtn img{width:56px;height:56px;border-radius:14px;flex:none}.avbtn b{display:block;font-size:15px}.avbtn small{display:block;color:#a59dc6;font-size:12.5px}
+.avsheet .avbox{margin-top:0}
+
+.pentab{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:14px;background:rgba(0,0,0,.3);margin-bottom:12px}.pentab button{min-height:40px;border:0;background:transparent;font-weight:800}.pentab button.on{background:linear-gradient(160deg,#fff3c4,#e2b13c 55%,#a5761a);color:#140c00}
+.pentb{border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.08)}.pgh,.pgr{display:grid;grid-template-columns:26px minmax(0,1fr) 54px 46px 56px;align-items:center;gap:6px;padding:8px 10px}
+.pgh{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:#a59dc6;background:rgba(0,0,0,.3)}.pgh span:nth-child(n+3),.pgr span:nth-child(n+3){text-align:center}
+.pgr{border-top:1px solid rgba(255,255,255,.06);font-size:14px}.pgr.pgme{background:rgba(91,63,209,.18)}.pgr.pgtop{background:linear-gradient(90deg,rgba(226,177,60,.22),transparent)}.pgr.pgtop .pgp{background:#e2b13c;color:#160d00}
+.pgp{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;background:rgba(255,255,255,.1)}
+.pgn{display:flex;align-items:center;gap:8px;min-width:0}.pgn img{width:32px;height:32px;border-radius:10px;flex:none}.pgn b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.tch.pw{background:linear-gradient(90deg,#6b4ff0,#a58dff);color:#fff}
+.penpw{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:8px 12px;border-radius:14px;background:linear-gradient(90deg,rgba(107,79,240,.35),rgba(20,14,40,.6));border:1px solid rgba(165,141,255,.6)}
+.penpw b{display:block;font:800 16px/1.1 "Barlow Condensed",sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#d9ceff}.penpw small{display:block;font-size:12.5px;color:#e7e1fa}
+.pwi{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.35);border:1px solid #a58dff;flex:none}.pwi .uii{stroke:#d9ceff}
+.plm small{flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -1392,10 +1409,10 @@ function editForm(m){return`<form id="fEdit" data-m="${esc(m.id)}" class="card">
 
 const PRU='fd751723-751c-43df-8abe-f7a126054de7';
 const isPru=()=>window.GRP?.id===PRU;
-const PT={bronze:{n:'Bronce',read:.18,reach:.15,hgt:.6,spd:.9,delay:.2,need:3,kit:['#d6935f','#8a5530','#4a2a12']},
-  silver:{n:'Plata',read:.38,reach:.19,hgt:.72,spd:1.15,delay:.15,need:3,kit:['#e8edf2','#9aa6b2','#4d5866']},
-  gold:{n:'Oro',read:.56,reach:.23,hgt:.84,spd:1.4,delay:.1,need:3,kit:['#f8dc7c','#c4932c','#6e4a06']},
-  icon:{n:'Icono',read:.78,reach:.27,hgt:.97,spd:1.75,delay:.05,need:4,kit:['#fffdf6','#d4a640','#7a5208']}};
+const PT={bronze:{n:'Bronce',read:.12,reach:.15,hgt:.6,spd:.9,delay:.2,corner:.35,need:3,kit:['#d6935f','#8a5530','#4a2a12']},
+  silver:{n:'Plata',read:.3,reach:.19,hgt:.72,spd:1.15,delay:.15,corner:.55,need:3,kit:['#e8edf2','#9aa6b2','#4d5866']},
+  gold:{n:'Oro',read:.45,reach:.23,hgt:.84,spd:1.4,delay:.1,corner:.75,need:3,kit:['#f8dc7c','#c4932c','#6e4a06']},
+  icon:{n:'Icono',read:.6,reach:.27,hgt:.97,spd:1.75,delay:.05,corner:.95,need:3,kit:['#fffdf6','#d4a640','#7a5208']}};
 const PIMG={};
 function penImg(id){if(PIMG[id]!==undefined)return PIMG[id];const src=photoOf(id);if(!src)return PIMG[id]=null;const im=new Image();im.onload=()=>{PIMG[id]=im};im.src=src;PIMG[id]=false;return false}
 function penTier(a){return a>=9?'icon':a>=7?'gold':a>=5?'silver':'bronze'}
@@ -1403,7 +1420,7 @@ function penRivals(){const me=meId(),st=compute().st;return Object.keys(S.player
 function penKey(){return'pen_'+(window.GRP?.id||'')+'_'+(meId()||'')}
 function penLoad(){try{return JSON.parse(localStorage.getItem(penKey())||'{}')||{}}catch(e){return{}}}
 function penSave(o){try{localStorage.setItem(penKey(),JSON.stringify(o))}catch(e){}}
-let PEN=null,penRank=null;
+let PEN=null,penRank=null,penTab='r';
 function penBtn(){return`<button type="button" class="pengo" data-act="penopen" aria-label="Jugar a los penaltis"><span class="pgb"><svg viewBox="0 0 24 24" class="uii">${BALL}</svg></span><span><b>Penaltis Baradicto</b><small>Mientras llega el siguiente partido</small></span></button>`}
 function penOpen(){penClose();const d=document.createElement('div');d.id='penOv';d.className='pnx';d.innerHTML=`<div class="pensh" role="dialog" aria-label="Penaltis Baradicto"><div class="penhd"><span class="pgb"><svg viewBox="0 0 24 24" class="uii">${BALL}</svg></span><b>Penaltis Baradicto</b><button type="button" class="xbtn" data-act="penx" aria-label="Cerrar">✕</button></div><div id="penBody"></div></div>`;
   d.addEventListener('click',e=>{if(e.target===d)penClose()});document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add('on'));penLadder();penFetchRank()}
@@ -1412,16 +1429,20 @@ async function penFetchRank(){try{const s=await db.collection('game').get();penR
 function penLadder(){if(PEN){PEN.stop=true;PEN=null}const b=document.getElementById('penBody');if(!b)return;const me=meId(),rs=penRivals(),pr=penLoad(),beat=new Set(pr.beat||[]);
   const next=rs.findIndex(r=>!beat.has(r.id));const done=rs.filter(r=>beat.has(r.id)).length;
   const rank=(penRank||[]).slice().sort((a,b)=>(b.beat||0)-(a.beat||0)||(b.goals||0)-(a.goals||0)).slice(0,5);
-  b.innerHTML=`<p class="penint">Gana la tanda a cada rival de la liga y sube de nivel. Los bronces son fáciles, la plata aprieta, el oro para casi todo y el Icono es una pared.</p>
+  const tabs=`<div class="pentab"><button type="button" class="${penTab==='r'?'on':''}" data-act="pentab" data-t="r">Rivales</button><button type="button" class="${penTab==='t'?'on':''}" data-act="pentab" data-t="t">Tabla</button></div>`;
+  if(penTab==='t'){const mine={pid:me,beat:(pr.beat||[]).length,goals:pr.goals||0,shots:pr.shots||0,wins:pr.wins||0,games:pr.games||0};const all=[...(penRank||[]).filter(x=>x.pid!==me),...(me&&(pr.games||0)?[mine]:[])].filter(x=>S.players[x.pid]).sort((a,b)=>(b.beat||0)-(a.beat||0)||(b.goals||0)-(a.goals||0));
+    b.innerHTML=tabs+(all.length?`<div class="pentb"><div class="pgh"><span>#</span><span>Jugador</span><span>Rivales</span><span>Goles</span><span>Acierto</span></div>${all.map((x,i)=>`<div class="pgr ${x.pid===me?'pgme':''} ${i===0?'pgtop':''}"><span class="pgp">${i+1}</span><span class="pgn"><img src="${avPreview(x.pid)}" alt=""><b>${esc(nm(x.pid))}</b></span><span>${x.beat||0}</span><span>${x.goals||0}</span><span>${x.shots?Math.round((x.goals||0)/x.shots*100)+'%':'–'}</span></div>`).join('')}</div><p class="muted" style="font-size:12.5px;margin:10px 0 0">Ordenada por rivales superados y, si hay empate, por goles.</p>`:'<p class="muted" style="margin:14px 0">Aún no ha jugado nadie. ¡Estrena tú la tabla!</p>');return}
+  b.innerHTML=tabs+`<p class="penint">Gana la tanda a cada rival de la liga y sube de nivel. Los bronces son fáciles, la plata aprieta, el oro para casi todo y el Icono es una pared.</p>
    <div class="penprog"><b>${done}</b><span>de ${rs.length} rivales superados</span><i style="width:${rs.length?done/rs.length*100:0}%"></i></div>
    ${!me?'<p class="muted">Entra con tu jugador para poder jugar.</p>':''}
    ${!rs.length?'<p class="muted">Aún no hay rivales con nota en el grupo.</p>':''}
    <ol class="penlad">${rs.map((r,i)=>{const st=beat.has(r.id)?'ok':i===next?'go':i<next||next<0?'ok':'lock';const ph=photoOf(r.id);
-     return`<li class="pl ${st} t-${r.t}"><span class="pln">${i+1}</span><span class="plav">${ph?`<img src="${esc(ph)}" alt="">`:esc(ini(nm(r.id)))}</span><span class="plm"><b>${esc(nm(r.id))}</b><small><i class="tch t-${r.t}">${PT[r.t].n}</i>${fmtAvg(r.avg)}${pr.best?.[r.id]!=null?' · tu mejor: '+pr.best[r.id]+'/5':''}</small></span>${st==='lock'?`<span class="plk"><svg viewBox="0 0 24 24" class="uii">${UIP.lock}</svg></span>`:me?`<button type="button" class="${st==='go'?'gold':'sm'}" data-act="penplay" data-pid="${esc(r.id)}">${st==='ok'?'Repetir':'Jugar'}</button>`:''}</li>`}).join('')}</ol>
-   ${rank.length?`<div class="penrk"><h4>Ranking del grupo</h4>${rank.map((x,i)=>`<div><span>${i+1}</span><b>${esc(nm(x.pid))}</b><em>${x.beat||0} rivales</em></div>`).join('')}</div>`:''}`}
+     return`<li class="pl ${st} t-${r.t}" data-rid="${esc(r.id)}"><span class="pln">${i+1}</span><span class="plav">${ph?`<img src="${esc(ph)}" alt="">`:esc(ini(nm(r.id)))}</span><span class="plm"><b>${esc(nm(r.id))}</b><small><i class="tch t-${r.t}">${PT[r.t].n}</i>${penPow(i,rs.length)?`<i class="tch pw">${i===rs.length-1?'Jefe final · ':''}${PWR[penPow(i,rs.length)].n}</i>`:''}${fmtAvg(r.avg)}${pr.best?.[r.id]!=null?' · tu mejor: '+pr.best[r.id]+'/5':''}</small></span>${st==='lock'?`<span class="plk"><svg viewBox="0 0 24 24" class="uii">${UIP.lock}</svg></span>`:me?`<button type="button" class="${st==='go'?'gold':'sm'}" data-act="penplay" data-pid="${esc(r.id)}">${st==='ok'?'Repetir':'Jugar'}</button>`:''}</li>`}).join('')}</ol>
+`}
 function penPlay(rid){if(PEN)PEN.stop=true;const me=meId();if(!me||!S.players[rid])return;const st=compute().st,r=st[rid],T=PT[penTier(r.avg)];const b=document.getElementById('penBody');if(!b)return;
   const mx={...(st[me]||{}),id:me,name:nm(me)},rx={...r,id:rid,name:nm(rid)};
   b.innerHTML=`<div class="penvs">${futCard(mx,false,{bare:1})}<span class="pvs">VS</span>${futCard(rx,false,{bare:1})}</div>
+   ${(()=>{const rl=penRivals(),i=rl.findIndex(x=>x.id===rid),pw=penPow(i,rl.length);return pw?`<div class="penpw"><span class="pwi"><svg viewBox="0 0 24 24" class="uii">${IC['Imparable']}</svg></span><div><b>Habilidad: ${PWR[pw].n}</b><small>${PWR[pw].d}</small></div></div>`:''})()}
    <div class="penbar"><div class="pdots" id="pDots"></div><span id="pMsg">Toca para apuntar</span></div>
    <div class="pencv"><canvas id="penCv"></canvas></div>
    <div class="penft" id="penFt"><button type="button" class="sm" data-act="penback">← Rivales</button><small>Necesitas ${T.need} goles de 5</small></div>`;
@@ -1429,24 +1450,32 @@ function penPlay(rid){if(PEN)PEN.stop=true;const me=meId();if(!me||!S.players[ri
   const cv=document.getElementById('penCv'),wrap=cv.parentElement,dpr=Math.min(2,window.devicePixelRatio||1);
   const W=Math.min(wrap.clientWidth||360,460),H=Math.round(W*1.22);cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
   const ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
-  PEN={me,rid,T,W,H,ctx,shots:[],phase:'aim',t0:performance.now(),u:.5,v:.5,anim:null,stop:false,msg:'Toca para apuntar'};
+  const rl=penRivals(),ri=rl.findIndex(x=>x.id===rid),pw=penPow(ri,rl.length);
+  PEN={me,rid,T,W,H,ctx,pw,shots:[],phase:'aim',t0:performance.now(),u:.5,v:.5,anim:null,stop:false,msg:'Toca para apuntar'};
   cv.addEventListener('pointerdown',e=>{e.preventDefault();penTap()});penDots();const P0=PEN;requestAnimationFrame(t=>penLoop(P0,t))}
 function penDots(){const d=document.getElementById('pDots');if(!d||!PEN)return;d.innerHTML=[0,1,2,3,4].map(i=>{const s=PEN.shots[i];return`<i class="${s?s.r==='gol'?'g':'x':''}"></i>`}).join('')}
 function penMsg(t){const m=document.getElementById('pMsg');if(m)m.textContent=t}
 function penTap(){const P=PEN;if(!P)return;const now=performance.now();
   if(P.phase==='aim'){P.u=P.cu;P.phase='pow';P.t0=now;penMsg('Toca para la altura');return}
   if(P.phase==='pow'){P.v=P.cv;penShoot();return}}
-function penShoot(){const P=PEN,T=P.T,u=P.u,v=P.v;let r,gu;
-  const out=u<-.005||u>1.005||v>1.02,post=!out&&(u<.025||u>.975||v>.975);
-  const read=Math.random()<T.read;gu=read?u+(Math.random()-.5)*.12:(Math.random()<.5?.18+Math.random()*.2:.62+Math.random()*.2);
-  if(!read&&Math.random()<.25)gu=.5;gu=Math.max(.02,Math.min(.98,gu));
-  let reach=T.reach;if(v>T.hgt)reach*=.3;if((u<.14||u>.86)&&v>.62)reach*=.55;if(Math.abs(u-.5)<.12&&v<.55)reach*=1.25;
-  if(out)r='fuera';else if(post)r='palo';else r=Math.abs(gu-u)<reach?'parada':'gol';
-  if(r==='parada')gu=u+(gu-u)*.35;
-  P.phase='fly';P.anim={t0:performance.now(),u,v,gu,gv:Math.min(v,T.hgt),r};penMsg('...')}
+const PZ={TL:[.2,.74],BL:[.2,.18],C:[.5,.42],TR:[.8,.74],BR:[.8,.18]};
+function zoneOf(u,v){return u>.37&&u<.63?'C':(u<.5?(v>=.5?'TL':'BL'):(v>=.5?'TR':'BR'))}
+const PWR={reflejos:{n:'Reflejos',d:'Se tira antes de tiempo y no se le escapa nada en su hueco, ni las escuadras.'},bajo:{n:'Pies de hierro',d:'Para todos los tiros rasos, vayan donde vayan.'},gigante:{n:'Gigante',d:'Tapa arriba y abajo de su lado. Solo entran los tiros pegados al palo.'},lector:{n:'Lector',d:'Te lee la mente: adivina tu lado dos de cada tres veces.'},lado:{n:'La Muralla',d:'Elige izquierda, centro o derecha y para todo lo que vaya a ese lado. Solo valen 3 tiros.'}};
+function penPow(i,n){if(i===n-1&&n>1)return'lado';if((i+1)%4)return null;const L=['reflejos','bajo','gigante','lector'];return L[Math.min(L.length-1,(i+1)/4-1)]}
+function penShoot(){const P=PEN,T=P.T,u=P.u,v=P.v;let r;
+  const out=u<-.005||u>1.005||v>1.02,post=!out&&(u<.025||u>.975||v>.975);const sz=zoneOf(Math.max(0,Math.min(1,u)),Math.max(0,Math.min(1,v)));
+  const ks=Object.keys(PZ);let kz=Math.random()<(P.pw==='lector'?Math.max(T.read,.67):T.read)?sz:ks[Math.floor(Math.random()*5)];
+  const hist=P.hist||(P.hist={});if(T.read>.5&&P.last&&Math.random()<.3)kz=P.last;
+  const corner=(u<.13||u>.87)&&(v>.8||v<.12);const grab=corner&&P.pw!=='reflejos'?T.corner:1;
+  const side=k=>k[1]||'C';let cov=[kz];if(P.pw==='lado')cov=ks.filter(k=>side(k)===side(kz));if(P.pw==='gigante'&&!(u<.1||u>.9))cov=kz==='C'?['C']:ks.filter(k=>side(k)===side(kz));
+  const pwSave=P.pw==='bajo'&&v<.5;
+  if(out)r='fuera';else if(post)r='palo';else r=pwSave||(cov.includes(sz)&&(P.pw==='lado'||Math.random()<grab))?'parada':'gol';P.last=sz;
+  if(pwSave&&!cov.includes(sz))kz=sz;
+  const[gu,gv]=r==='parada'?[u,Math.max(.08,Math.min(.95,v))]:PZ[kz];
+  P.phase='fly';P.anim={t0:performance.now(),u,v,gu,gv,kz,r};penMsg('...')}
 function penEnd(){const P=PEN;const g=P.shots.filter(s=>s.r==='gol').length,win=g>=P.T.need;const pr=penLoad();pr.best=pr.best||{};pr.best[P.rid]=Math.max(pr.best[P.rid]||0,g);
-  if(win){pr.beat=[...new Set([...(pr.beat||[]),P.rid])]}pr.goals=(pr.goals||0)+g;penSave(pr);
-  try{db.doc('game/'+P.me).set({pid:P.me,beat:(pr.beat||[]).length,goals:pr.goals,ts:Date.now()})}catch(e){}
+  if(win){pr.beat=[...new Set([...(pr.beat||[]),P.rid])]}pr.goals=(pr.goals||0)+g;pr.shots=(pr.shots||0)+5;pr.games=(pr.games||0)+1;pr.wins=(pr.wins||0)+(win?1:0);penSave(pr);
+  try{db.doc('game/'+P.me).set({pid:P.me,beat:(pr.beat||[]).length,goals:pr.goals,shots:pr.shots,games:pr.games,wins:pr.wins,ts:Date.now()})}catch(e){}
   const ft=document.getElementById('penFt');const rs=penRivals(),beat=new Set(pr.beat||[]),nx=rs.find(r=>!beat.has(r.id));
   if(ft)ft.innerHTML=`<div class="penres ${win?'w':'l'}"><b>${win?'¡Has ganado a '+esc(nm(P.rid))+'!':esc(nm(P.rid))+' te ha ganado'}</b><span>${g} de 5 goles</span></div><div class="penbt">${win&&nx?`<button type="button" class="gold" data-act="penplay" data-pid="${esc(nx.id)}">Siguiente: ${esc(nm(nx.id))}</button>`:''}${win&&!nx?'<b class="penall">¡Has superado a toda la liga!</b>':''}<button type="button" class="${win?'sm':'gold'}" data-act="penplay" data-pid="${esc(P.rid)}">Reintentar</button><button type="button" class="sm" data-act="penback">Rivales</button></div>`}
 function penLoop(P,now){if(!P||P.stop||PEN!==P||!document.getElementById('penCv'))return;try{penDraw(now)}catch(e){console.error(e)}requestAnimationFrame(t=>penLoop(P,t))}
@@ -1542,8 +1571,8 @@ function penDraw(now){const P=PEN,c=P.ctx,W=P.W,H=P.H,T=P.T;
   const kh=gh*1.02,kx0=W/2,ky=gyB;let kx=kx0,rot=0,arms=0,lift=0,sp=.3;
   const t=(now-P.t0)/1000;
   if(P.phase==='aim'||P.phase==='pow'){kx=kx0+Math.sin(t*2.2*T.spd)*gw*.06;arms=.25;sp=.45+Math.sin(t*6)*.05}
-  if(A){const e=(now-A.t0)/1000,dl=T.delay,dt=Math.max(0,Math.min(1,(e-dl)/(.42/T.spd)));const ease=1-Math.pow(1-dt,3);const tx=gx0+gw*A.gu;kx=kx0+(tx-kx0)*ease;const dir=Math.sign(A.gu-.5)||0;const far=Math.min(1,Math.abs(A.gu-.5)*2.4);
-    rot=dir*ease*far*1.25;lift=ease*(A.gv*gh*.55+far*gh*.15);arms=.3+ease*.7;sp=.4}
+  if(A){const e=(now-A.t0)/1000,dl=P.pw==='reflejos'?0:T.delay,dt=Math.max(0,Math.min(1,(e-dl)/(.42/T.spd)));const ease=1-Math.pow(1-dt,3);const tx=gx0+gw*A.gu;kx=kx0+(tx-kx0)*ease;const dir=Math.sign(A.gu-.5)||0;const far=Math.min(1,Math.abs(A.gu-.5)*2.4);
+    rot=A.kz==='C'?0:dir*ease*(A.gv>.5?1.05:1.45)*Math.max(.6,far);lift=ease*(A.kz==='C'?A.gv*gh*.5:A.gv*gh*.62);arms=A.kz==='C'||A.gv>.5?.3+ease*.7:.25;sp=.4}
   penPerson(c,kx,ky-lift,kh,{kit:{shirt:T.kit[0],shirt2:T.kit[1],trim:T.kit[2],shorts:T.kit[2],socks:T.kit[1]},rot,arms,spread:sp,gloves:'#f4f4f4',av:avOf(P.rid),num:String(S.players[P.rid]?.info?.num||'1'),look:A?Math.sign(A.u-.5):0,shout:A&&A.done&&A.r==='parada'});
   const bx0=W/2,by0=H*.8,br0=W*.032;let bx=bx0,by=by0,br=br0;
   if(A){const e=(now-A.t0)/1000,fl=.5/Math.max(1,T.spd*.85),k=Math.min(1,e/fl);const tx=gx0+gw*A.u,ty=gyB-gh*A.v;let ex=tx,ey=ty;
@@ -1989,7 +2018,9 @@ function vPerfil(){
         <span class="ifl">Pierna buena</span>${grp('foot',FOOT)}
         <div class="ifrow"><label><span class="ifl">Dorsal</span><input id="iNum" type="number" min="1" max="99" inputmode="numeric" value="${esc(d.num||'')}" placeholder="7"></label><label><span class="ifl">Altura (cm)</span><input id="iH" type="number" min="120" max="220" inputmode="numeric" value="${esc(d.h||'')}" placeholder="178"></label></div>
         <label><span class="ifl">Equipo favorito</span><input id="iFav" maxlength="24" value="${esc(d.fav||'')}" placeholder="Osasuna"></label>
-        <div class="row" style="justify-content:center;margin-top:12px"><button class="pri">Guardar</button><button type="button" class="sm" data-act="infocancel">Cancelar</button></div></form>`})()}    </div>
+        <div class="row" style="justify-content:center;margin-top:12px"><button class="pri">Guardar</button><button type="button" class="sm" data-act="infocancel">Cancelar</button></div></form>`})()}
+    ${me&&isPru()?`<button type="button" class="avbtn" data-act="monopen"><img src="${avPreview(me)}" alt=""><span><b>Editar mi monigote</b><small>Así sales en Penaltis Baradicto</small></span></button>`:''}
+    </div>
   <div class="card"><h2 style="margin:0 0 2px">Mis logros</h2><p class="muted" style="margin:0">${(()=>{const n=myLogros().filter(l=>l.ok).length;return n+' de '+LOGROS.length+' conseguidos'})()}</p>
     <div class="logros">${(()=>{const L=myLogros().sort((x,y)=>y.ok-x.ok);return logOpen?L:L.slice(0,4)})().map(l=>`<button type="button" class="logro ${l.ok?'ok':''}" data-act="logro" data-t="${esc(l.t)}" aria-label="${esc(l.t)}: ${esc(l.ok?'conseguido, '+l.got:'pendiente, '+l.need)}"><i>${logIcon(l.t)}${l.ok?'':'<u><svg viewBox="0 0 24 24" class="lgi"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></u>'}</i><b>${l.t}</b></button>`).join('')}</div><p class="muted" style="margin:10px 0 0;font-size:13px;text-align:center">${logSel?esc(logSel):'Toca un logro para ver cómo se consigue.'}</p>
     <button class="sm" data-act="logopen" style="width:100%;margin-top:10px">${logOpen?'Ver menos':'Ver todos ('+LOGROS.length+')'}</button>
@@ -2310,8 +2341,9 @@ document.addEventListener('click',async e=>{
     d.addEventListener('click',e=>{if(e.target===d)d.remove()});document.body.appendChild(d);return}
   if(act==='cityed'){cityEd=true;render();setTimeout(()=>$('#cityIn')?.focus(),50);return}
   if(act==='cityx'){cityEd=false;return render()}
-  if(act==='avset'){const me=meId();if(!me)return;const av={...avOf(me),[b.dataset.k]:b.dataset.v};S.players[me]={...S.players[me],avatar:av};render();return void await w(()=>db.doc('players/'+me).update({avatar:av}))}
-  if(act==='penopen')return penOpen();if(act==='penx')return penClose();if(act==='penback')return penLadder();if(act==='penplay')return penPlay(b.dataset.pid);
+  if(act==='monopen'){const me=meId();if(!me)return;closeSheet();const d=document.createElement('div');d.id='msheet';d.innerHTML=`<div class="sheet avsheet" role="dialog" aria-label="Editar mi monigote"><div id="avBody">${avEditor(me)}</div><button type="button" class="pri" data-act="closesheet" style="width:100%;margin-top:12px">Listo</button></div>`;d.addEventListener('click',e=>{if(e.target===d)d.remove()});document.body.appendChild(d);return}
+  if(act==='avset'){const me=meId();if(!me)return;const av={...avOf(me),[b.dataset.k]:b.dataset.v};S.players[me]={...S.players[me],avatar:av};const ab=$('#avBody');if(ab)ab.innerHTML=avEditor(me);render();return void await w(()=>db.doc('players/'+me).update({avatar:av}))}
+  if(act==='penopen')return penOpen();if(act==='pentab'){penTab=b.dataset.t;return penLadder()}if(act==='penx')return penClose();if(act==='penback')return penLadder();if(act==='penplay')return penPlay(b.dataset.pid);
   if(act==='feedmore'){feedN=1e9;return render()}
   if(act==='feedless'){feedN=5;return render()}
   if(act==='sharej'){return shareJornada(S.matches[b.dataset.m])}
