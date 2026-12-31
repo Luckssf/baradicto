@@ -1505,7 +1505,7 @@ function penImg(id){if(PIMG[id]!==undefined)return PIMG[id];const src=photoOf(id
 function penTier(a){return a>=9?'icon':a>=7?'gold':a>=5?'silver':'bronze'}
 function penRivals(){const me=meId(),st=compute().st;const base=Object.keys(S.players).filter(id=>id!==me&&st[id]?.avg!=null).map(id=>({id,avg:st[id].avg,t:penTier(st[id].avg)}));
   const pr=penLoad();const seed=pr.run?.seed||1;let x=seed>>>0;const rnd=()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296};const TO=['bronze','silver','gold','icon'];const out=[];
-  const DEN={bronze:.25,silver:.34,gold:.5,icon:1},POOL={bronze:['reflejos','nervios'],silver:['reflejos','nervios','bajo','pared'],gold:['bajo','alto','pared','gigante'],icon:['gigante','lector','alto']};
+  const DEN={bronze:.25,silver:.34,gold:.5,icon:1},POOL={bronze:['reflejos','nervios'],silver:['reflejos','nervios','bajo','pared'],gold:['bajo','alto','pared','gigante'],icon:['gigante','alto','pared']};
   for(const t of TO){const g=base.filter(r=>r.t===t).map(r=>({...r})).sort((a,b)=>a.avg-b.avg);const n=t==='icon'?g.length:Math.round(g.length*DEN[t]);const idx=g.map((_,i)=>i).sort(()=>rnd()-.5).slice(0,n);
     for(const i of idx)g[i].pw=POOL[t][Math.floor(rnd()*POOL[t].length)];out.push(...g)}
   if(out.length>1)out[out.length-1].pw='lado';PRS=out;return out}
