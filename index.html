@@ -610,10 +610,10 @@ button.pri{background:linear-gradient(160deg,#8b6dff,#5b3fd1 60%,#4429b0);border
 button.gold{background:linear-gradient(160deg,#fff3c4,#e2b13c 55%,#a5761a);border:0;color:#160d00;font-weight:800;box-shadow:0 8px 22px rgba(212,166,42,.35),inset 0 1px 0 rgba(255,255,255,.5)}
 button{border-color:rgba(255,255,255,.1)}
 input,select,textarea{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12)}
-nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));border-radius:26px;padding:6px!important;background:rgba(20,14,40,.82);border:1px solid rgba(226,177,60,.25);box-shadow:0 14px 36px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06)}
+nav{left:12px;right:12px;bottom:max(6px,calc(env(safe-area-inset-bottom,0px) - 16px));border-radius:26px;padding:6px!important;background:rgba(20,14,40,.82);border:1px solid rgba(226,177,60,.25);box-shadow:0 14px 36px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06)}
 nav button{min-height:54px;margin:0 2px;border-radius:20px;color:#9c93bd}
 nav button.on{color:#160d00;background:linear-gradient(160deg,#fff3c4,#e2b13c 55%,#a5761a);box-shadow:0 6px 16px rgba(212,166,42,.4);font-weight:800}
-body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+body{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
 .seg{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1);border-radius:16px}
 .seg button.on{background:linear-gradient(160deg,#8b6dff,#5b3fd1);box-shadow:0 4px 12px rgba(107,79,240,.4)}
 .badge{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border-color:rgba(255,255,255,.09);border-radius:18px}
@@ -722,7 +722,7 @@ tbody tr:nth-child(3) .pos{background:radial-gradient(circle at 35% 30%,#ffd9b8,
 .badge i.psb::before{content:"";position:absolute;inset:0;clip-path:polygon(50% 0,100% 24%,100% 76%,50% 100%,0 76%,0 24%);background:linear-gradient(160deg,#fff6cf,#e2b13c 50%,#8a5f12)}
 .badge i.psb::after{content:"";position:absolute;inset:2px;clip-path:polygon(50% 0,100% 24%,100% 76%,50% 100%,0 76%,0 24%);background:linear-gradient(160deg,#1d1438,#2c1f5c)}
 .badge i.psb .lgi{position:relative;z-index:1;width:20px;height:20px;--psbg:#241a4a}
-html{background:#07050e}@media (max-width:1023px){.chatv{bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}}
+html{background:#07050e}@media (max-width:1023px){.chatv{bottom:calc(74px + max(6px,calc(env(safe-area-inset-bottom,0px) - 16px)))!important}}
 
 .pfi{margin:4px 0 6px;padding:14px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);text-align:left}
 .pfih{display:flex;justify-content:space-between;align-items:center;gap:8px}.pfih b{font:800 17px/1 "Barlow Condensed",sans-serif;letter-spacing:.6px;text-transform:uppercase;color:#f6d77a}
