@@ -928,6 +928,47 @@ button.gold .uii,.sptag .uii,.crk .uii,.pill .uii,.jbar .on .uii,.seg .on .uii,.
 #nav button{position:relative}.nbad{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:linear-gradient(160deg,#fff3c4,#e2b13c);color:#160d00;font:800 11px/18px Barlow,sans-serif;box-shadow:0 0 0 2px #120c26}
 .chatv{position:fixed}
 @media (prefers-reduced-motion:reduce){.tdots i{animation:none;opacity:.8}}
+
+.fut.icon{--c1:#fffdf6;--c2:#f3ead3;--c3:#d8c8a0;--ink:#2a1a00;--line:rgba(176,122,20,.75);--glow:rgba(255,220,130,.9);filter:drop-shadow(0 0 8px rgba(255,232,160,.95)) drop-shadow(0 0 24px rgba(240,190,70,.7)) drop-shadow(0 10px 22px rgba(0,0,0,.5))}
+.fut.icon .sh{background:linear-gradient(135deg,#7a5208 0%,#f9e08a 18%,#b98a22 34%,#fff4c6 50%,#a8781a 66%,#f3d375 82%,#6e4a06 100%);overflow:hidden}
+.fut.icon .sh::before{content:"";position:absolute;inset:2.6% 3.2% 2.2%;clip-path:polygon(9% 0,91% 0,100% 6%,100% 86%,50% 100%,0 86%,0 6%);
+ background:
+ repeating-conic-gradient(from 0deg at 62% 30%,rgba(226,177,60,.16) 0 4deg,transparent 4deg 11deg),
+ radial-gradient(48% 34% at 62% 30%,rgba(255,236,170,.75),transparent 70%),
+ linear-gradient(118deg,transparent 0 21%,rgba(190,140,40,.45) 21.3%,rgba(190,140,40,.15) 21.9%,transparent 22.6% 100%),
+ linear-gradient(62deg,transparent 0 60%,rgba(190,140,40,.38) 60.2%,transparent 61% 100%),
+ linear-gradient(150deg,transparent 0 74%,rgba(150,130,110,.25) 74.3%,transparent 75.2% 100%),
+ linear-gradient(28deg,transparent 0 33%,rgba(160,140,120,.2) 33.3%,transparent 34.4% 100%),
+ radial-gradient(70% 40% at 50% 100%,rgba(222,196,140,.55),transparent 70%),
+ linear-gradient(170deg,#fffef9,#f8f1e0 45%,#eee1c0 85%)}
+.fut.icon .sh::after{content:"";position:absolute;inset:-20%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.0) 44%,rgba(255,255,255,.9) 50%,rgba(255,226,140,.55) 53%,rgba(180,140,255,.25) 56%,transparent 62%);transform:translateX(-120%);animation:icShine 3.6s ease-in-out infinite;mix-blend-mode:overlay;z-index:2}
+.fut.icon .ovr{background:linear-gradient(180deg,#e9c159 0%,#a8740e 55%,#6b4704 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 .5cqw 0 rgba(255,255,255,.8))}
+.fut.icon .lb{color:#8a6210;opacity:1}
+.fut.icon .nm{background:linear-gradient(180deg,#5a3c02,#2a1a00);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.fut.icon .st b{color:#2a1a00}.fut.icon .st div{color:#8a6210}
+.fut.icon .av:not(.cut) img{-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 96%);mask-image:linear-gradient(180deg,#000 55%,transparent 96%)}
+.fut.icon .ictag{background:linear-gradient(90deg,#8a5d0c,#fff0b8 50%,#8a5d0c);color:#2a1a00;box-shadow:0 1cqw 2.4cqw rgba(0,0,0,.35),0 0 3cqw rgba(255,226,140,.8);letter-spacing:.8cqw}
+@keyframes icShine{0%,30%{transform:translateX(-120%)}70%,100%{transform:translateX(120%)}}
+@media (prefers-reduced-motion:reduce){.fut.icon .sh::after{animation:none;opacity:0}}
+.fut.icon .sh::before{box-shadow:none;border:0}
+.fut.icon::after{content:"";position:absolute;inset:6.2% 7.2% 5.4%;z-index:4;pointer-events:none;clip-path:polygon(9% 0,91% 0,100% 6%,100% 86%,50% 100%,0 86%,0 6%);box-shadow:inset 0 0 0 .7cqw rgba(176,122,20,.75)}
+.fut.icon .av:not(.cut) img{-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 96%);mask-image:linear-gradient(180deg,#000 55%,transparent 96%)}
+.fut.icon .ictag{background:linear-gradient(90deg,#8a5d0c,#fff0b8 50%,#8a5d0c);color:#2a1a00;box-shadow:0 1cqw 2.4cqw rgba(0,0,0,.35),0 0 3cqw rgba(255,226,140,.8);letter-spacing:.8cqw}
+@keyframes icShine{0%,30%{transform:translateX(-120%)}70%,100%{transform:translateX(120%)}}
+@media (prefers-reduced-motion:reduce){.fut.icon .sh::after{animation:none;opacity:0}}
+
+.fut.icon .sh::before{box-shadow:none;border:0}
+.fut.icon::after{content:"";position:absolute;inset:6.2% 7.2% 5.4%;z-index:4;pointer-events:none;clip-path:polygon(9% 0,91% 0,100% 6%,100% 86%,50% 100%,0 86%,0 6%);box-shadow:inset 0 0 0 .7cqw rgba(176,122,20,.75)}
+
+.fut.icon .av:not(.cut){top:8.8%;right:9.6%;width:80.8%;height:55%}
+.fut.icon::after{box-shadow:inset 0 0 0 .75cqw #c9971f}
+.rv3.t-icon .rvring{border-color:#fff1c2}
+.fut.mini2.icon .sh::before{clip-path:polygon(12% 0,88% 0,100% 8%,100% 80%,50% 100%,0 80%,0 8%)}.fut.mini2.icon::after{display:none}
+
+.fut.concept{--c1:#5b6180;--c2:#363b57;--c3:#1d2036;--ink:#dfe4ff;--line:rgba(190,200,255,.35);--g1:#cfd6ff;--g2:#7d86b8;--g3:#3a4068;--gi:#e6eaff;filter:drop-shadow(0 6px 14px rgba(0,0,0,.4))}
+.fut.concept .sh{background:repeating-linear-gradient(135deg,rgba(220,225,245,.06) 0 1.4cqw,transparent 1.4cqw 4.2cqw),radial-gradient(80% 55% at 65% 25%,rgba(200,205,230,.22),transparent 62%),linear-gradient(165deg,#6a6f86,#474b61 55%,#2c2f40)}
+.fut.concept .sh::before{box-shadow:inset 0 0 0 .7cqw rgba(200,210,255,.4);border-style:dashed}
+.fut.concept .ovr{color:#cfd6ff;opacity:.85}.fut.concept .nm,.fut.concept .st b{color:#eef0ff}.fut.concept .st div,.fut.concept .lb{color:#aab3e0}
 </style>
 </head>
 <body>
@@ -1248,7 +1289,7 @@ function lastMatchBlock(){
   const scorers=s=>{const g=(m.teams?.[s]||[]).filter(p=>(+m.goals?.[p]||0)>0).sort((p,q)=>m.goals[q]-m.goals[p]).map(p=>`${esc(nm(p))}${m.goals[p]>1?' <b>×'+m.goals[p]+'</b>':''}`);
     const og=Object.keys(m.og||{}).filter(p=>m.og[p]>0&&sideOf(m,p)&&sideOf(m,p)!==s).map(p=>`${esc(nm(p))} <small>(p.p.)</small>`);return[...g,...og].map(x=>`<li>⚽ ${x}</li>`).join('')};
   const mc=(id,cls,tag)=>{const x={...(st[id]||{id,name:nm(id)}),id,name:nm(id),avg:info.avg[id]};return futCard(x,false,{cls,tag,lb:'NOTA',bare:1,st:[['GOL',+m.goals?.[id]||0],['ASI',+m.assists?.[id]||0]],res:resOf(m,id)})};
-  const tierOf=v=>v==null?'silver':v>=8?'':v>=6?'silver':'bronze';
+  const tierOf=v=>v==null?'silver':v>=9?'icon':v>=7?'':v>=5?'silver':'bronze';
   const ideal=shown?idealTeam(m,info).filter(p=>p!==info.mvp):[];
   return`<div class="card lastm"><div class="lmhd"><img src="icons/crest.png" alt=""><div><span class="kick">Anterior partido</span><h2>${jn?'Partido '+jn:'Último partido'}</h2><small>${esc(fdate(m.date))}${m.place?' · '+esc(m.place):''}</small></div></div>
   <div class="lmsc"><div class="lmt a ${win==='a'?'w':''}"><b>Equipo A</b>${win==='a'?'<span class="vic">Victoria</span>':''}<ul>${scorers('a')}</ul></div>
@@ -1405,7 +1446,7 @@ function cronica(m,info){const a=+m.score.a,b=+m.score.b,w=a>b?'a':b>a?'b':'',jn
   const p3=`En las votaciones (${nv} de ${all.length} votaron), ${nm(info.mvp)} arrasó y se llevó el MVP${rank[1]?`, por delante de ${nm(rank[1])} (${fmtAvg(info.avg[rank[1]])})`:''}. ${info.muerto?`En la otra cara, el muertazo fue para ${nm(info.muerto)}${(+m.og?.[info.muerto]||0)>0?', que además se la metió en propia':''}.`:''}${og.length&&!og.includes(info.muerto)?` Y ojo a ${og.map(nm).join(' y ')}, que marcó en su propia portería.`:''}`;
   const quote=pick(['Hoy tocaba ganar y se ha ganado','Que se vaya preparando el siguiente','Esto solo acaba de empezar','El equipo ha estado a la altura'],'q');
   const scl=k=>sc(k).map(p=>`${esc(nm(p))}${m.goals[p]>1?' ('+m.goals[p]+')':''}`).concat(og.filter(p=>sideOf(m,p)&&sideOf(m,p)!==k).map(p=>esc(nm(p))+' (p.p.)')).join(', ')||'—';
-  const tierOf=v=>v==null?'silver':v>=8?'':v>=6?'silver':'bronze';
+  const tierOf=v=>v==null?'silver':v>=9?'icon':v>=7?'':v>=5?'silver':'bronze';
   const mx={...(st[info.mvp]||{}),id:info.mvp,name:nm(info.mvp),avg:info.avg[info.mvp]};
   const bar=(p,i)=>`<div class="cbr"><span class="cbn">${i+1}</span><span class="cbm">${esc(nm(p))}</span><span class="cbt"><i style="width:${info.avg[p]*10}%"></i></span><b>${fmtAvg(info.avg[p])}</b></div>`;
   return`<article class="cr3">
@@ -1456,7 +1497,7 @@ function vTabla(){
   ${tl(3,'⭐','MVP y muertazo','El MVP sale solo. El muertazo lo votáis vosotros.',`
     <div class="rduo"><div class="rmvp"><i>★</i><b>MVP</b><small>La mejor nota del partido</small></div><div class="rdead"><i>☠</i><b>Muertazo</b><small>El más votado como muertazo (si hay empate o nadie vota, la peor nota)</small></div></div>`)}
   ${tl(4,'🃏','Tu carta','Tu media es la <b>media de todas tus notas</b>, partido a partido. Según tu media, cambia tu carta:',`
-    <div class="mcards">${[['bronze','Bronce','Media menor de 6'],['silver','Plata','Media de 6 a 7,9'],['','Oro','Media de 8 o más'],['motm','MVP','MVP del último partido'],['dead','Muertazo','Muertazo del último partido']].map(([c,t,d],i)=>`<div class="mc"><div class="fut mini2 ${c}"><div class="sh"></div><span class="mr">${['1,0','6,0','8,0','',''][i]}</span><svg class="msil" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="13" r="7"/><path d="M6 38c1-9 7-14 14-14s13 5 14 14z"/></svg><span class="mt">${c==='motm'?'★ MVP':c==='dead'?'☠':''}</span></div><b>${t}</b><small>${d}</small></div>`).join('')}</div>
+    <div class="mcards">${[['bronze','Bronce','Media menor de 5'],['silver','Plata','Media de 5 a 6,9'],['','Oro','Media de 7 a 8,9'],['icon','Icono','Media de 9 a 10'],['concept','Concepto','Aún sin nota'],['motm','MVP','MVP del último partido'],['dead','Muertazo','Muertazo del último partido']].map(([c,t,d],i)=>`<div class="mc"><div class="fut mini2 ${c}"><div class="sh"></div><span class="mr">${['1,0','5,0','7,0','9,0','–','',''][i]}</span><svg class="msil" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="13" r="7"/><path d="M6 38c1-9 7-14 14-14s13 5 14 14z"/></svg><span class="mt">${c==='motm'?'★ MVP':c==='dead'?'☠':''}</span></div><b>${t}</b><small>${d}</small></div>`).join('')}</div>
     <div class="rstat"><p><b>En la carta también se ve:</b> partidos, goles, asistencias, MVP, victorias y muertazos.</p><p class="rfine">Se ven, pero <b>no cuentan para la media</b>. Sirven para los premios: Pichichi, Máximo asistente, Más MVP y Más Muertazos.</p></div>`)}
   ${tl(5,'🏆','Clasificación y premios','La clasificación se ordena por <b>media</b>: arriba, quien mejor nota tiene.',`
     <div class="rchips">${[['⚽','Pichichi','Goles'],['🎯','Máx. asistente','Asist.'],['⭐','Más MVP','MVP'],['☠️','Más Muertazos','Muert.']].map(([i,t,v])=>`<div><i>${i}</i><span>${t}</span><small class="muted">${v}</small></div>`).join('')}</div>
@@ -1480,7 +1521,7 @@ const fmtAvg=v=>v==null?'—':v.toFixed(1).replace('.',',');
 function streakOf(x){const f=x?.form||[];if(f.length<3)return'';const l=f.slice(-3);return l.every(r=>r==='w')?'hot':l.every(r=>r==='l')?'cold':''}
 function streakTag(x){const k=streakOf(x);return k?`<span class="stk-${k}" title="${k==='hot'?'3 victorias seguidas':'3 derrotas seguidas'}" aria-label="${k==='hot'?'En racha: 3 victorias seguidas':'Mala racha: 3 derrotas seguidas'}">${k==='hot'?'🔥':'🧊'}</span>`:''}
 function rsvpTag(id){const m=upcoming()[0];if(!m)return'';const v=m.rsvp?.[id]||'maybe';const k={yes:['ok','✓','Va al próximo partido'],maybe:['mb','?','En duda para el próximo partido'],no:['no','✕','No va al próximo partido']}[v];return k?`<span class="rsv ${k[0]}" title="${k[2]}" aria-label="${k[2]}">${k[1]}</span>`:''}
-function cardTier(x){const lk=x?.id&&S.players[x.id]?.look?.tier;if(x.avg==null&&['elite','gold','silver','bronze'].includes(lk))return lk==='gold'?'':lk;return x.avg==null?'silver':x.avg>=8?'':x.avg>=6?'silver':'bronze'}
+function cardTier(x){const lk=x?.id&&S.players[x.id]?.look?.tier;return x.avg==null?'concept':x.avg>=9?'icon':x.avg>=7?'':x.avg>=5?'silver':'bronze'}
 let GC=null;
 function resOf(m,id){const sd=sideOf(m,id),a=+m.score?.a,b=+m.score?.b;if(!sd||isNaN(a)||isNaN(b))return'';const d=sd==='a'?a-b:b-a;return d>0?'w':d<0?'l':'d'}
 
@@ -1510,8 +1551,8 @@ function vJugadores(){
   if(!xs.length)return empty('Todavía no hay jugadores','Cada uno se añade desde Inicio con su nombre.',`<button class="pri" data-act="tab" data-t="inicio">Ir a Inicio</button>`);
   return`<div class="clubhd"><img src="icons/crest.png" alt=""><div><h2>Baradicto FC</h2><span>${xs.length} jugadores</span></div></div>
   ${jbar}<div class="sortrow"><label for="sortSel">Ordenar por</label><select id="sortSel" data-sort="1">${Object.entries(SK).map(([k,[t]])=>`<option value="${k}" ${k===sortBy?'selected':''}>${t}</option>`).join('')}</select></div>${jm?`<p class="jinfo">Notas de la <b>Partido ${pm.indexOf(jm)+1}</b> · ${esc(fdate(jm.date))} · ${esc(jm.score?.a)}-${esc(jm.score?.b)}${revealed(jm)?'':' · votación abierta'}</p>`:''}<div class="cards">${(()=>{const best=k=>{if(jm)return null;const r=xs.filter(x=>(x[k]||0)>0).sort((p,q)=>q[k]-p[k]);return r[0]&&!(r[1]&&r[1][k]===r[0][k])?r[0].id:null},bg=best('g'),ba=best('a');return xs.map(x=>{const c=futCard(x,false,jopt(x)),g=x.id===bg,as=x.id===ba;if(!g&&!as)return c;return`<div class="aura ${g?'au-g':''} ${as?'au-a':''}">${g?'<span class="auf">'+'<i></i>'.repeat(9)+'</span>':''}${as?'<span class="auo">'+'<i></i>'.repeat(6)+'</span>':''}${c}<div class="autags">${g?'<span class="autag g">⚽ Pichichi</span>':''}${as?'<span class="autag a">🎯 Máx. asistente</span>':''}</div></div>`}).join('')})()}</div>
-  <div class="card" style="margin-top:18px"><h3 style="margin:0 0 4px;text-align:center">Estilos de cartas</h3><div class="mcards">${[['','Oro','8,0'],['silver','Plata','6,0'],['bronze','Bronce','1,0'],['motm','MVP',''],['dead','Muertazo','']].map(([c,t,r])=>`<div class="mc"><div class="fut mini2 ${c}"><div class="sh"></div><span class="mr">${r}</span><svg class="msil" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="13" r="7"/><path d="M6 38c1-9 7-14 14-14s13 5 14 14z"/></svg><span class="mt">${c==='motm'?'★ MVP':c==='dead'?'☠':''}</span></div><b>${t}</b></div>`).join('')}</div></div>
-  <div class="card" style="margin-top:12px">${isAdmin()?'<form id="fAddP" class="row"><input id="pName" maxlength="24" placeholder="Nombre de alguien sin la app" autocomplete="off" style="flex:1 1 180px"><button class="pri">Añadir jugador</button></form><p class="muted">Solo tú, como administrador, puedes añadir jugadores. Cuando esa persona entre con su cuenta, podrá elegir su ficha. Para borrar a alguien, toca su carta.</p>':''}<p class="muted" style="margin-bottom:0">La media es la nota que os ponéis después de cada partido (de 1 a 10). Bronce por debajo de 6, plata desde 6 y oro desde 8. Además, el MVP y el muertazo del último partido llevan su carta especial.</p></div>
+  <div class="card" style="margin-top:18px"><h3 style="margin:0 0 4px;text-align:center">Estilos de cartas</h3><div class="mcards">${[['icon','Icono','9,0'],['','Oro','7,0'],['silver','Plata','5,0'],['bronze','Bronce','1,0'],['concept','Concepto','–'],['motm','MVP',''],['dead','Muertazo','']].map(([c,t,r])=>`<div class="mc"><div class="fut mini2 ${c}"><div class="sh"></div><span class="mr">${r}</span><svg class="msil" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="13" r="7"/><path d="M6 38c1-9 7-14 14-14s13 5 14 14z"/></svg><span class="mt">${c==='motm'?'★ MVP':c==='dead'?'☠':''}</span></div><b>${t}</b></div>`).join('')}</div></div>
+  <div class="card" style="margin-top:12px">${isAdmin()?'<form id="fAddP" class="row"><input id="pName" maxlength="24" placeholder="Nombre de alguien sin la app" autocomplete="off" style="flex:1 1 180px"><button class="pri">Añadir jugador</button></form><p class="muted">Solo tú, como administrador, puedes añadir jugadores. Cuando esa persona entre con su cuenta, podrá elegir su ficha. Para borrar a alguien, toca su carta.</p>':''}<p class="muted" style="margin-bottom:0">La media es la nota que os ponéis después de cada partido (de 1 a 10). Bronce por debajo de 5, plata desde 5, oro desde 7 e icono desde 9. Quien aún no tiene nota lleva la carta concepto. Además, el MVP y el muertazo del último partido llevan su carta especial.</p></div>
 `;
 }
 function vPlayer(x,st,pairs,infos){
@@ -1535,7 +1576,7 @@ function noteChart(id,infos){
   const pts=playedMatches().map(m=>({m,v:infos?.[m.id]?.avg?.[id]})).filter(p=>p.v!=null);
   if(!pts.length)return'';const W=320,H=150,L=26,Rr=10,T=12,B=26,n=pts.length;
   const X=i=>n===1?(L+W-Rr)/2:L+(W-L-Rr)*i/(n-1),Y=v=>T+(H-T-B)*(10-v)/9;
-  const col=v=>v>=8?'#e2b13c':v>=6?'#aeb8c1':'#cd8a5c';
+  const col=v=>v>=9?'#fff1c2':v>=7?'#e2b13c':v>=5?'#aeb8c1':'#cd8a5c';
   const avg=pts.reduce((s2,p)=>s2+p.v,0)/n;
   const path=pts.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p.v).toFixed(1)).join(' ');
   const step=Math.ceil(n/8);
@@ -1598,8 +1639,8 @@ async function shareJornada(m){if(!m)return;const info=compute().infos[m.id];if(
     g.font=F(600,28,'Barlow');g.fillStyle='rgba(255,255,255,.85)';[...sc,...og].slice(0,5).forEach((t,i)=>{let l=t;while(g.measureText(l).width>W*.3&&l.length>4)l=l.slice(0,-2)+'.';g.fillText(l,x,sy+168+i*36)})});
   g.font=F(800,170);g.fillStyle='#fff';g.fillText(`${isNaN(sa)?'-':sa}`,W/2-95,sy+225);g.fillText(`${isNaN(sb)?'-':sb}`,W/2+95,sy+225);g.fillStyle='#f6d77a';g.font=F(800,100);g.fillText('-',W/2,sy+205);
   // carta FIFA en canvas
-  const tierOf=v=>v==null?'silver':v>=8?'gold':v>=6?'silver':'bronze';
-  const TC={gold:['#fff3c4','#e9b937','#a8741a','#2a1d00','rgba(60,35,0,.3)'],silver:['#ffffff','#c7cfd6','#7d8891','#1c252c','rgba(20,30,40,.28)'],bronze:['#ffd9b8','#cd8a5c','#7c4322','#2a1206','rgba(50,20,0,.3)'],
+  const tierOf=v=>v==null?'silver':v>=9?'icon':v>=7?'gold':v>=5?'silver':'bronze';
+  const TC={icon:['#fffdf6','#f3ead3','#d8c8a0','#2a1a00','rgba(176,122,20,.7)'],gold:['#fff3c4','#e9b937','#a8741a','#2a1d00','rgba(60,35,0,.3)'],silver:['#ffffff','#c7cfd6','#7d8891','#1c252c','rgba(20,30,40,.28)'],bronze:['#ffd9b8','#cd8a5c','#7c4322','#2a1206','rgba(50,20,0,.3)'],
     motm:['#2b2b2b','#090909','#1d1606','#f6d77a','rgba(246,215,122,.5)'],dead:['#a7ad66','#8a8445','#5e4f28','#2a2a10','rgba(40,35,10,.5)']};
   const shape=(x,y,w,h)=>{g.beginPath();[[.09,0],[.91,0],[1,.06],[1,.86],[.5,1],[0,.86],[0,.06]].forEach(([a,b],i)=>g[i?'lineTo':'moveTo'](x+a*w,y+b*h));g.closePath()};
   const card=(id,x,y,w,kind,tag)=>{const h=w/.7,u=w/100,[c1,c2,c3,ink,line]=TC[kind];const v=info.avg[id];
@@ -1743,7 +1784,7 @@ function showRev(){if(!REV)return;const{m,step}=REV,info=compute().infos[m.id],s
   const mc=(id,cls,tag,big=true)=>{const x={...(st[id]||{id,name:nm(id)}),id,name:nm(id),avg:info.avg[id]};return futCard(x,big,{cls,tag,lb:'NOTA',bare:1,st:[['GOL',+m.goals?.[id]||0],['ASI',+m.assists?.[id]||0]],res:resOf(m,id)})};
   const me=meId(),all=[...(m.teams?.a||[]),...(m.teams?.b||[])].filter(p=>S.players[p]&&info.avg[p]!=null);const iPlayed=me&&all.includes(me);
   const steps=revSteps(m,info);const kind=steps[step]||'all';const nextLab=k=>({mvp:'Ver el MVP ★',mu:'Ver el muertazo ☠',me:'Y ahora… tu carta ✨',all:'Ver todas las notas'})[k]||'Ver partido';const nx=steps[step+1];
-  const tierOf=v=>v==null?'silver':v>=8?'':v>=6?'silver':'bronze';const rank=all.slice().sort((a,b)=>info.avg[b]-info.avg[a]);
+  const tierOf=v=>v==null?'silver':v>=9?'icon':v>=7?'':v>=5?'silver':'bronze';const rank=all.slice().sort((a,b)=>info.avg[b]-info.avg[a]);
   const sa=+m.score?.a,sb=+m.score?.b;
   const X='<button class="rvx" data-rv="close" aria-label="Cerrar">✕</button>';
   if(step===0)o.innerHTML=`<div class="rvbox rv0">${X}<img class="rvcrest" src="icons/crest.png" alt=""><span class="rvk">¡Ya hay resultados!</span><h2>${jn?'Partido '+jn:'Último partido'}</h2><p class="rvd">${esc(fdate(m.date))}${m.place?' · '+esc(m.place):''}</p>
@@ -2159,7 +2200,7 @@ async function checkMilestones(){
     const before=compute(x=>x.id!==m.id).st,after=compute().st;const ps=[...(m.teams.a||[]),...(m.teams.b||[])].filter(p=>S.players[p]?.uid);
     for(const p of ps){const b0=new Set(badgesFor(before[p],before).map(x=>x[1])),b1=badgesFor(after[p],after).filter(x=>!b0.has(x[1]));
       const msgs=b1.map(x=>'Logro nuevo: '+x[1]+' ('+x[2]+')');
-      if((after[p].avg??0)>=8&&(before[p].avg??0)<8)msgs.unshift('¡Tu carta sube a ORO! Ya tienes '+fmtAvg(after[p].avg)+' de media');
+      if((after[p].avg??0)>=9&&(before[p].avg??0)<9)msgs.unshift('¡Tu carta sube a ICONO! Ya tienes '+fmtAvg(after[p].avg)+' de media');else if((after[p].avg??0)>=7&&(before[p].avg??0)<7)msgs.unshift('¡Tu carta sube a ORO! Ya tienes '+fmtAvg(after[p].avg)+' de media');
       if(msgs.length)feed(msgs.join('. '),{type:'milestone',mid:m.id,to:[p]})}
   }}finally{msBusy=false}
 }
