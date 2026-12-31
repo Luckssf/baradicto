@@ -1307,6 +1307,7 @@ const timerBox=m=>m.playedAt&&!revealed(m)?`<div class="timer"><span>Tiempo para
 function voteCard(m,me){
   const all=[...(m.teams.a||[]),...(m.teams.b||[])].filter(p=>S.players[p]);
   const n=votesOf(m.id).length;
+  if(revealed(m))return'';
   if(!me)return`<div class="card"><h2>Valoraciones</h2><p class="muted">Dinos quién eres para votar.</p></div>`;
   if(revealed(m)&&!S.votes[m.id+'_'+me])return`<div class="card"><h2>Valoraciones</h2><p class="muted">La votación de este partido ya ha terminado.</p></div>`;
   if(!all.includes(me))return`<div class="card"><h2>Valoraciones</h2><p class="muted">Solo votan los que jugaron. Llevan ${n} de ${all.length}.</p></div>`;
