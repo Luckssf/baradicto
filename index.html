@@ -1524,12 +1524,19 @@ let PEN=null,penRank=null,penTab='r';
 function penBtn(){return`<button type="button" class="pengo" data-act="penopen" aria-label="Jugar a los penaltis"><span class="pgb"><svg viewBox="0 0 24 24" class="uii">${BALL}</svg></span><span><b>Penaltis Baradicto</b><small>Mientras llega el siguiente partido</small></span></button>`}
 function penOpen(){penClose();const d=document.createElement('div');d.id='penOv';d.className='pnx';d.innerHTML=`<div class="pensh" role="dialog" aria-label="Penaltis Baradicto"><div class="penhd"><span class="pgb"><svg viewBox="0 0 24 24" class="uii">${BALL}</svg></span><b>Penaltis Baradicto</b><button type="button" class="xbtn penxb" data-act="penx" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div><div id="penBody"></div></div>`;
   d.addEventListener('click',e=>{if(e.target===d)penClose()});document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add('on'));penLadder();penFetchRank()}
-function penClose(){if(PEN){PEN.stop=true;PEN=null}document.getElementById('penOv')?.remove()}
+function penClose(){if(PEN){PEN.stop=true;PEN=null}penForfeit();document.getElementById('penOv')?.remove()}
 async function penFetchRank(){try{const s=await db.collection('game').get();const docs=s.docs.map(d=>({id:d.id,...d.data()}));penRank=docs.filter(x=>x.pid&&S.players[x.pid]);{const me=meId(),mine=docs.find(x=>x.pid===me&&x.id===me);if(mine&&mine.bg!=null){const pr=penLoad();if(pr.bg==null&&(pr.bestRun||0)<=(mine.best||0)){pr.bestRun=mine.best||0;pr.bg=mine.bg;pr.bts=mine.bts||0;const w=penWk(pr);if(mine.wk?.k===w.k&&w.bg==null||mine.wk?.k===w.k&&!w.bg){w.best=Math.max(w.best||0,mine.wk.best||0);w.bg=mine.wk.bg||0;w.bts=mine.wk.bts||0}penSave(pr)}}if(mine?.day?.k===dayKey()){const pr=penLoad(),d=penDay(pr);if((mine.day.n||0)>d.n){d.n=mine.day.n;penSave(pr)}}}
     const W=docs.find(d=>d.id==='_weeks')||{};const cur=weekKey();const byK={};for(const x of penRank){const k=x.wk?.k;if(k&&k<cur&&x.wk.shots)(byK[k]=byK[k]||[]).push(x)}
     const add={};for(const k in byK){if(W[k])continue;const t=byK[k].sort((a,b)=>penCmp({best:a.wk.best,bg:a.wk.bg,bts:a.wk.bts||a.ts},{best:b.wk.best,bg:b.wk.bg,bts:b.wk.bts||b.ts}))[0];if(t)add[k]=t.pid}
     if(Object.keys(add).length){const {id,...rest}=W;await db.doc('game/_weeks').set({...rest,...add})}if(!PEN)penLadder()}catch(e){}}
-function penLadder(){if(PEN){PEN.stop=true;PEN=null}document.getElementById('penOv')?.classList.remove('pplay');const b=document.getElementById('penBody');if(!b)return;const me=meId(),pr=penLoad();const run=penRun(pr);penSave(pr);const rs=penRivals();
+function penLiveSet(P){const pr=penLoad();const sh=[...P.shots.map(x=>x.r)];if(P.anim&&!P.anim.done)sh.push(P.anim.r);pr.live={rid:P.rid,need:P.T.need,n:sh.length,g:sh.filter(x=>x==='gol').length};penSave(pr)}
+function penBest(pr,wk,reached,rg){const nowT=Date.now(),better=(o,b,gg)=>reached>(o[b]||0)||(reached===(o[b]||0)&&rg>(o[gg]||0));if(better(pr,'bestRun','bg')){pr.bestRun=reached;pr.bg=rg;pr.bts=nowT}if(better(wk,'best','bg')){wk.best=reached;wk.bg=rg;wk.bts=nowT}}
+function penForfeit(){const me=meId();if(!me)return;const pr=penLoad();if(!pr.live)return;const L=pr.live;delete pr.live;if(!L.n){penSave(pr);return}
+  const run=penRun(pr),wk=penWk(pr);const won=L.n>=5&&L.g>=(L.need||3);if(won)run.at++;run.g=(run.g||0)+L.g;penBest(pr,wk,run.at,run.g);if(won){pr.wins=(pr.wins||0)+1;wk.wins=(wk.wins||0)+1}wk.goals+=L.g;wk.shots+=5;pr.goals=(pr.goals||0)+L.g;pr.shots=(pr.shots||0)+5;pr.games=(pr.games||0)+1;if(L.g>0){pr.pf=pr.pf||{};pr.pf.first=1}
+  const done=won&&run.at>=penRivals().length;if(!won||done){pr.run={seed:(Math.random()*4e9)>>>0,at:0};penDay(pr).n++}penSave(pr);
+  try{db.doc('game/'+me).set({pid:me,best:pr.bestRun||0,bg:pr.bg||0,bts:pr.bts||0,goals:pr.goals,shots:pr.shots,games:pr.games,wins:pr.wins||0,wk,pf:pr.pf||{},day:pr.day,ts:Date.now()})}catch(e){}
+  if(!won)try{toast('Saliste a mitad de partido: has perdido una vida')}catch(e){}}
+function penLadder(){if(!PEN)penForfeit();if(PEN){PEN.stop=true;PEN=null}document.getElementById('penOv')?.classList.remove('pplay');const b=document.getElementById('penBody');if(!b)return;const me=meId(),pr=penLoad();const run=penRun(pr);penSave(pr);const rs=penRivals();
   const next=Math.min(run.at,rs.length-1);const done=run.at;const beat=new Set(rs.slice(0,run.at).map(r=>r.id));
     const tabs=`<div class="pentab"><button type="button" class="${penTab==='r'?'on':''}" data-act="pentab" data-t="r">Rivales</button><button type="button" class="${penTab!=='r'?'on':''}" data-act="pentab" data-t="t">Tabla</button></div>`;
   if(penTab==='t'||penTab==='h'){const wk=penWk(pr),cur=weekKey();const mine={pid:me,best:pr.bestRun||0,bg:pr.bg||0,bts:pr.bts||0,goals:pr.goals||0,shots:pr.shots||0,games:pr.games||0,wk};
@@ -1564,6 +1571,7 @@ function penPlay(rid){if(PEN)PEN.stop=true;const me=meId();if(!me||!S.players[ri
   cv.width=W*dpr;cv.height=Hf*dpr;cv.style.width=W+'px';cv.style.height=Hf+'px';
   const ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
   const rl=penRivals(),ri=rl.findIndex(x=>x.id===rid),pw=penPow(ri,rl.length);
+  {const pr0=penLoad();pr0.live={rid,n:0,g:0};penSave(pr0)}
   PEN={full:1,dy,Hf,top,me,rid,T,W,H,ctx,pw,shots:[],phase:'aim',t0:performance.now(),u:.5,v:.5,anim:null,stop:false,msg:'Toca para apuntar'};
   cv.addEventListener('pointerdown',e=>{e.preventDefault();penTap()});penDots();const P0=PEN;requestAnimationFrame(t=>penLoop(P0,t))}
 function penDots(){const d=document.getElementById('pDots');if(!d||!PEN)return;d.innerHTML=[0,1,2,3,4].map(i=>{const s=PEN.shots[i];return`<i class="${s?s.r==='gol'?'g':'x':''}"></i>`}).join('')}
@@ -1586,7 +1594,7 @@ function penShoot(){const P=PEN,T=P.T,u=P.u,v=P.v;let r;
   if(out)r='fuera';else if(post)r='palo';else r=pwSave||(cov.includes(sz)&&(P.pw==='lado'||Math.random()<grab))?'parada':'gol';P.last=sz;
   if(pwSave&&!cov.includes(sz))kz=sz;
   const[gu,gv]=r==='parada'?[u,Math.max(.08,Math.min(.95,v))]:PZ[kz];
-  P.phase='fly';P.anim={t0:performance.now(),u,v,gu,gv,kz,r,cov};penMsg('...')}
+  P.phase='fly';P.anim={t0:performance.now(),u,v,gu,gv,kz,r,cov};penMsg('...');penLiveSet(P)}
 async function penNotify(me,o){try{const s=await db.collection('game').get();const others=s.docs.map(d=>d.data()).filter(x=>x.pid!==me&&S.players[x.pid]);const cur=weekKey();
   const day=weekKey()+'_'+new Date().getDate(),LK='pennot_'+(window.GRP?.id||'')+'_'+me;let lim=false;try{lim=localStorage.getItem(LK)===day}catch(e){}
   const post=(text,extra)=>{const silent=lim;try{localStorage.setItem(LK,day)}catch(e){}return db.collection('feed').doc().set({type:'game',text,by:me,ts:Date.now(),...(silent?{silent:true}:{}),...(extra||{})}).catch(()=>{})};const N=nm(me);
@@ -1597,8 +1605,7 @@ async function penNotify(me,o){try{const s=await db.collection('game').get();con
 function penEnd(){const P=PEN;const g=P.shots.filter(s=>s.r==='gol').length,win=g>=P.T.need;const pr=penLoad();const run=penRun(pr),wk=penWk(pr);const rs=penRivals();
   const prevBest=pr.bestRun||0,prevWk={best:wk.best,bg:wk.bg||0};let complete=false,nx=null,fell=null;
   if(win){run.at++;if(run.at>=rs.length){complete=true}else nx=rs[run.at]}else fell=run.at;
-  const reached=run.at;run.g=(run.g||0)+g;const better=(o,b,gg)=>reached>(o[b]||0)||(reached===(o[b]||0)&&run.g>(o[gg]||0));const nowT=Date.now();
-  if(better(pr,'bestRun','bg')){pr.bestRun=reached;pr.bg=run.g;pr.bts=nowT}if(better(wk,'best','bg')){wk.best=reached;wk.bg=run.g;wk.bts=nowT}wk.goals+=g;wk.shots+=5;wk.wins+=win?1:0;
+  delete pr.live;const reached=run.at;run.g=(run.g||0)+g;penBest(pr,wk,reached,run.g);wk.goals+=g;wk.shots+=5;wk.wins+=win?1:0;
   pr.goals=(pr.goals||0)+g;pr.shots=(pr.shots||0)+5;pr.games=(pr.games||0)+1;pr.wins=(pr.wins||0)+(win?1:0);
   pr.pf=pr.pf||{};if(g>0)pr.pf.first=1;if(g===5)pr.pf.perfect=1;if(win&&P.pw==='lado')pr.pf.muralla=1;
   if(!win||complete){pr.run={seed:(Math.random()*4e9)>>>0,at:0};penDay(pr).n++}const left=penLeft(pr);penSave(pr);
