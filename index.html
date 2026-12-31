@@ -868,6 +868,14 @@ html{background:#07050e}@media (max-width:1023px){.chatv{bottom:calc(74px + max(
 .cbdots{text-align:center;color:#6d6596;letter-spacing:4px;font-size:12px}
 .crdg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.crdg div{display:flex;flex-direction:column;align-items:center;padding:8px 4px;border-radius:12px;background:rgba(0,0,0,.25)}.crdg b{font:800 30px/1 "Barlow Condensed",sans-serif;color:#fff}.crdg span{font-size:11px;color:#a59dc6;text-transform:uppercase;letter-spacing:.8px}
 @media (min-width:700px){.crside{grid-template-columns:1fr 1fr}}
+
+.rvrec{width:100%;max-width:340px;margin:8px auto 4px;padding:10px 12px;border-radius:16px;background:rgba(0,0,0,.35);border:1px solid rgba(226,177,60,.4);opacity:0;animation:rvrecIn .5s ease 2.8s forwards}
+.rvrec h4{margin:0 0 8px;font:800 14px/1 "Barlow Condensed",sans-serif;letter-spacing:1.2px;text-transform:uppercase;color:#f6d77a;display:flex;justify-content:space-between;align-items:baseline;gap:8px}.rvrec h4 small{font:600 11px Barlow,sans-serif;letter-spacing:0;text-transform:none;color:#a59dc6}
+.rvrn{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.rvrn span{min-width:42px;padding:5px 8px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);font:800 18px/1 "Barlow Condensed",sans-serif;color:#fff;opacity:0;transform:scale(.6);animation:rvrnIn .35s cubic-bezier(.3,1.6,.5,1) forwards}
+.rvrn span.hi{background:linear-gradient(160deg,#f6d77a,#b8862a);color:#1a1000;border-color:#f6d77a}.rvrn span.lo{background:rgba(120,30,40,.5);border-color:rgba(255,120,120,.4)}
+.rvrec p{margin:8px 0 0;font-size:12.5px;color:#d9d1f5}.rvrec p b{color:#f6d77a}
+@keyframes rvrecIn{to{opacity:1}}@keyframes rvrnIn{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.rvrec,.rvrn span{animation:none;opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -1678,19 +1686,20 @@ function showRev(){if(!REV)return;const{m,step}=REV,info=compute().infos[m.id],s
   if(step===0)o.innerHTML=`<div class="rvbox rv0">${X}<img class="rvcrest" src="icons/crest.png" alt=""><span class="rvk">¡Ya hay resultados!</span><h2>${jn?'Partido '+jn:'Último partido'}</h2><p class="rvd">${esc(fdate(m.date))}${m.place?' · '+esc(m.place):''}</p>
     <div class="rvsc"><div><small>Equipo A</small><b class="a">${isNaN(sa)?'-':sa}</b></div><i>-</i><div><small>Equipo B</small><b>${isNaN(sb)?'-':sb}</b></div></div>
     <p class="rvq">¿Quién ha sido el MVP? ¿Y el muertazo? 👀</p><button class="gold rvgo" data-rv="next">Ver resumen</button></div>`;
-  else if(kind==='mvp')o.innerHTML=`<div class="rvbox rv1">${X}<div class="rays"></div><span class="rvk">★ MVP de la ${jn?'partido '+jn:'partido'} ★</span>
+  else if(kind==='mvp')o.innerHTML=`<div class="rvbox rv1">${X}<div class="rays"></div><span class="rvk">★ MVP del ${jn?'partido '+jn:'partido'} ★</span>
     <div class="flip"><div class="fin"><div class="fback"><img src="icons/crest.png" alt=""></div><div class="ffront">${mc(info.mvp,'motm','<span class="sptag">★ MVP</span>')}</div></div></div>
     <h2 class="rvn">${esc(nm(info.mvp))}</h2><p class="rvd">Nota del partido: <b>${fmtAvg(info.avg[info.mvp])}</b></p>${'<i class="spk"></i>'.repeat(14)}
     <button class="gold rvgo" data-rv="${nx?'next':'match'}">${nextLab(nx)}</button></div>`;
   else if(kind==='me'){const v=info.avg[me],pos=rank.indexOf(me)+1;const r=resOf(m,me);const sp=me===info.mvp?'motm':me===info.muerto?'dead':tierOf(v);
-    o.innerHTML=`<div class="rvbox rv3 t-${sp||'gold'}">${X}<div class="rvflash"></div><div class="rvring"></div><div class="rays soft"></div>${'<i class="cf"></i>'.repeat(26)}<span class="rvk">Tu carta de la ${jn?'partido '+jn:'partido'}</span>
+    o.innerHTML=`<div class="rvbox rv3 t-${sp||'gold'}">${X}<div class="rvflash"></div><div class="rvring"></div><div class="rays soft"></div>${'<i class="cf"></i>'.repeat(26)}<span class="rvk">Tu carta del ${jn?'partido '+jn:'partido'}</span>
     <div class="flip"><div class="fin"><div class="fback"><img src="icons/crest.png" alt=""></div><div class="ffront">${mc(me,sp,'')}</div></div></div>
-    <div class="rvmine"><b class="cnt" data-to="${v}">0,0</b><span>${pos}º de ${rank.length}</span></div><p class="rvd">${r==='w'?'Y encima ganaste 💪':r==='l'?'Esta vez tocó perder':r==='d'?'Empate a todo':''}</p>
+    <div class="rvmine"><b class="cnt" data-to="${v}">0,0</b><span>${pos}º de ${rank.length}</span></div>${(()=>{const rs=votesOf(m.id).filter(x=>x.voter!==me&&x.ratings&&x.ratings[me]!=null).map(x=>+x.ratings[me]).sort((x,y)=>y-x);if(!rs.length)return'';const mu=votesOf(m.id).filter(x=>x.muerto===me).length;
+      return`<div class="rvrec"><h4>Lo que te han votado <small>${rs.length} votos · anónimos</small></h4><div class="rvrn">${rs.map((n,i)=>`<span class="${n>=8?'hi':n<6?'lo':''}" style="animation-delay:${2.9+i*.08}s">${fmtAvg(n)}</span>`).join('')}</div><p>Más alta <b>${fmtAvg(rs[0])}</b> · Más baja <b>${fmtAvg(rs[rs.length-1])}</b>${mu?` · ☠ ${mu} voto${mu>1?'s':''} a muertazo`:''}</p></div>`})()}<p class="rvd">${r==='w'?'Y encima ganaste 💪':r==='l'?'Esta vez tocó perder':r==='d'?'Empate a todo':''}</p>
     <button class="gold rvgo" data-rv="${nx?'next':'match'}">${nextLab(nx)}</button></div>`}
-  else if(kind==='all')o.innerHTML=`<div class="rvbox rv4">${X}<span class="rvk">Notas de la ${jn?'partido '+jn:'partido'}</span><h2>Todas las notas</h2>
+  else if(kind==='all')o.innerHTML=`<div class="rvbox rv4">${X}<span class="rvk">Notas del ${jn?'partido '+jn:'partido'}</span><h2>Todas las notas</h2>
     <div class="rvgrid">${rank.map((p,i)=>`<div class="rvc" style="animation-delay:${i*70}ms"><span class="rvpos">${i+1}</span>${mc(p,p===info.mvp?'motm':p===info.muerto?'dead':tierOf(info.avg[p]),'',false)}</div>`).join('')}</div>
     <button class="gold rvgo" data-rv="${nx?'next':'match'}">${nextLab(nx)}</button></div>`;
-  else o.innerHTML=`<div class="rvbox rv2">${X}${'<i class="skl">☠</i>'.repeat(10)}<span class="rvk">☠ Muertazo de la ${jn?'partido '+jn:'partido'} ☠</span>
+  else o.innerHTML=`<div class="rvbox rv2">${X}${'<i class="skl">☠</i>'.repeat(10)}<span class="rvk">☠ Muertazo del ${jn?'partido '+jn:'partido'} ☠</span>
     <div class="drop">${mc(info.muerto,'dead','<span class="sptag">☠ MUERTAZO</span>')}</div>
     <h2 class="rvn">${esc(nm(info.muerto))}</h2><p class="rvd">Nota del partido: <b>${fmtAvg(info.avg[info.muerto])}</b></p>
     <button class="gold rvgo" data-rv="${nx?'next':'match'}">${nextLab(nx)}</button></div>`;
