@@ -1059,6 +1059,19 @@ button.gold .uii,.sptag .uii,.crk .uii,.pill .uii,.jbar .on .uii,.seg .on .uii,.
 
 .pnx{padding-top:calc(env(safe-area-inset-top,0px) + 10px)}.pensh{max-height:calc(100dvh - env(safe-area-inset-top,0px) - 10px)!important}
 .pentab.sub{margin-top:-4px}.pentab.sub button{min-height:34px;font-size:13px}.penwk{margin:-4px 0 10px;font-size:12.5px;color:#cfc6ee;text-align:center}.pglead{font-style:normal;font:800 10px/1 Barlow,sans-serif;text-transform:uppercase;padding:3px 6px;border-radius:6px;background:#e2b13c;color:#160d00;flex:none}
+
+.ntb{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.nth{display:grid;grid-template-columns:minmax(0,1fr) 62px 56px;gap:8px;padding:0 10px;font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:#a59dc6}.nth span:nth-child(n+2){text-align:center}
+.ntr{display:grid;grid-template-columns:22px 40px minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+.ntr.mvp{background:linear-gradient(90deg,rgba(226,177,60,.25),rgba(255,255,255,.03));border-color:rgba(226,177,60,.55)}.ntr.mu{background:linear-gradient(90deg,rgba(120,140,80,.22),rgba(255,255,255,.03));border-color:rgba(160,180,110,.35)}.ntr.ntme{box-shadow:inset 3px 0 0 #8b6dff}
+.ntp{font:800 14px "Barlow Condensed",sans-serif;color:#a59dc6;text-align:center}.ntr.mvp .ntp{color:#f6d77a}
+.ntav{width:40px;height:40px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#2a1d63;font-weight:800;border:2px solid rgba(255,255,255,.15)}.ntav img{width:100%;height:100%;object-fit:cover}.ntr.mvp .ntav{border-color:#e2b13c}
+.ntn{min-width:0}.ntn b{display:flex;align-items:center;gap:6px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ntn small{display:block;font-size:11.5px;color:#a59dc6}
+.ntb1,.ntb2{font-style:normal;font:800 10px/1 Barlow,sans-serif;padding:3px 6px;border-radius:6px;background:#e2b13c;color:#160d00;flex:none}.ntb2{background:#6f7d47;color:#fff}
+.ntbar{display:block;height:5px;margin-top:5px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}.ntbar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#6b4ff0,#f6d77a)}
+.ntv{min-width:52px;text-align:center;padding:5px 6px;border-radius:10px;font:800 17px/1 "Barlow Condensed",sans-serif;background:rgba(255,255,255,.08);color:#e7e1fa}.ntv.up{background:linear-gradient(160deg,#fff3c4,#e2b13c);color:#160d00}.ntv.dn{background:rgba(160,160,180,.22);color:#b9b4c9}
+.ntg{min-width:48px;text-align:right;font:800 24px/1 "Barlow Condensed",sans-serif;color:#f6d77a}
+.ntl{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;margin:4px 2px 0;font-size:12px;color:#a59dc6}.ntl i{width:12px;height:12px;border-radius:4px;display:inline-block}.ntl i.up{background:#e2b13c}.ntl i.dn{background:rgba(160,160,180,.45)}.ntl span{display:inline-flex;align-items:center;gap:5px}
 </style>
 </head>
 <body>
@@ -1803,7 +1816,9 @@ function summaryCard(m){
   else h+=`<p class="muted">Cuando votéis saldrán las notas, el MVP y el muertazo.</p>`;
   if(info.n)h+=`<button class="gold" data-act="revopen" data-m="${esc(m.id)}" style="width:100%;margin:4px 0 6px">✨ Ver resumen</button>`;
   if(info.n)h+=`<button class="pri" data-act="sharej" data-m="${esc(m.id)}" style="width:100%;margin:4px 0 6px">Compartir resumen del partido</button>`+idealPitch(m,info)+'<h3>Notas</h3>';
-  h+=`<div class="scroll"><table><thead><tr><th>Jugador</th><th class="n">Nota</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(nm(r.p))}${r.p===info.mvp?' ★':r.p===info.muerto?' ☠':''}</td><td class="n"><b>${fmtAvg(r.avg)}</b></td></tr>`).join('')}</tbody></table></div>`;
+  {const me=meId(),mv=votesOf(m.id).find(v=>v.voter===me)?.ratings||null;const side=p=>(m.teams?.a||[]).includes(p)?'a':(m.teams?.b||[]).includes(p)?'b':'';
+  h+=`<div class="ntb">${mv?'<div class="nth"><span></span><span>Tu voto</span><span>Nota</span></div>':''}${rows.map((r,i)=>{const ph=photoOf(r.p),yv=mv?mv[r.p]:null,cls=yv==null?'':yv>r.avg+.05?'up':yv<r.avg-.05?'dn':'eq',sd=side(r.p);
+    return`<div class="ntr ${r.p===info.mvp?'mvp':r.p===info.muerto?'mu':''} ${r.p===me?'ntme':''}"><span class="ntp">${i+1}</span><span class="ntav">${ph?`<img src="${esc(ph)}" alt="">`:esc(ini(nm(r.p)))}</span><span class="ntn"><b>${esc(nm(r.p))}${r.p===info.mvp?'<i class="ntb1">MVP</i>':r.p===info.muerto?'<i class="ntb2">☠</i>':''}</b><small>${sd?'Equipo '+sd.toUpperCase():''}</small><i class="ntbar"><i style="width:${Math.max(4,r.avg*10)}%"></i></i></span>${mv?`<span class="ntv ${cls}">${yv==null?(r.p===me?'Tú':'–'):fmtAvg(yv)}</span>`:''}<span class="ntg">${fmtAvg(r.avg)}</span></div>`}).join('')}${mv?'<p class="ntl"><span><i class="up"></i> Le diste más que su nota</span><span><i class="dn"></i> Le diste menos</span><span>Solo lo ves tú</span></p>':''}</div>`}
   if(revealed(m)&&info&&info.mvp)h+=cronica(m,info);
   return h+'</div>';
 }
