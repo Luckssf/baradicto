@@ -205,9 +205,11 @@ window.Shim={groups:()=>showGroups(),
   presence:(pid,cb)=>{if(!sb||!group||!session)return;try{presCh&&sb.removeChannel(presCh)}catch(e){}
     presCh=sb.channel('online-'+group.id,{config:{presence:{key:session.user.id}}});
     const upd=()=>{const st=presCh.presenceState();const ids=new Set();for(const k in st)for(const m of st[k])if(m.pid)ids.add(m.pid);cb([...ids])};
-    presCh.on('presence',{event:'sync'},upd).on('presence',{event:'join'},upd).on('presence',{event:'leave'},upd)
+    presCh.on('presence',{event:'sync'},upd).on('presence',{event:'join'},upd).on('presence',{event:'leave'},upd).on('broadcast',{event:'typing'},m=>{try{window.Shim._onTyping&&window.Shim._onTyping(m.payload||{})}catch(e){}})
       .subscribe(async status=>{if(status==='SUBSCRIBED')await presCh.track({pid,at:Date.now()})});
     document.addEventListener('visibilitychange',async()=>{try{if(document.visibilityState==='visible')await presCh.track({pid,at:Date.now()});else await presCh.untrack()}catch(e){}})},
+  typing:pid=>{try{presCh&&presCh.send({type:'broadcast',event:'typing',payload:{pid,at:Date.now()}})}catch(e){}},
+  onTyping:cb=>{window.Shim._onTyping=cb},
   info:()=>({email:session?.user?.email||'',push:pushState(),off:profile?.prefs?.off||[]}),
   upload:async(blob,ext)=>{const path=group.id+'/'+newId()+'.'+ext;const{error}=await sb.storage.from('chat').upload(path,blob,{contentType:blob.type||undefined,upsert:false});if(error)throw error;return path},
   signUrls:async paths=>{if(!paths.length)return{};const{data,error}=await sb.storage.from('chat').createSignedUrls(paths,60*60*6);if(error)return{};const o={};(data||[]).forEach(x=>{if(x.signedUrl)o[x.path]=x.signedUrl});return o},

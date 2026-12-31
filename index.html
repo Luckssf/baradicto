@@ -909,6 +909,25 @@ button.gold .uii,.sptag .uii,.crk .uii,.pill .uii,.jbar .on .uii,.seg .on .uii,.
 .autag.g{background:linear-gradient(160deg,#fff3c4,#e2b13c 55%,#a5761a);color:#1a1000;box-shadow:0 0 12px rgba(255,210,90,.6)}.autag.g .uii{stroke:currentColor}
 .autag.a{background:linear-gradient(160deg,#a58dff,#5b3fd1);color:#fff;box-shadow:0 0 12px rgba(139,109,255,.7)}.autag.a .uii{stroke:#fff}
 @media (prefers-reduced-motion:reduce){.aura>.fut,.auf i,.auo i{animation:none}.auf i{opacity:.5}}
+
+.rq{display:block;width:100%;text-align:left;min-height:0;margin:0 0 5px;padding:5px 9px;border:0;border-left:3px solid var(--rc,#f6d77a);border-radius:8px;background:rgba(0,0,0,.25);color:inherit;font:inherit;cursor:pointer}
+.rq b{display:block;font-size:12.5px;color:var(--rc,#f6d77a);line-height:1.2}.rq span{display:block;font-size:13px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
+.tx.del{font-style:italic;opacity:.6}
+.m{transition:background .3s}.m.flash{animation:mflash 1.4s ease}@keyframes mflash{0%,60%{box-shadow:0 0 0 3px rgba(246,215,122,.8)}100%{box-shadow:none}}
+.m.swp::before{content:"";position:absolute;left:-34px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:rgba(246,215,122,.25) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f6d77a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 8L5 12l5 4'/%3E%3Cpath d='M5 12h9a5 5 0 0 1 5 5v1'/%3E%3C/svg%3E") center/14px no-repeat}
+.rplbar{display:flex;align-items:center;gap:8px;margin:0 8px;padding:8px 10px;border-radius:14px 14px 0 0;background:#1b1338;border:1px solid rgba(246,215,122,.25);border-bottom:0}
+.rpli{flex:1;min-width:0;border-left:3px solid var(--rc,#f6d77a);padding-left:8px}.rpli b{display:block;font-size:13px;color:var(--rc,#f6d77a)}.rpli span{display:block;font-size:13px;color:#cfc6ee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rpx{min-height:32px;width:32px;padding:0;border-radius:50%;flex:none}
+.typbar{display:flex;align-items:center;gap:8px;padding:4px 14px 6px;font-size:13px;color:#cfc6ee}
+.tdots{display:inline-flex;gap:3px}.tdots i{width:6px;height:6px;border-radius:50%;background:#f6d77a;animation:tdot 1.1s infinite ease-in-out}.tdots i:nth-child(2){animation-delay:.15s}.tdots i:nth-child(3){animation-delay:.3s}
+@keyframes tdot{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+.downbtn{position:absolute;right:14px;bottom:86px;z-index:6;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;background:#241a4a;border:1px solid rgba(246,215,122,.45);box-shadow:0 6px 18px rgba(0,0,0,.45);display:grid;place-items:center}
+.downbtn svg{width:22px;height:22px;fill:none;stroke:#f6d77a;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.downbtn b{position:absolute;top:-6px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:linear-gradient(160deg,#fff3c4,#e2b13c);color:#160d00;font:800 12px/20px Barlow,sans-serif}
+.msact{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-top:12px}.msact button{min-height:44px;font-weight:700}.msact .dang{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,transparent);background:transparent}
+#nav button{position:relative}.nbad{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:linear-gradient(160deg,#fff3c4,#e2b13c);color:#160d00;font:800 11px/18px Barlow,sans-serif;box-shadow:0 0 0 2px #120c26}
+.chatv{position:fixed}
+@media (prefers-reduced-motion:reduce){.tdots i{animation:none;opacity:.8}}
 </style>
 </head>
 <body>
@@ -1196,7 +1215,7 @@ function pitch(m){
 /* ---------- vistas ---------- */
 const ICONS={inicio:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',partidos:'<circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z"/>',tabla:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',jugadores:'<rect x="5" y="3" width="14" height="18" rx="3"/><circle cx="12" cy="10" r="3"/><path d="M8 17h8"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>'};
 const TABN={inicio:'Inicio',partidos:'Partidos',tabla:'Tabla',jugadores:'Jugadores',chat:'Chat'};
-function renderNav(){$('#nav').innerHTML='<div class="nbrand"><img src="icons/crest.png" alt=""><b>Baradicto</b><small>Fútbol Club</small></div>'+Object.keys(TABN).map(k=>`<button data-act="tab" data-t="${k}" class="${tab===k?'on':''}" aria-label="${TABN[k]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${ICONS[k]}</svg>${TABN[k]}</button>`).join('')}
+function renderNav(){$('#nav').innerHTML='<div class="nbrand"><img src="icons/crest.png" alt=""><b>Baradicto</b><small>Fútbol Club</small></div>'+Object.keys(TABN).map(k=>`<button data-act="tab" data-t="${k}" class="${tab===k?'on':''}" aria-label="${TABN[k]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${ICONS[k]}</svg>${TABN[k]}${k==='chat'&&tab!=='chat'&&unreadN()?`<span class="nbad">${unreadN()>99?'99+':unreadN()}</span>`:''}</button>`).join('')}
 
 function claimCard(){
   const free=Object.entries(S.players).filter(([,p])=>!p.uid);
@@ -1490,7 +1509,7 @@ function vJugadores(){
   const sk=SK[sortBy]||SK.media;const xs=src.sort((a,b)=>(sortBy==='nombre'?0:(b.pj>0)-(a.pj>0))||(sk[1]?sk[1](b)-sk[1](a):0)||a.name.localeCompare(b.name,'es'));
   if(!xs.length)return empty('Todavía no hay jugadores','Cada uno se añade desde Inicio con su nombre.',`<button class="pri" data-act="tab" data-t="inicio">Ir a Inicio</button>`);
   return`<div class="clubhd"><img src="icons/crest.png" alt=""><div><h2>Baradicto FC</h2><span>${xs.length} jugadores</span></div></div>
-  ${jbar}<div class="sortrow"><label for="sortSel">Ordenar por</label><select id="sortSel" data-sort="1">${Object.entries(SK).map(([k,[t]])=>`<option value="${k}" ${k===sortBy?'selected':''}>${t}</option>`).join('')}</select></div>${jm?`<p class="jinfo">Notas de la <b>Partido ${pm.indexOf(jm)+1}</b> · ${esc(fdate(jm.date))} · ${esc(jm.score?.a)}-${esc(jm.score?.b)}${revealed(jm)?'':' · votación abierta'}</p>`:''}<div class="cards">${(()=>{const best=k=>{if(jm)return null;const r=xs.filter(x=>(x[k]||0)>0).sort((p,q)=>(q[k]-p[k])||((q.avg??-1)-(p.avg??-1)))[0];return r?r.id:null},bg=best('g'),ba=best('a');return xs.map(x=>{const c=futCard(x,false,jopt(x)),g=x.id===bg,as=x.id===ba;if(!g&&!as)return c;return`<div class="aura ${g?'au-g':''} ${as?'au-a':''}">${g?'<span class="auf">'+'<i></i>'.repeat(9)+'</span>':''}${as?'<span class="auo">'+'<i></i>'.repeat(6)+'</span>':''}${c}<div class="autags">${g?'<span class="autag g">⚽ Pichichi</span>':''}${as?'<span class="autag a">🎯 Máx. asistente</span>':''}</div></div>`}).join('')})()}</div>
+  ${jbar}<div class="sortrow"><label for="sortSel">Ordenar por</label><select id="sortSel" data-sort="1">${Object.entries(SK).map(([k,[t]])=>`<option value="${k}" ${k===sortBy?'selected':''}>${t}</option>`).join('')}</select></div>${jm?`<p class="jinfo">Notas de la <b>Partido ${pm.indexOf(jm)+1}</b> · ${esc(fdate(jm.date))} · ${esc(jm.score?.a)}-${esc(jm.score?.b)}${revealed(jm)?'':' · votación abierta'}</p>`:''}<div class="cards">${(()=>{const best=k=>{if(jm)return null;const r=xs.filter(x=>(x[k]||0)>0).sort((p,q)=>q[k]-p[k]);return r[0]&&!(r[1]&&r[1][k]===r[0][k])?r[0].id:null},bg=best('g'),ba=best('a');return xs.map(x=>{const c=futCard(x,false,jopt(x)),g=x.id===bg,as=x.id===ba;if(!g&&!as)return c;return`<div class="aura ${g?'au-g':''} ${as?'au-a':''}">${g?'<span class="auf">'+'<i></i>'.repeat(9)+'</span>':''}${as?'<span class="auo">'+'<i></i>'.repeat(6)+'</span>':''}${c}<div class="autags">${g?'<span class="autag g">⚽ Pichichi</span>':''}${as?'<span class="autag a">🎯 Máx. asistente</span>':''}</div></div>`}).join('')})()}</div>
   <div class="card" style="margin-top:18px"><h3 style="margin:0 0 4px;text-align:center">Estilos de cartas</h3><div class="mcards">${[['','Oro','8,0'],['silver','Plata','6,0'],['bronze','Bronce','1,0'],['motm','MVP',''],['dead','Muertazo','']].map(([c,t,r])=>`<div class="mc"><div class="fut mini2 ${c}"><div class="sh"></div><span class="mr">${r}</span><svg class="msil" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="13" r="7"/><path d="M6 38c1-9 7-14 14-14s13 5 14 14z"/></svg><span class="mt">${c==='motm'?'★ MVP':c==='dead'?'☠':''}</span></div><b>${t}</b></div>`).join('')}</div></div>
   <div class="card" style="margin-top:12px">${isAdmin()?'<form id="fAddP" class="row"><input id="pName" maxlength="24" placeholder="Nombre de alguien sin la app" autocomplete="off" style="flex:1 1 180px"><button class="pri">Añadir jugador</button></form><p class="muted">Solo tú, como administrador, puedes añadir jugadores. Cuando esa persona entre con su cuenta, podrá elegir su ficha. Para borrar a alguien, toca su carta.</p>':''}<p class="muted" style="margin-bottom:0">La media es la nota que os ponéis después de cada partido (de 1 a 10). Bronce por debajo de 6, plata desde 6 y oro desde 8. Además, el MVP y el muertazo del último partido llevan su carta especial.</p></div>
 `;
@@ -1694,11 +1713,11 @@ function vGrupo(){
   const gs=(window.Shim?.myGroups?.()||[{id:cur,name:window.GRP?.name||'Grupo',code:window.GRP?.code,owner:isAdmin(),cur:true}]).sort((a,b)=>b.cur-a.cur||a.name.localeCompare(b.name,'es'));
   gs.forEach(g=>{if(!g.cur)loadGPL(g.id)});
   const code=(window.GRP?.code||'').replace(/(\d{3})(\d{3})/,'$1 $2');
-  const row=(id,name,hasUid,seen,ph,canKick,isCur)=>{const isOn=isCur&&hasUid&&on.has(id);const st=id===me&&isCur?'Tú':isOn?'En línea':!hasUid?'Sin cuenta':seen?'Activo · '+agoTxt(seen):'Aún sin conectar';
+  const row=(id,name,hasUid,seen,ph,canKick,isCur)=>{const isOn=isCur&&hasUid&&on.has(id);const st=id===me&&isCur?'Tú':isOn?'En línea':!hasUid?'Sin cuenta':!(isCur&&isAdmin())?'Con cuenta':seen?'Activo · '+agoTxt(seen):'Aún sin conectar';
     return`<li><span class="gpav">${ph?`<img src="${esc(ph)}" alt="">`:esc(ini(name))}${isOn?'<i class="ondot"></i>':''}</span><span class="gpn"><b>${esc(name)}</b><small class="${isOn||id===me?'on':''}">${esc(st)}</small></span>${canKick?`<button class="sm danger" data-act="kick" data-pid="${esc(id)}">Quitar</button>`:''}</li>`};
   const card=g=>{const open=!!GX[g.id];let ps,n;
     if(g.cur){ps=Object.entries(S.players).map(([id,x])=>({id,name:x.name,uid:x.uid,seen:x.seen,ph:photoOf(id)}));n=ps.length}else{const l=GPL[g.id];ps=(l||[]).map(x=>({id:x.id,name:x.name||'',uid:x.uid,seen:x.seen}));n=l?l.length:null}
-    ps.sort((a,b)=>(b.id===me)-(a.id===me)||(on.has(b.id)&&g.cur)-(on.has(a.id)&&g.cur)||(!!b.uid)-(!!a.uid)||(+b.seen||0)-(+a.seen||0)||a.name.localeCompare(b.name,'es'));
+    ps.sort((a,b)=>(b.id===me)-(a.id===me)||(on.has(b.id)&&g.cur)-(on.has(a.id)&&g.cur)||(!!b.uid)-(!!a.uid)||(isAdmin()&&g.cur?(+b.seen||0)-(+a.seen||0):0)||a.name.localeCompare(b.name,'es'));
     return`<div class="grpc ${g.cur?'cur':''}"><div class="grph" ${g.cur?'':`data-act="grsw" data-g="${esc(g.id)}" role="button" tabindex="0" aria-label="Cambiar a ${esc(g.name)}"`}>
       <img src="icons/crest.png" alt=""><div class="grpt"><b>${esc(g.name)}</b><small>${n==null?'…':n+' jugadores'}${g.owner?' · Admin':''}</small>${g.cur?'<span class="here">Estás aquí</span>':'<span class="go">Toca para entrar</span>'}</div>
       <button type="button" class="grx ${open?'on':''}" data-act="grx" data-g="${esc(g.id)}" aria-expanded="${open}" aria-label="Ver jugadores">▾</button></div>
@@ -1779,6 +1798,16 @@ async function fetchUrls(){const ps=[...urlWant];urlWant.clear();if(!ps.length)r
 function fmtText(t){let h=esc(t);const names=Object.values(S.players).map(p=>p.name).filter(Boolean).sort((a,b)=>b.length-a.length);
   for(const n of names)h=h.replace(new RegExp('@'+escRe(esc(n))+'(?![\\wáéíóúñü])','gi'),m=>`<b class="men">${m}</b>`);
   return h.replace(/(https:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>')}
+let replyTo=null,editId=null,chatLimit=100,olderPend=null,newBelow=0,typers={},typSent=0,delArm=null;
+const snip=c=>c.deleted?'Mensaje eliminado':c.kind==='image'?'Foto':c.kind==='video'?'Vídeo':c.kind==='audio'?'Audio':c.kind==='sticker'?'Sticker':String(c.text||'').slice(0,90);
+function rqHTML(r){return`<button type="button" class="rq" data-act="rqjump" data-to="${esc(r.id||'')}" style="--rc:${colorOf(r.pid)}"><b>${esc(nm(r.pid))}</b><span>${esc(r.t||'')}</span></button>`}
+function setReply(id){const c=S.chat.find(x=>x._id===id);if(!c||c.deleted)return;editId=null;replyTo={id,pid:c.pid,t:snip(c)};closeSheet();drawRpl();$('#chatIn')?.focus()}
+function drawRpl(){const b=$('#rplBar');if(!b)return;if(editId){b.hidden=false;b.innerHTML=`<div class="rpli"><b>Editando mensaje</b><span>Cambia el texto y envía</span></div><button type="button" class="rpx" data-act="rplx" aria-label="Cancelar">✕</button>`}else if(replyTo){b.hidden=false;b.innerHTML=`<div class="rpli" style="--rc:${colorOf(replyTo.pid)}"><b>Respondiendo a ${esc(nm(replyTo.pid))}</b><span>${esc(replyTo.t)}</span></div><button type="button" class="rpx" data-act="rplx" aria-label="Cancelar">✕</button>`}else{b.hidden=true;b.innerHTML=''}}
+function drawTyping(){const el=$('#typBar');if(!el)return;const now=Date.now(),me=meId();const ids=Object.keys(typers).filter(id=>id!==me&&now-typers[id]<4500&&S.players[id]);
+  el.hidden=!ids.length;if(ids.length)el.innerHTML=`<span class="tdots"><i></i><i></i><i></i></span>${esc(ids.length===1?nm(ids[0])+' está escribiendo…':ids.length===2?nm(ids[0])+' y '+nm(ids[1])+' están escribiendo…':ids.length+' personas están escribiendo…')}`}
+setInterval(()=>{if(Object.keys(typers).length)drawTyping()},1500);
+function unreadN(){const me=meId();if(!me)return 0;const r=S.reads[me]||0;return S.chat.filter(c=>c.pid!==me&&c.ts>r&&!c.deleted).length}
+let chatUnsub=null;function subChat(){try{chatUnsub&&chatUnsub()}catch(e){}chatUnsub=db.collection('chat').orderBy('ts','desc').limit(chatLimit).onSnapshot(s=>{const was=S.chat.length;S.chat=s.docs.map(d=>({...d.data(),_id:d.id}));for(const c of S.chat.slice(0,5))if(typers[c.pid]&&c.ts>typers[c.pid]-500)delete typers[c.pid];if(olderPend&&S.chat.length<=was){olderPend=null}if(olderPend&&tab==='chat')renderChatMsgs(true);else render()},e=>console.error(e))}
 function msgHTML(c,prev,me){
   const mine=c.pid===me,kind=c.kind||'text';let out='';
   const newDay=!prev||new Date(prev.ts).toDateString()!==new Date(c.ts).toDateString();
@@ -1788,12 +1817,13 @@ function msgHTML(c,prev,me){
   const ph=!mine&&first?photoOf(c.pid):'';const av=!mine&&first?`<span class="cav" style="background:${colorOf(c.pid)}" aria-hidden="true">${ph?`<img src="${esc(ph)}" alt="">`:esc(ini(nm(c.pid)))}</span>`:'';
   const rd=mine?readInfo(c):null;
   const tick=rd?`<span class="tk ${rd.all?'all':''}" aria-label="${rd.all?'Leído por todos':rd.by.length?'Leído por '+rd.by.length:'Enviado'}">${rd.by.length?'✓✓':'✓'}</span>`:'';
-  const tm=`<span class="tm">${hm(c.ts)}${tick}</span>`;
+  const tm=`<span class="tm">${c.edited&&!c.deleted?'editado · ':''}${hm(c.ts)}${tick}</span>`;
   const rx=rxHTML(c,me);const mid=c._id?` data-mid="${esc(c._id)}"`:'';
+  if(c.deleted)return out+`<div class="m ${mine?'mine':''} ${first?'first':''} isdel"${mid}>${av}${name}<div class="tx del">Mensaje eliminado</div>${tm}</div>`;
   if(kind==='sticker'){const u=c.emoji?'':urlFor(c.path);
     return out+`<div class="m stk ${mine?'mine':''} ${rx?'hasrx':''}"${mid}>${av}${name}${c.emoji?`<span class="emo">${esc(c.emoji)}</span>`:(u?`<img src="${esc(u)}" alt="Sticker">`:'<div class="ph">…</div>')}${tm}${rx}</div>`}
   const mentionsMe=me&&kind==='text'&&new RegExp('@'+escRe(nm(me))+'(?![\\wáéíóúñü])','i').test(c.text||'');
-  let body='';
+  let body=c.reply?rqHTML(c.reply):'';
   if(kind==='image'){const u=urlFor(c.path);body=`<button type="button" class="media" data-act="view" data-path="${esc(c.path)}" aria-label="Ver foto">${u?`<img src="${esc(u)}" alt="Foto">`:'<div class="ph">Cargando foto…</div>'}</button>`}
   else if(kind==='video'){const u=urlFor(c.path);body=u?`<video src="${esc(u)}#t=0.1" controls playsinline preload="metadata"></video>`:'<div class="ph">Cargando vídeo…</div>'}
   else if(kind==='audio'){const u=urlFor(c.path);body=`<div class="aud"><span class="avm" style="background:${colorOf(c.pid)}">${esc(ini(nm(c.pid)))}</span>${u?`<audio src="${esc(u)}" controls preload="metadata"></audio>`:'<span class="ph">Cargando audio…</span>'}</div>`}
@@ -1814,6 +1844,7 @@ function closeSheet(){$('#msheet')?.remove()}
 function openSheet(mid){closeSheet();const c=S.chat.find(x=>x._id===mid);if(!c)return;const me=meId();const mine=c.pid===me;
   const people=ids=>ids.map(id=>`<li><span class="mini">${photoOf(id)?`<img src="${esc(photoOf(id))}" alt="">`:esc(ini(nm(id)))}</span><b>${esc(nm(id))}</b></li>`).join('');
   let h=`<div class="sheet" role="dialog" aria-label="Mensaje"><div class="rxbar">${RX.map(e=>`<button type="button" data-act="react" data-mid="${esc(mid)}" data-e="${e}" class="${c.reactions?.[me]===e?'on':''}" aria-label="Reaccionar ${e}">${e}</button>`).join('')}</div>`;
+  h+=`<div class="msact"><button type="button" data-act="replyset" data-mid="${esc(mid)}">${SVG.reply||''}Responder</button>${c.text?`<button type="button" data-act="msgcopy" data-mid="${esc(mid)}">Copiar</button>`:''}${mine&&(c.kind||'text')==='text'?`<button type="button" data-act="msgedit" data-mid="${esc(mid)}">Editar</button>`:''}${mine?`<button type="button" class="dang" data-act="msgdel" data-mid="${esc(mid)}">Borrar</button>`:''}</div>`;
   const l=rxList(c);if(l.length)h+=`<h4>Reacciones</h4><ul class="plist">${l.map(([e,ids])=>ids.map(id=>`<li><span class="mini">${photoOf(id)?`<img src="${esc(photoOf(id))}" alt="">`:esc(ini(nm(id)))}</span><b>${esc(nm(id))}</b><span style="margin-left:auto;font-size:22px">${e}</span></li>`).join('')).join('')}</ul>`;
   if(mine){const r=readInfo(c);const pend=r.others.filter(id=>!r.by.includes(id));
     h+=`<h4><span class="tk all">✓✓</span> Leído por ${r.by.length} de ${r.others.length}</h4>${r.by.length?`<ul class="plist">${people(r.by)}</ul>`:'<p class="muted">Nadie lo ha leído todavía.</p>'}
@@ -1824,8 +1855,23 @@ let tapT=null,tapId=null;
 document.addEventListener('click',e=>{const m=e.target.closest('#chatBox .m[data-mid]');if(!m||e.target.closest('a,button,audio,video'))return;const id=m.dataset.mid;
   if(tapId===id&&tapT){clearTimeout(tapT);tapT=null;tapId=null;const c=S.chat.find(x=>x._id===id);if(c&&c.reactions?.[meId()]!=='👍')react(id,'👍');m.classList.add('pop');setTimeout(()=>m.classList.remove('pop'),400);return}
   tapId=id;clearTimeout(tapT);tapT=setTimeout(()=>{tapT=null;tapId=null;openSheet(id)},260)});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.mid;
+  if(a==='replyset')return setReply(id);
+  if(a==='rplx'){replyTo=null;if(editId){editId=null;const i=$('#chatIn');if(i){i.value='';chatInput()}}return drawRpl()}
+  if(a==='msgcopy'){const c=S.chat.find(x=>x._id===id);closeSheet();try{await navigator.clipboard.writeText(c?.text||'');toast('Copiado')}catch(err){toast('No se pudo copiar')}return}
+  if(a==='msgedit'){const c=S.chat.find(x=>x._id===id);if(!c)return;closeSheet();replyTo=null;editId=id;const i=$('#chatIn');if(i){i.value=c.text||'';chatInput();i.focus()}return drawRpl()}
+  if(a==='msgdel'){if(delArm!==id){delArm=id;b.textContent='Toca otra vez para borrar';setTimeout(()=>{if(delArm===id)delArm=null},3000);return}
+    delArm=null;closeSheet();const c=S.chat.find(x=>x._id===id);if(c){c.deleted=true;c.text='';renderChatMsgs(true)}return void await w(()=>db.collection('chat').doc(id).update({deleted:true,text:'',reactions:{}}),'Mensaje borrado')}
+  if(a==='rqjump'){const t=b.dataset.to,el=t&&document.querySelector('#chatBox .m[data-mid="'+CSS.escape(t)+'"]');if(!el)return toast('Ese mensaje es muy antiguo');el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1400);return}
+  if(a==='chatdown'){const box=$('#chatBox');if(box){box.scrollTo({top:box.scrollHeight,behavior:'smooth'});newBelow=0;setTimeout(drawDown,400)}return}});
+{let sx=0,sy=0,sm=null,dx=0;
+ document.addEventListener('touchstart',e=>{const m=e.target.closest('#chatBox .m[data-mid]');if(!m||m.classList.contains('isdel')){sm=null;return}sm=m;sx=e.touches[0].clientX;sy=e.touches[0].clientY;dx=0},{passive:true});
+ document.addEventListener('touchmove',e=>{if(!sm)return;const x=e.touches[0].clientX-sx,y=e.touches[0].clientY-sy;if(Math.abs(y)>24&&Math.abs(y)>Math.abs(x)){sm.style.transform='';sm=null;return}dx=Math.max(0,Math.min(80,x));sm.style.transform=dx?`translateX(${dx}px)`:'';sm.classList.toggle('swp',dx>55)},{passive:true});
+ document.addEventListener('touchend',()=>{if(!sm)return;const m=sm;sm=null;m.style.transition='transform .2s';m.style.transform='';m.classList.remove('swp');setTimeout(()=>m.style.transition='',220);if(dx>55){navigator.vibrate?.(15);setReply(m.dataset.mid)}dx=0});}
 function vChat(){
   return`<div id="chatShell" class="chatv"><div class="chatbg" id="chatBox"></div>
+  <button type="button" id="downBtn" class="downbtn" data-act="chatdown" aria-label="Ir al último mensaje" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><b id="downN" hidden></b></button>
+  <div id="typBar" class="typbar" hidden></div><div id="rplBar" class="rplbar" hidden></div>
   <div id="menBox" class="menbox" hidden></div><div id="stkBox" class="stkbox" hidden></div>
   <div id="recBar" class="recbar" hidden><span class="dot"></span><b id="recT">0:00</b><span class="muted" style="flex:1">Grabando audio…</span><button type="button" class="sm" data-act="reccancel">Cancelar</button><button type="button" class="send" data-act="recsend" aria-label="Enviar audio">${SVG.send}</button></div>
   <form id="fChat" class="cbar"><button type="button" class="ic" data-act="stk" aria-label="Stickers">${SVG.smile}</button>
@@ -1836,9 +1882,15 @@ function vChat(){
 function setChatH(){const h=document.querySelector('header');if(h)document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')}
 addEventListener('resize',setChatH);
 function renderChatMsgs(keep){const box=$('#chatBox');if(!box)return;const me=meId();const ms=S.chat.slice().reverse();
-  const atBottom=box.scrollHeight-box.scrollTop-box.clientHeight<120;
+  const atBottom=box.scrollHeight-box.scrollTop-box.clientHeight<120;const prevLast=box.dataset.last||'';const lastId=ms.length?ms[ms.length-1]._id||'':'';
+  if(!box.dataset.bound){box.dataset.bound=1;box.addEventListener('scroll',chatScroll,{passive:true})}
+  if(olderPend){const op=olderPend;olderPend=null;box.innerHTML=ms.map((c,i)=>msgHTML(c,ms[i-1],me)).join('');box.scrollTop=box.scrollHeight-op.h+op.top;box.dataset.last=lastId;drawRpl();drawTyping();return}
+  if(keep&&!atBottom&&prevLast&&lastId!==prevLast&&ms[ms.length-1]?.pid!==me)newBelow++;
+  box.dataset.last=lastId;
   box.innerHTML=ms.length?ms.map((c,i)=>msgHTML(c,ms[i-1],me)).join(''):'<div class="day"><span>Nadie ha escrito todavía. ¡Empieza el pique!</span></div>';
-  if(!keep||atBottom)box.scrollTop=box.scrollHeight;markRead()}
+  if(!keep||atBottom){box.scrollTop=box.scrollHeight;newBelow=0}markRead();drawDown();drawRpl();drawTyping()}
+function drawDown(){const box=$('#chatBox'),b=$('#downBtn');if(!box||!b)return;const far=box.scrollHeight-box.scrollTop-box.clientHeight>300;if(!far)newBelow=0;b.hidden=!far;const n=$('#downN');if(n){n.hidden=!newBelow;n.textContent=newBelow}}
+function chatScroll(){const box=$('#chatBox');if(!box)return;drawDown();if(box.scrollTop<60&&!olderPend&&S.chat.length>=chatLimit&&!chatScroll.busy){chatScroll.busy=true;olderPend={h:box.scrollHeight,top:box.scrollTop};chatLimit+=100;subChat();setTimeout(()=>chatScroll.busy=false,1200)}}
 document.addEventListener('load',e=>{const box=$('#chatBox');if(box&&box.contains(e.target)&&box.scrollHeight-box.scrollTop-box.clientHeight<400)box.scrollTop=box.scrollHeight},true);
 function renderStk(){const el=$('#stkBox');const r=recent();
   el.innerHTML=`<div class="stkgrid">${STK.map(e=>`<button type="button" data-act="sendemo" data-e="${e}" aria-label="Sticker ${e}">${e}</button>`).join('')}</div>
@@ -1847,6 +1899,7 @@ function renderStk(){const el=$('#stkBox');const r=recent();
   <p class="muted" style="margin:8px 4px 0;font-size:13px">También puedes pegar en el mensaje cualquier imagen o sticker que copies (los recortes de iPhone salen sin fondo).</p>`}
 function chatInput(){const i=$('#chatIn');if(!i)return;i.style.height='auto';i.style.height=Math.min(120,i.scrollHeight)+'px';
   const has=!!i.value.trim();$('#sendBtn').hidden=!has;$('#micBtn').hidden=has;
+  if(has&&!editId&&Date.now()-typSent>2500){typSent=Date.now();const me=meId();if(me)window.Shim?.typing?.(me)}
   const before=i.value.slice(0,i.selectionStart);const m=before.match(/(^|\s)@([^\s@]*)$/);const box=$('#menBox');const me=meId();
   if(!m){box.hidden=true;return}
   const q=norm(m[2]);const opts=Object.entries(S.players).filter(([id,p])=>id!==me&&norm(p.name).startsWith(q)).slice(0,6);
@@ -1862,7 +1915,7 @@ async function prepImage(file,forceSticker){const url=URL.createObjectURL(file);
 async function sendMedia(blob,kind,ext,extra){const me=need();if(!me)return;
   if(blob.size>50*1024*1024)return toast('Archivo demasiado grande (máximo 50 MB)');
   toast(kind==='video'?'Subiendo vídeo…':kind==='audio'?'Enviando audio…':'Enviando…');
-  try{const path=await window.Shim.upload(blob,ext);await w(()=>db.collection('chat').doc().set({pid:me,kind,path,text:'',ts:Date.now(),...(extra||{})}));if(kind==='sticker')saveRecent(path)}
+  try{const path=await window.Shim.upload(blob,ext);const rp=replyTo;replyTo=null;drawRpl();await w(()=>db.collection('chat').doc().set({pid:me,kind,path,text:'',ts:Date.now(),...(rp?{reply:rp}:{}),...(extra||{})}));if(kind==='sticker')saveRecent(path)}
   catch(e){console.error(e);toast('No se pudo enviar')}}
 async function sendFiles(files,forceSticker){for(const f of files){
   if(f.type.startsWith('video/'))await sendMedia(f,'video',extOf(f.type));
@@ -2086,7 +2139,9 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
   if(f.id==='fEdit'){const mid=f.dataset.m,m=S.matches[mid];if(!ownOk(m))return;const date=$('#eDate').value,time=$('#eTime').value,place=$('#ePlace').value.trim();if(!date)return toast('Pon el día');document.activeElement?.blur();
     if(await w(()=>db.doc('matches/'+mid).update({date,time,place}),'Partido actualizado')){editMatch=null;feed(nm(m.createdBy)+' ha cambiado el partido al '+fdate(date)+(time?' a las '+time:''));render()}}
   if(f.id==='fChat'){const me=need();if(!me)return;const i=$('#chatIn');const t=i.value.trim();if(!t)return;i.value='';chatInput();i.focus();
-    await w(()=>db.collection('chat').doc().set({pid:me,kind:'text',text:t.slice(0,1000),ts:Date.now()}))}
+    if(editId){const id=editId;editId=null;drawRpl();const c=S.chat.find(x=>x._id===id);if(c){c.text=t.slice(0,1000);c.edited=true;renderChatMsgs(true)}return void await w(()=>db.collection('chat').doc(id).update({text:t.slice(0,1000),edited:true}))}
+    const rp=replyTo;replyTo=null;drawRpl();typSent=0;
+    await w(()=>db.collection('chat').doc().set({pid:me,kind:'text',text:t.slice(0,1000),ts:Date.now(),...(rp?{reply:rp}:{})}))}
 });
 
 function shortCheck(m,pid,was,v,me){
@@ -2149,7 +2204,7 @@ renderNav();
   db.collection('places').onSnapshot(s=>{S.places=s.docs.map(d=>d.data()?.name).filter(Boolean);render()},()=>{});
   db.collection('matches').onSnapshot(s=>{S.matches={};s.docs.forEach(d=>S.matches[d.id]={...d.data(),id:d.id});if(!s.metadata.fromCache){S.loaded=true;S.offline=false;clearTimeout(timer)}render()},e=>{clearTimeout(timer);S.loaded=true;err(e);render()});
   db.collection('votes').onSnapshot(s=>{S.votes={};s.docs.forEach(d=>S.votes[d.id]=d.data());render()},err);
-  db.collection('chat').orderBy('ts','desc').limit(100).onSnapshot(s=>{S.chat=s.docs.map(d=>({...d.data(),_id:d.id}));render()},err);
+  subChat();window.Shim?.onTyping?.(p=>{if(!p.pid||p.pid===meId())return;typers[p.pid]=Date.now();drawTyping()});
   db.collection('reads').onSnapshot(s=>{const o={};s.docs.forEach(d=>{o[d.id]=d.data()?.ts||0});const me=meId();if(me&&(S.reads[me]||0)>(o[me]||0))o[me]=S.reads[me];S.reads=o;render()},()=>{});
   db.collection('feed').orderBy('ts','desc').limit(400).onSnapshot(s=>{S.feed=s.docs.map(d=>({...d.data(),id:d.id}));const me=meId();
     for(const f of S.feed){if(seenFeed.has(f.id))continue;seenFeed.add(f.id);if(NT[f.type]&&f.ts>bootTs&&f.by!==me&&forMe(f,me))toast(f.text)}render();checkMilestones()},err);
