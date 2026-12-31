@@ -978,6 +978,12 @@ button.gold .uii,.sptag .uii,.crk .uii,.pill .uii,.jbar .on .uii,.seg .on .uii,.
 .fdnums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 12px}.fdnums div{display:flex;flex-direction:column;align-items:center;padding:10px 4px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}.fdnums b{font:800 28px/1 "Barlow Condensed",sans-serif;color:#f6d77a}.fdnums span{font-size:11.5px;color:#a59dc6;text-align:center;margin-top:3px}
 .fdrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:10px;align-items:center;padding:11px 0;border-top:1px solid rgba(255,255,255,.08)}
 .fdk{display:flex;align-items:center;gap:8px;font-size:13.5px;color:#cfc6ee}.fdrow b{display:block;font:800 18px/1.1 "Barlow Condensed",sans-serif;color:#fff}.fdrow span{font-size:13px;color:#a59dc6}
+
+.wx{display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-template-areas:"i m d" "t t t" "s s s";align-items:center;column-gap:12px;row-gap:4px;margin:12px 0 4px;padding:10px 14px;border-radius:16px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(0,0,0,.25));border:1px solid rgba(246,215,122,.25)}
+.wxi{grid-area:i;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.3);border:1px solid rgba(246,215,122,.4)}.wxi .uii{width:26px;height:26px}
+.wxm{grid-area:m;display:flex;flex-direction:column}.wxm b{font:800 30px/1 "Barlow Condensed",sans-serif;color:#fff}.wxm span{font-size:13px;color:#cfc6ee}
+.wxd{grid-area:d;display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:13px;color:#e7e1fa}.wxd span{display:inline-flex;align-items:center;gap:5px}
+.wx em{grid-area:t;font-style:normal;font-weight:700;font-size:13px;color:#f6d77a}.wx small{grid-area:s;font-size:11.5px;color:#a59dc6}
 </style>
 </head>
 <body>
@@ -1325,7 +1331,7 @@ function vInicio(){
   h+=lastMatchBlock();
   h+='</div><div class="hcR">';
   const up=upcoming()[0];
-  if(up){const g=going(up);h+=`<div class="card next"><span class="kick">Próximo partido</span><h2>${esc(fdate(up.date))}${up.time?' · '+esc(up.time):''}</h2><div class="muted">${esc(up.place||'Campo de siempre')} · ${g.length} apuntados${g.length>=2?' · '+Math.ceil(g.length/2)+' contra '+Math.floor(g.length/2):''}</div>
+  if(up){const g=going(up);h+=`<div class="card next"><span class="kick">Próximo partido</span><h2>${esc(fdate(up.date))}${up.time?' · '+esc(up.time):''}</h2><div class="muted">${esc(up.place||'Campo de siempre')} · ${g.length} apuntados${g.length>=2?' · '+Math.ceil(g.length/2)+' contra '+Math.floor(g.length/2):''}</div>${wxHTML(up)}
     <div style="margin:14px 0">${me?rsvpBox(up,me):''}</div><div class="row">${g.slice(0,20).map(p=>`<span class="pill" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.3)">${esc(nm(p))}</span>`).join('')}</div>
     <div class="row" style="margin-top:12px"><button class="gold" data-act="open" data-m="${esc(up.id)}">${up.teams?'Ver equipos':isOwner(up)?'Hacer equipos':'Ver partido'}</button></div></div>`}
   else h+=empty('No hay partido a la vista','Crea el del domingo y que la gente se apunte.',`<button class="pri" data-act="new">Crear partido</button>`);
@@ -1372,7 +1378,7 @@ function vMatch(m){
   const me=meId(),g=going(m),played=m.status==='played',own=isOwner(m);
   const by=v=>Object.keys(m.rsvp||{}).filter(p=>m.rsvp[p]===v&&S.players[p]);
   let h=`<button data-act="back" class="sm" style="margin-bottom:10px">← Partidos</button><div class="card"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">${esc(fdate(m.date))}${m.time?' · '+esc(m.time):''}</h2><div class="muted">${esc(m.place||'Campo de siempre')}${m.createdBy?' · creado por '+esc(nm(m.createdBy)):''}</div></div>${played?`<span class="pill done">Jugado</span>`:''}</div>`;
-  if(!played){h+=`<div style="margin:14px 0 6px">${me?rsvpBox(m,me):''}</div>
+  if(!played){h+=wxHTML(m)+`<div style="margin:14px 0 6px">${me?rsvpBox(m,me):''}</div>
     ${isOwner(m)?`<details id="admRsvp" style="margin:10px 0" ${admOpen?'open':''}><summary style="cursor:pointer;font-weight:600">Apuntar a otros</summary><ul class="list">${Object.keys(S.players).filter(p=>p!==me).sort((a,b)=>nm(a).localeCompare(nm(b))).map(p=>`<li><span>${esc(nm(p))}${S.players[p].uid?'':' <span class="muted">(sin cuenta)</span>'}</span><span class="row" style="gap:6px">${[['yes','Va'],['maybe','Duda'],['no','No']].map(([v,t])=>`<button class="sm${m.rsvp?.[p]===v?' pri':''}" data-act="rsvpfor" data-m="${esc(m.id)}" data-pid="${esc(p)}" data-v="${v}">${t}</button>`).join('')}</span></li>`).join('')}</ul></details>`:''}
     ${rsvpPanel(m)}`}
   h+='</div>';
@@ -1490,6 +1496,25 @@ function summaryCard(m){
   return h+'</div>';
 }
 
+const GEO={liceo:[42.8046,-1.6668],mendillorri:[42.8163,-1.6096]},PAMP=[42.8125,-1.6458],WX={};
+const WXI={sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>',
+ csun:'<circle cx="8.5" cy="8.5" r="3"/><path d="M8.5 2.8v1.4M3 8.5h1.4M4.6 4.6l1 1M12.4 4.6l-1 1"/><path d="M8 19.5h9.5a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.6 1.2A3 3 0 0 0 8 19.5z"/>',
+ cloud:'<path d="M7 19h10.5a4 4 0 0 0 .4-8 6 6 0 0 0-11.5 1.6A3.3 3.3 0 0 0 7 19z"/>',
+ fog:'<path d="M7 13h10.5a3.5 3.5 0 0 0 .3-7 5.5 5.5 0 0 0-10.5 1.4A3 3 0 0 0 7 13z"/><path d="M4 16.5h16M6 20h12"/>',
+ rain:'<path d="M7 14h10.5a3.8 3.8 0 0 0 .4-7.6 5.8 5.8 0 0 0-11 1.5A3.1 3.1 0 0 0 7 14z"/><path d="M8.5 17l-1 3M12.5 17l-1 3M16.5 17l-1 3"/>',
+ snow:'<path d="M7 13.5h10.5a3.8 3.8 0 0 0 .4-7.6 5.8 5.8 0 0 0-11 1.5A3.1 3.1 0 0 0 7 13.5z"/><path d="M8 17.5v3M6.7 19h2.6M12 17.5v3M10.7 19h2.6M16 17.5v3M14.7 19h2.6"/>',
+ storm:'<path d="M7 13.5h10.5a3.8 3.8 0 0 0 .4-7.6 5.8 5.8 0 0 0-11 1.5A3.1 3.1 0 0 0 7 13.5z"/><path d="M12.5 15l-2.5 4h3l-2 3.5"/>',
+ drop:'<path d="M12 3.5s-5.5 6.2-5.5 10a5.5 5.5 0 0 0 11 0c0-3.8-5.5-10-5.5-10z"/>',
+ wind:'<path d="M3 9h11a2.5 2.5 0 1 0-2.5-2.5M3 13h15a2.5 2.5 0 1 1-2.5 2.5M3 17h8"/>'};
+function wxKind(c){return c===0?['sun','Despejado']:c<=2?['csun','Poco nuboso']:c===3?['cloud','Nublado']:c<=48?['fog','Niebla']:c<=67||(c>=80&&c<=82)?['rain',c<=57?'Llovizna':'Lluvia']:c<=86?['snow','Nieve']:['storm','Tormenta']}
+function geoOf(pl){const k=norm(pl||'');for(const n in GEO)if(k.includes(n))return GEO[n];return PAMP}
+function wxHTML(m){if(!m?.date)return'';const tm=/^\d{1,2}:\d{2}/.test(m.time||'')?m.time:'12:00';const d=new Date(m.date+'T'+tm.padStart(5,'0'));const days=(d-Date.now())/864e5;if(isNaN(days)||days<-0.15||days>14)return'';
+  const[la,lo]=geoOf(m.place);const key=la+','+lo+'|'+m.date;const w=WX[key];
+  if(w===undefined){WX[key]=null;fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&hourly=temperature_2m,precipitation_probability,weather_code,wind_speed_10m&timezone=Europe%2FMadrid&start_date=${m.date}&end_date=${m.date}`).then(r=>r.ok?r.json():null).then(j=>{WX[key]=j?.hourly?.temperature_2m?j.hourly:false;if(tab!=='chat')render()}).catch(()=>{WX[key]=false});return''}
+  if(!w)return'';const i=Math.max(0,Math.min(23,parseInt(tm,10)));const t=Math.round(w.temperature_2m[i]),pp=w.precipitation_probability?.[i],ws=Math.round(w.wind_speed_10m?.[i]||0);const[k,lab]=wxKind(w.weather_code?.[i]??3);
+  const tip=pp>=60?'Lleva chubasquero':t<=5?'Abrígate bien':t>=28?'Lleva agua de sobra':ws>=30?'Viento fuerte':'';
+  const I=x=>`<svg viewBox="0 0 24 24" class="uii" aria-hidden="true">${WXI[x]}</svg>`;
+  return`<div class="wx"><span class="wxi">${I(k)}</span><div class="wxm"><b>${t}°</b><span>${lab}</span></div><div class="wxd">${pp!=null?`<span>${I('drop')}${pp}%</span>`:''}<span>${I('wind')}${ws} km/h</span></div>${tip?`<em>${tip}</em>`:''}<small>Previsión para las ${esc(tm.padStart(5,'0'))}</small></div>`}
 function fieldStats(f){const C=compute();const by={};
   for(const m of playedMatches().filter(m=>!f||f(m))){const k=(m.place||'Campo de siempre').trim();const o=by[k]||(by[k]={name:k,n:0,ms:[],g:{},ns:{},goals:0});o.n++;o.ms.push(m);
     for(const p of [...(m.teams?.a||[]),...(m.teams?.b||[])]){const g=+m.goals?.[p]||0;if(g)o.g[p]=(o.g[p]||0)+g}o.goals+=(+m.score?.a||0)+(+m.score?.b||0);
