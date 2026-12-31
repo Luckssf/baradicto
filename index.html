@@ -993,9 +993,35 @@ button.gold .uii,.sptag .uii,.crk .uii,.pill .uii,.jbar .on .uii,.seg .on .uii,.
 .pgb{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#3a2a86,#120c26);border:1px solid rgba(246,215,122,.6);flex:none}.pgb .uii{width:24px;height:24px}
 @keyframes pgIn{from{opacity:0;transform:translate(-50%,20px)}}
 .pnx{position:fixed;inset:0;z-index:300;background:rgba(6,4,14,.7);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .25s}.pnx.on{opacity:1}
+.pensh{height:calc(100dvh - env(safe-area-inset-top,0px) - 10px)}
+.pnx.pplay{padding-top:0;background:#05030c}
+.pplay .pensh{height:100dvh;max-height:100dvh!important;padding:0;border:0;border-radius:0;position:relative;overflow:hidden;background:#05030c}
+.pplay .penhd{position:absolute;z-index:4;top:calc(env(safe-area-inset-top,0px) + 8px);left:14px;right:14px;margin:0}
+.pplay .penhd b{font-size:18px}
+.pplay .penhd .pgb{width:34px;height:34px}
+.pplay #penBody{position:absolute;inset:0;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 60px) 14px calc(env(safe-area-inset-bottom,0px) + 12px);pointer-events:none}
+.pplay #penBody>*{position:relative;z-index:2}
+.pplay #penBody button,.pplay #penBody .pend,.pplay #penBody .pnext{pointer-events:auto}
+.pplay .pencv{position:absolute!important;inset:0;z-index:0!important;pointer-events:auto;display:block}
+.pplay .pencv canvas{border:0;border-radius:0;max-width:none;display:block}
+.pplay .penvs{max-width:min(290px,34vh);width:100%;margin:0 auto 10px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.65))}
+.pplay .pvs{text-shadow:0 2px 10px rgba(0,0,0,.8)}
+.pplay .penpw{background:rgba(12,8,30,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);margin:0 auto 8px;max-width:420px}
+.pplay .penbar{background:rgba(12,8,30,.7);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(246,215,122,.3);border-radius:999px;padding:7px 14px;margin:0 auto;width:100%;max-width:420px}
+.pplay .penft{margin-top:auto;background:rgba(12,8,30,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(246,215,122,.25);border-radius:16px;padding:8px 10px}
+.pplay .penft:has(.pend){background:rgba(12,8,30,.9)}
+
 .pensh{width:min(100%,520px);max-height:96vh;max-height:96dvh;overflow:auto;background:linear-gradient(180deg,#1b1338,#0d0a1c);border:1.5px solid rgba(226,177,60,.55);border-bottom:0;border-radius:24px 24px 0 0;padding:12px 14px calc(16px + env(safe-area-inset-bottom,0px));transform:translateY(30px);transition:transform .3s}.pnx.on .pensh{transform:none}
 .penhd{display:flex;align-items:center;gap:10px;margin-bottom:6px}.penhd b{flex:1;font:800 22px/1 "Barlow Condensed",sans-serif;letter-spacing:1px;text-transform:uppercase;background:linear-gradient(180deg,#fff6d6,#e9bd4c 60%,#b8862a);-webkit-background-clip:text;background-clip:text;color:transparent}
 .penint{margin:0 0 10px;font-size:14px;color:#cfc6ee}
+.penhearts{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:12px 16px;border-radius:18px;background:radial-gradient(120% 140% at 85% 50%,rgba(233,189,76,.22),rgba(233,189,76,0) 60%),linear-gradient(180deg,#1e1540,#120c28);border:1.5px solid rgba(233,189,76,.55);box-shadow:0 0 18px rgba(233,189,76,.15)}
+.penhearts .phl{display:flex;flex-direction:column;gap:2px}.penhearts small{font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:#cbb98a;font-weight:700}.penhearts .phl b{font:800 26px/1 "Barlow Condensed",sans-serif;color:#f6d77a}
+.penhearts .phs{display:flex;gap:8px}.penhearts svg{width:40px;height:40px;fill:rgba(233,189,76,.08);stroke:rgba(233,189,76,.45);stroke-width:1.4}
+.penhearts svg.on{fill:#e9bd4c;stroke:#fff1c4;stroke-width:1;filter:drop-shadow(0 0 7px rgba(246,215,122,.75));animation:hbeat 1.8s ease-in-out infinite}
+.penhearts svg.on:nth-child(2){animation-delay:.15s}.penhearts svg.on:nth-child(3){animation-delay:.3s}
+@keyframes hbeat{0%,70%,100%{transform:scale(1)}80%{transform:scale(1.12)}90%{transform:scale(.97)}}
+.penhearts.out{border-color:rgba(123,75,212,.5);box-shadow:none}.penhearts.out .phl b{color:#a59dc6}
+@media (prefers-reduced-motion:reduce){.penhearts svg.on{animation:none}}
 .penlives{display:flex;align-items:center;gap:10px;margin:-4px 0 12px;font-size:13px;color:var(--mut,#9a93a8)}.penlives b{color:#e8c25a;margin-left:auto;font-size:13px}.pldots{display:flex;gap:5px}.pldots i{width:11px;height:11px;border-radius:50%;border:1.5px solid #e8c25a55;background:transparent}.pldots i.on{background:#e8c25a;border-color:#e8c25a;box-shadow:0 0 6px #e8c25a88}.penout{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#7b4bd422;border:1px solid #7b4bd455;font-size:13.5px;text-align:center}
 .penprog{position:relative;display:flex;align-items:baseline;gap:8px;padding:10px 12px 14px;border-radius:14px;background:rgba(0,0,0,.3);border:1px solid rgba(246,215,122,.25);overflow:hidden;margin-bottom:10px}.penprog b{font:800 28px/1 "Barlow Condensed",sans-serif;color:#f6d77a}.penprog span{font-size:13px;color:#cfc6ee}.penprog i{position:absolute;left:0;bottom:0;height:4px;background:linear-gradient(90deg,#6b4ff0,#f6d77a)}
 .penlad{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
@@ -1501,7 +1527,7 @@ async function penFetchRank(){try{const s=await db.collection('game').get();cons
     const W=docs.find(d=>d.id==='_weeks')||{};const cur=weekKey();const byK={};for(const x of penRank){const k=x.wk?.k;if(k&&k<cur&&x.wk.shots)(byK[k]=byK[k]||[]).push(x)}
     const add={};for(const k in byK){if(W[k])continue;const t=byK[k].sort((a,b)=>(b.wk.best-a.wk.best)||(b.wk.goals-a.wk.goals))[0];if(t)add[k]=t.pid}
     if(Object.keys(add).length){const {id,...rest}=W;await db.doc('game/_weeks').set({...rest,...add})}if(!PEN)penLadder()}catch(e){}}
-function penLadder(){if(PEN){PEN.stop=true;PEN=null}const b=document.getElementById('penBody');if(!b)return;const me=meId(),pr=penLoad();const run=penRun(pr);penSave(pr);const rs=penRivals();
+function penLadder(){if(PEN){PEN.stop=true;PEN=null}document.getElementById('penOv')?.classList.remove('pplay');const b=document.getElementById('penBody');if(!b)return;const me=meId(),pr=penLoad();const run=penRun(pr);penSave(pr);const rs=penRivals();
   const next=Math.min(run.at,rs.length-1);const done=run.at;const beat=new Set(rs.slice(0,run.at).map(r=>r.id));
     const tabs=`<div class="pentab"><button type="button" class="${penTab==='r'?'on':''}" data-act="pentab" data-t="r">Rivales</button><button type="button" class="${penTab!=='r'?'on':''}" data-act="pentab" data-t="t">Tabla</button></div>`;
   if(penTab==='t'||penTab==='h'){const wk=penWk(pr),cur=weekKey();const mine={pid:me,best:pr.bestRun||0,goals:pr.goals||0,shots:pr.shots||0,games:pr.games||0,wk};
@@ -1510,10 +1536,10 @@ function penLadder(){if(PEN){PEN.stop=true;PEN=null}const b=document.getElementB
     const mon=new Date(cur+'T12:00'),sun=new Date(mon.getTime()+6*864e5),f=d=>d.getDate()+' '+['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][d.getMonth()];
     const sub=`<div class="pentab sub"><button type="button" class="${W?'on':''}" data-act="pentab" data-t="t">Esta semana</button><button type="button" class="${!W?'on':''}" data-act="pentab" data-t="h">Histórico</button></div>`;
     b.innerHTML=tabs+sub+(W?`<p class="penwk">Semana del ${f(mon)} al ${f(sun)} · se reinicia el lunes</p>`:'')+(rows.length?`<div class="pentb"><div class="pgh"><span>#</span><span>Jugador</span><span>Récord</span><span>Goles</span><span>Acierto</span></div>${rows.map((x,i)=>`<div class="pgr ${x.pid===me?'pgme':''} ${i===0?'pgtop':''}"><span class="pgp">${i+1}</span><span class="pgn"><img src="${avPreview(x.pid)}" alt=""><b>${esc(nm(x.pid))}</b>${i===0?'<i class="pglead">'+(W?'Líder':'Récord')+'</i>':''}</span><span>${x.best}</span><span>${x.goals}</span><span>${x.shots?Math.round(x.goals/x.shots*100)+'%':'–'}</span></div>`).join('')}</div><p class="muted" style="font-size:12.5px;margin:10px 0 0">Récord: hasta qué rival has llegado sin caer. Si hay empate, manda quien más goles ha metido.</p>`:`<p class="muted" style="margin:14px 0">${W?'Esta semana aún no ha jugado nadie. ¡Estrena tú la tabla!':'Aún no ha jugado nadie.'}</p>`);return}
-  b.innerHTML=tabs+`<p class="penint">Gana a cada rival de la liga sin caer, del de peor media al de mejor. Si uno te elimina, gastas un intento y vuelves a empezar desde el primero, con las habilidades repartidas de nuevo. Tienes ${PEN_MAX} intentos al día. El jefe final es el de mejor media.</p>
+  b.innerHTML=tabs+`<p class="penint">Gana a cada rival de la liga sin caer, del de peor media al de mejor. Si uno te elimina, pierdes una vida y vuelves a empezar desde el primero, con las habilidades repartidas de nuevo. Tienes ${PEN_MAX} vidas al día. El jefe final es el de mejor media.</p>
+   ${me?`<div class="penhearts ${penLeft(pr)?'':'out'}"><div class="phl"><small>Vidas de hoy</small><b>${penLeft(pr)} de ${PEN_MAX}</b></div><div class="phs">${Array.from({length:PEN_MAX},(_,i)=>`<svg viewBox="0 0 24 24" class="${i<penLeft(pr)?'on':''}" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 2.9 5 6.4 5c2.1 0 3.5 1.2 4.3 2.4h2.6C14.1 6.2 15.5 5 17.6 5 21.1 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg>`).join('')}</div></div>`:''}
    <div class="penprog"><b>${done}</b><span>de ${rs.length} en este intento · tu récord: ${pr.bestRun||0}</span><i style="width:${rs.length?done/rs.length*100:0}%"></i></div>
-   ${me?`<div class="penlives"><span>Intentos de hoy</span><span class="pldots">${Array.from({length:PEN_MAX},(_,i)=>`<i class="${i<penLeft(pr)?'on':''}"></i>`).join('')}</span><b>${penLeft(pr)} de ${PEN_MAX}</b></div>`:''}
-   ${me&&penBlocked(pr)?`<p class="penout">Has gastado tus ${PEN_MAX} intentos de hoy. Mañana tienes ${PEN_MAX} más.</p>`:''}
+   ${me&&penBlocked(pr)?`<p class="penout">Te has quedado sin vidas. Mañana tienes ${PEN_MAX} más.</p>`:''}
    ${!me?'<p class="muted">Entra con tu jugador para poder jugar.</p>':''}
    ${!rs.length?'<p class="muted">Aún no hay rivales con nota en el grupo.</p>':''}
    <ol class="penlad">${rs.map((r,i)=>{const st=i<run.at?'ok':i===next?'go':'lock';const ph=photoOf(r.id);
@@ -1528,10 +1554,12 @@ function penPlay(rid){if(PEN)PEN.stop=true;const me=meId();if(!me||!S.players[ri
    <div class="penft" id="penFt"><button type="button" class="sm" data-act="penback">← Rivales</button><small>Necesitas ${T.need} goles de 5</small></div>`;
   avGuess(me);avGuess(rid);
   const cv=document.getElementById('penCv'),wrap=cv.parentElement,dpr=Math.min(2,window.devicePixelRatio||1);
-  const sat=parseFloat(getComputedStyle(document.getElementById('penOv')||document.body).paddingTop)||0;const avail=Math.max(280,(window.innerHeight||700)-sat-(b.querySelector('.penvs')?.offsetHeight||0)-(b.querySelector('.penpw')?.offsetHeight||0)-210);const W=Math.round(Math.min(wrap.clientWidth||360,460,avail/1.12)),H=Math.round(W*1.12);cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
+  document.getElementById('penOv')?.classList.add('pplay');const sh=b.closest('.pensh');const W=Math.round(sh?.clientWidth||window.innerWidth||390),Hf=Math.round(sh?.clientHeight||window.innerHeight||800);
+  const ftH=(b.querySelector('.penft')?.offsetHeight||44)+parseFloat(getComputedStyle(b).paddingBottom||0)+14;const H=Math.round(Math.min(W*1.3,Hf-ftH-120)),dy=Math.max(0,Hf-ftH-H);const top=(b.querySelector('.penvs')?.offsetTop||60)-10;
+  cv.width=W*dpr;cv.height=Hf*dpr;cv.style.width=W+'px';cv.style.height=Hf+'px';
   const ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
   const rl=penRivals(),ri=rl.findIndex(x=>x.id===rid),pw=penPow(ri,rl.length);
-  PEN={me,rid,T,W,H,ctx,pw,shots:[],phase:'aim',t0:performance.now(),u:.5,v:.5,anim:null,stop:false,msg:'Toca para apuntar'};
+  PEN={full:1,dy,Hf,top,me,rid,T,W,H,ctx,pw,shots:[],phase:'aim',t0:performance.now(),u:.5,v:.5,anim:null,stop:false,msg:'Toca para apuntar'};
   cv.addEventListener('pointerdown',e=>{e.preventDefault();penTap()});penDots();const P0=PEN;requestAnimationFrame(t=>penLoop(P0,t))}
 function penDots(){const d=document.getElementById('pDots');if(!d||!PEN)return;d.innerHTML=[0,1,2,3,4].map(i=>{const s=PEN.shots[i];return`<i class="${s?s.r==='gol'?'g':'x':''}"></i>`}).join('')}
 function penMsg(t){const m=document.getElementById('pMsg');if(m)m.textContent=t}
@@ -1572,10 +1600,10 @@ function penEnd(){const P=PEN;const g=P.shots.filter(s=>s.r==='gol').length,win=
   penNotify(P.me,{prevBest,newBest:pr.bestRun,prevWk,wk,complete});
   const ft=document.getElementById('penFt');
   const pw2=nx?penPow(rs.findIndex(r=>r.id===nx.id),rs.length):null,ph=photoOf(P.rid),nph=nx?photoOf(nx.id):null;
-  if(ft)ft.innerHTML=`<div class="pend ${win?'w':'l'}"><div class="pendh"><span class="pendav">${ph?`<img src="${esc(ph)}" alt="">`:esc(ini(nm(P.rid)))}${win?'<i class="stamp">SUPERADO</i>':''}</span><div><b>${win?'¡Has ganado a '+esc(nm(P.rid))+'!':esc(nm(P.rid))+' te ha ganado'}</b><span>${g} de 5 goles · necesitabas ${P.T.need}${!win?' · has caído en el rival '+(fell+1)+(left?'. Te quedan '+left+' intento'+(left>1?'s':'')+' hoy':'. Ya no te quedan intentos hoy'):''}</span><div class="pendd">${P.shots.map(x=>`<i class="${x.r==='gol'?'g':'x'}"></i>`).join('')}</div></div></div>
+  if(ft)ft.innerHTML=`<div class="pend ${win?'w':'l'}"><div class="pendh"><span class="pendav">${ph?`<img src="${esc(ph)}" alt="">`:esc(ini(nm(P.rid)))}${win?'<i class="stamp">SUPERADO</i>':''}</span><div><b>${win?'¡Has ganado a '+esc(nm(P.rid))+'!':esc(nm(P.rid))+' te ha ganado'}</b><span>${g} de 5 goles · necesitabas ${P.T.need}${!win?' · has caído en el rival '+(fell+1)+(left?'. Te queda'+(left>1?'n ':' ')+left+' vida'+(left>1?'s':'')+' hoy':'. Te has quedado sin vidas hoy'):''}</span><div class="pendd">${P.shots.map(x=>`<i class="${x.r==='gol'?'g':'x'}"></i>`).join('')}</div></div></div>
    ${win&&nx?`<div class="pnext"><small>Siguiente rival</small><div class="pnr"><span class="pendav sm t-${nx.t}">${nph?`<img src="${esc(nph)}" alt="">`:esc(ini(nm(nx.id)))}</span><div><b>${esc(nm(nx.id))}</b><span><i class="tch t-${nx.t}">${PT[nx.t].n}</i>${pw2?`<i class="tch pw">${PWR[pw2].n}</i>`:''}</span></div></div><button type="button" class="gold pbig" data-act="penplay" data-pid="${esc(nx.id)}">Siguiente rival ›</button></div>`:''}
-   ${complete?`<div class="pnext"><b class="penall">¡Has superado a toda la liga!${left?' Te quedan '+left+' intento'+(left>1?'s':'')+' hoy.':' Mañana tienes '+PEN_MAX+' intentos más.'}</b></div>`:''}
-   <div class="penbt">${(!win||complete)&&!left?`<p class="penout">Sin intentos hasta mañana</p>`:''}${(!win||complete)&&left?`<button type="button" class="gold pbig" data-act="penplay" data-pid="${esc(penRivals()[0]?.id||'')}">Empezar de nuevo</button>`:''}<button type="button" class="sm" data-act="penback">Rivales</button></div></div>`}
+   ${complete?`<div class="pnext"><b class="penall">¡Has superado a toda la liga!${left?' Te queda'+(left>1?'n ':' ')+left+' vida'+(left>1?'s':'')+' hoy.':' Mañana tienes '+PEN_MAX+' vidas más.'}</b></div>`:''}
+   <div class="penbt">${(!win||complete)&&!left?`<p class="penout">Sin vidas hasta mañana</p>`:''}${(!win||complete)&&left?`<button type="button" class="gold pbig" data-act="penplay" data-pid="${esc(penRivals()[0]?.id||'')}">Empezar de nuevo</button>`:''}<button type="button" class="sm" data-act="penback">Rivales</button></div></div>`}
 function penLoop(P,now){if(!P||P.stop||PEN!==P||!document.getElementById('penCv'))return;try{penDraw(now)}catch(e){console.error(e)}requestAnimationFrame(t=>penLoop(P,t))}
 const SKINS=['#f6d7c3','#eec1a0','#e0ac85','#c68a62','#9c6644','#6b4128'];
 const HAIRC=['#1b1410','#3b2416','#6b4423','#a87b4f','#d9b26a','#a8441f','#b9b4ad'];
@@ -1636,8 +1664,8 @@ function penPerson(c,x,y,h,o){const k=o.kit,r=h*.19;c.save();c.translate(x,y);if
   c.fillStyle=shade(skin,.85);c.fillRect(-h*.035,ty-th-h*.05,h*.07,h*.06);
   drawToon(c,0,ty-th-r*.95,r,o.av,{look:o.look||0,shout:o.shout});c.restore()}
 const CROWD=Array.from({length:150},(_,i)=>({x:((i*73)%151)/150,row:i%6,c:['#5b3fd1','#e2b13c','#2a1d63','#e9e4ff','#8b6dff','#f6d77a','#1a1530','#c84b5a'][(i*7)%8],s:SKINS[(i*5)%6],ph:(i*1.7)%6.28}));
-function penStage(c,W,H,gx0,gx1,gyT,gyB,now,cheer){const sky=c.createLinearGradient(0,0,0,gyT);sky.addColorStop(0,'#05030c');sky.addColorStop(1,'#1a1240');c.fillStyle=sky;c.fillRect(0,0,W,gyT+4);
-  for(const lx of [W*.08,W*.92]){const lg=c.createRadialGradient(lx,H*.02,2,lx,H*.02,W*.45);lg.addColorStop(0,'rgba(255,248,220,.55)');lg.addColorStop(.25,'rgba(255,240,200,.12)');lg.addColorStop(1,'rgba(255,240,200,0)');c.fillStyle=lg;c.fillRect(0,0,W,H*.6);
+function penStage(c,W,H,gx0,gx1,gyT,gyB,now,cheer){const FU=PEN&&PEN.full;const sky=c.createLinearGradient(0,0,0,gyT);sky.addColorStop(0,'#05030c');sky.addColorStop(1,'#1a1240');c.fillStyle=sky;if(!FU)c.fillRect(0,0,W,gyT+4);
+  if(!FU)for(const lx of [W*.08,W*.92]){const lg=c.createRadialGradient(lx,H*.02,2,lx,H*.02,W*.45);lg.addColorStop(0,'rgba(255,248,220,.55)');lg.addColorStop(.25,'rgba(255,240,200,.12)');lg.addColorStop(1,'rgba(255,240,200,0)');c.fillStyle=lg;c.fillRect(0,0,W,H*.6);
     c.fillStyle='#fffbe8';for(let i=0;i<3;i++)for(let j=0;j<2;j++){c.beginPath();c.arc(lx-6+i*6,H*.015+j*5,2.2,0,7);c.fill()}}
   const st0=H*.06,st1=gyT-H*.045,rh=(st1-st0)/6,t=now/1000;
   for(let rI=0;rI<6;rI++){const y=st0+rI*rh;c.fillStyle=rI%2?'#1b1438':'#221a46';c.fillRect(0,y,W,rh+1)}
@@ -1665,7 +1693,17 @@ function penGoal(c,gx0,gx1,gyT,gyB,hit,te){const gw=gx1-gx0,gh=gyB-gyT,d=gh*.32;
   c.strokeStyle='rgba(255,255,255,.22)';c.beginPath();c.moveTo(gx0,gyT);c.lineTo(gx0+d*.5,gyT-d*.35);c.lineTo(gx1-d*.5,gyT-d*.35);c.lineTo(gx1,gyT);c.moveTo(gx0+d*.5,gyT-d*.35);c.lineTo(gx0+d*.5,gyB-d*.15);c.lineTo(gx0,gyB);c.moveTo(gx1-d*.5,gyT-d*.35);c.lineTo(gx1-d*.5,gyB-d*.15);c.lineTo(gx1,gyB);c.stroke();
   c.lineCap='round';c.strokeStyle='#fff';c.lineWidth=Math.max(4,gw*.022);c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=6;c.shadowOffsetY=2;c.beginPath();c.moveTo(gx0,gyB);c.lineTo(gx0,gyT);c.lineTo(gx1,gyT);c.lineTo(gx1,gyB);c.stroke();c.shadowBlur=0;c.shadowOffsetY=0}
 function penBurst(P,x,y,n,cols,sp){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=sp*(.4+Math.random());P.fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-sp*.6,life:1,c:cols[i%cols.length],s:3+Math.random()*5,r:Math.random()*6,vr:(Math.random()-.5)*.4})}}
-function penDraw(now){const P=PEN,c0=P.ctx,W=P.W,H=P.H,T=P.T;const c=c0;P.fx=P.fx||[];
+function penDraw(now){const P=PEN;if(!P||!P.full)return penDraw0(now);const c=P.ctx,W=P.W,H=P.H,dy=P.dy,Hf=P.Hf,t=now/1000;
+  const gyB=H*.47,gh=W*.62*.36,gyT=gyB-gh,st0=H*.06,st1=gyT-H*.045,rh=(st1-st0)/6,cheer=P.anim&&P.anim.hit&&P.anim.r==='gol';
+  const sky=c.createLinearGradient(0,0,0,dy+st0);sky.addColorStop(0,'#05030c');sky.addColorStop(1,'#1a1240');c.fillStyle=sky;c.fillRect(0,0,W,dy+st0+2);
+  const n=Math.ceil((dy+st0)/rh)+1;for(let k=1;k<=n;k++){const y=dy+st0-k*rh,ri=(6+(-k%6))%6;c.fillStyle=k%2?'#1b1438':'#221a46';c.fillRect(0,y,W,rh+1);
+    for(const p of CROWD){if(p.row!==ri)continue;const yy=y+rh*.75,x=((p.x+k*.37)%1)*W,amp=cheer?Math.max(0,Math.sin(t*9+p.ph+k))*rh*.5:Math.max(0,Math.sin(t*2+p.ph+k))*rh*.08,hr=rh*.24;
+      c.fillStyle=p.c;c.beginPath();c.roundRect(x-hr*1.1,yy-hr*.4-amp,hr*2.2,hr*2,hr*.6);c.fill();c.fillStyle=p.s;c.beginPath();c.arc(x,yy-hr*1.15-amp,hr,0,7);c.fill()}}
+  const shade=c.createLinearGradient(0,0,0,dy*.9);shade.addColorStop(0,'rgba(5,3,12,.75)');shade.addColorStop(1,'rgba(5,3,12,0)');c.fillStyle=shade;c.fillRect(0,0,W,dy*.9);
+  for(const lx of [W*.1,W*.9]){const ly=P.top||30;const lg=c.createRadialGradient(lx,ly,2,lx,ly,W*.5);lg.addColorStop(0,'rgba(255,248,220,.5)');lg.addColorStop(.25,'rgba(255,240,200,.1)');lg.addColorStop(1,'rgba(255,240,200,0)');c.fillStyle=lg;c.fillRect(0,0,W,dy+H*.3)}
+  c.fillStyle='#3f8f45';c.fillRect(0,dy+H-2,W,Hf-dy-H+2);
+  c.save();c.translate(0,dy);penDraw0(now);c.restore()}
+function penDraw0(now){const P=PEN,c0=P.ctx,W=P.W,H=P.H,T=P.T;const c=c0;P.fx=P.fx||[];
   const gx0=W*.19,gx1=W*.81,gw=gx1-gx0,gyB=H*.47,gh=gw*.36,gyT=gyB-gh;const A=P.anim;const fl=.5/Math.max(1,T.spd*.85);
   const e=A?(now-A.t0)/1000:0,k=A?Math.min(1,e/fl):0;
   if(A&&k>=1&&!A.hit){A.hit=now;const tx=gx0+gw*A.u,ty=gyB-gh*A.v;A.hp=[tx,ty];
