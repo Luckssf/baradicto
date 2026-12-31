@@ -1455,7 +1455,10 @@ function penImg(id){if(PIMG[id]!==undefined)return PIMG[id];const src=photoOf(id
 function penTier(a){return a>=9?'icon':a>=7?'gold':a>=5?'silver':'bronze'}
 function penRivals(){const me=meId(),st=compute().st;const base=Object.keys(S.players).filter(id=>id!==me&&st[id]?.avg!=null).map(id=>({id,avg:st[id].avg,t:penTier(st[id].avg)}));
   const pr=penLoad();const seed=pr.run?.seed||1;let x=seed>>>0;const rnd=()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296};const TO=['bronze','silver','gold','icon'];const out=[];
-  for(const t of TO){const g=base.filter(r=>r.t===t).map(r=>({...r,k:rnd()})).sort((a,b)=>a.k-b.k);out.push(...g)}return out}
+  const DEN={bronze:.25,silver:.34,gold:.5,icon:1},POOL={bronze:['reflejos','nervios'],silver:['reflejos','nervios','bajo','pared'],gold:['bajo','alto','pared','gigante'],icon:['gigante','lector','alto']};
+  for(const t of TO){const g=base.filter(r=>r.t===t).map(r=>({...r,k:rnd()})).sort((a,b)=>a.k-b.k);const n=t==='icon'?g.length:Math.round(g.length*DEN[t]);const idx=g.map((_,i)=>i).sort(()=>rnd()-.5).slice(0,n);
+    for(const i of idx)g[i].pw=POOL[t][Math.floor(rnd()*POOL[t].length)];out.push(...g)}
+  if(out.length>1)out[out.length-1].pw='lado';PRS=out;return out}
 function penRun(pr){if(!pr.run)pr.run={seed:(Math.random()*4e9)>>>0,at:0};return pr.run}
 function weekKey(d=new Date()){const day=(d.getDay()+6)%7,m=new Date(d.getFullYear(),d.getMonth(),d.getDate()-day);return m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0')+'-'+String(m.getDate()).padStart(2,'0')}
 function penWk(pr){const k=weekKey();if(!pr.wk||pr.wk.k!==k)pr.wk={k,goals:0,shots:0,best:0,wins:0};return pr.wk}
@@ -1505,8 +1508,8 @@ function penTap(){const P=PEN;if(!P)return;const now=performance.now();
   if(P.phase==='pow'){P.v=P.cv;penShoot();return}}
 const PZ={TL:[.2,.74],BL:[.2,.18],C:[.5,.42],TR:[.8,.74],BR:[.8,.18]};
 function zoneOf(u,v){return u>.37&&u<.63?'C':(u<.5?(v>=.5?'TL':'BL'):(v>=.5?'TR':'BR'))}
-const PWR={reflejos:{n:'Reflejos',d:'Se tira antes de tiempo y no se le escapa nada en su hueco, ni las escuadras.'},bajo:{n:'Pies de hierro',d:'Para todos los tiros rasos, vayan donde vayan.'},gigante:{n:'Gigante',d:'Tapa arriba y abajo de su lado. Solo entran los tiros pegados al palo.'},lector:{n:'Lector',d:'Te lee la mente: adivina tu lado dos de cada tres veces.'},lado:{n:'La Muralla',d:'Elige izquierda, centro o derecha y para todo lo que vaya a ese lado. Solo valen 3 tiros.'}};
-function penPow(i,n){if(i===n-1&&n>1)return'lado';if((i+1)%4)return null;const L=['reflejos','bajo','gigante','lector'];return L[Math.min(L.length-1,(i+1)/4-1)]}
+const PWR={nervios:{n:'Nervios',d:'Te pone nervioso: tus miras van mucho más rápido.'},alto:{n:'Brazos largos',d:'Para todos los tiros altos. Solo entran los rasos.'},pared:{n:'La Pared',d:'Tapa siempre el centro, además del lado al que se tira.'},reflejos:{n:'Reflejos',d:'Se tira antes de tiempo y no se le escapa nada en su hueco, ni las escuadras.'},bajo:{n:'Pies de hierro',d:'Para todos los tiros rasos, vayan donde vayan.'},gigante:{n:'Gigante',d:'Tapa arriba y abajo de su lado. Solo entran los tiros pegados al palo.'},lector:{n:'Lector',d:'Te lee la mente: adivina tu lado dos de cada tres veces.'},lado:{n:'La Muralla',d:'Elige izquierda, centro o derecha y para todo lo que vaya a ese lado. Solo valen 3 tiros.'}};
+let PRS=[];function penPow(i,n){return PRS[i]?.pw||null}
 function dorsalOf(id){const n=+S.players[id]?.info?.num;if(n>0)return String(n);const used=new Set(Object.values(S.players).map(p=>+p?.info?.num).filter(Boolean));let h=[...String(id)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);for(let k=0;k<99;k++){const d=2+(h+k*7)%29;if(!used.has(d))return String(d)}return String(2+h%29)}
 function penShoot(){const P=PEN,T=P.T,u=P.u,v=P.v;let r;
   const out=u<-.005||u>1.005||v>1.02,post=!out&&(u<.025||u>.975||v>.975);const sz=zoneOf(Math.max(0,Math.min(1,u)),Math.max(0,Math.min(1,v)));
@@ -1514,7 +1517,7 @@ function penShoot(){const P=PEN,T=P.T,u=P.u,v=P.v;let r;
   const hist=P.hist||(P.hist={});if(T.read>.5&&P.last&&Math.random()<.3)kz=P.last;
   const corner=(u<.13||u>.87)&&(v>.8||v<.12);const grab=corner&&P.pw!=='reflejos'?T.corner:1;
   const side=k=>k[1]||'C';let cov=[kz];if(P.pw==='lado')cov=ks.filter(k=>side(k)===side(kz));if(P.pw==='gigante'&&!(u<.1||u>.9))cov=kz==='C'?['C']:ks.filter(k=>side(k)===side(kz));
-  const pwSave=P.pw==='bajo'&&v<.5;
+  if(P.pw==='pared'&&!cov.includes('C'))cov.push('C');const pwSave=(P.pw==='bajo'&&v<.5)||(P.pw==='alto'&&v>=.5);
   if(out)r='fuera';else if(post)r='palo';else r=pwSave||(cov.includes(sz)&&(P.pw==='lado'||Math.random()<grab))?'parada':'gol';P.last=sz;
   if(pwSave&&!cov.includes(sz))kz=sz;
   const[gu,gv]=r==='parada'?[u,Math.max(.08,Math.min(.95,v))]:PZ[kz];
@@ -1663,9 +1666,9 @@ function penDraw(now){const P=PEN,c0=P.ctx,W=P.W,H=P.H,T=P.T;const c=c0;P.fx=P.f
   for(let i=0;i<5;i++){const a=i*1.2566-1.57;c.beginPath();c.arc(Math.cos(a)*br*.92,Math.sin(a)*br*.92,br*.22,0,7);c.fill()}c.restore();
   for(const f of P.fx){f.x+=f.vx;f.y+=f.vy;f.vy+=W*.0007;f.vx*=.985;f.life-=.012;f.r+=f.vr;if(f.life<=0)continue;c.save();c.globalAlpha=Math.min(1,f.life*1.5);c.translate(f.x,f.y);c.rotate(f.r);c.fillStyle=f.c;c.fillRect(-f.s/2,-f.s/4,f.s,f.s/2);c.restore()}
   P.fx=P.fx.filter(f=>f.life>0&&f.y<H+20);
-  if(P.phase==='aim'){const s=t*(1.6+T.spd*.9);P.cu=.5+Math.sin(s)*.6;const x=gx0+gw*P.cu,pl=1+Math.sin(t*10)*.15;c.strokeStyle='#f6d77a';c.lineWidth=3;c.setLineDash([6,6]);c.beginPath();c.moveTo(x,gyT-6);c.lineTo(x,gyB+6);c.stroke();c.setLineDash([]);
+  if(P.phase==='aim'){const s=t*(1.6+T.spd*.9)*(P.pw==='nervios'?1.7:1);P.cu=.5+Math.sin(s)*.6;const x=gx0+gw*P.cu,pl=1+Math.sin(t*10)*.15;c.strokeStyle='#f6d77a';c.lineWidth=3;c.setLineDash([6,6]);c.beginPath();c.moveTo(x,gyT-6);c.lineTo(x,gyB+6);c.stroke();c.setLineDash([]);
     c.fillStyle='#f6d77a';c.shadowColor='#f6d77a';c.shadowBlur=10;c.beginPath();c.moveTo(x,gyT-8);c.lineTo(x-8*pl,gyT-22*pl);c.lineTo(x+8*pl,gyT-22*pl);c.fill();c.shadowBlur=0}
-  if(P.phase==='pow'){const s=t*(1.9+T.spd*1.1);P.cv=.55+Math.sin(s-1.57)*.6;const x=gx0+gw*P.u,y=gyB-gh*P.cv;c.strokeStyle='#f6d77a';c.lineWidth=3;c.shadowColor='#f6d77a';c.shadowBlur=12;c.beginPath();c.arc(x,y,12+Math.sin(t*12)*2,0,7);c.moveTo(x-20,y);c.lineTo(x+20,y);c.moveTo(x,y-20);c.lineTo(x,y+20);c.stroke();c.shadowBlur=0;
+  if(P.phase==='pow'){const s=t*(1.9+T.spd*1.1)*(P.pw==='nervios'?1.7:1);P.cv=.55+Math.sin(s-1.57)*.6;const x=gx0+gw*P.u,y=gyB-gh*P.cv;c.strokeStyle='#f6d77a';c.lineWidth=3;c.shadowColor='#f6d77a';c.shadowBlur=12;c.beginPath();c.arc(x,y,12+Math.sin(t*12)*2,0,7);c.moveTo(x-20,y);c.lineTo(x+20,y);c.moveTo(x,y-20);c.lineTo(x,y+20);c.stroke();c.shadowBlur=0;
     const bxr=W*.94,byT=gyT-6,byB=gyB+gh*.2;c.fillStyle='rgba(0,0,0,.4)';c.fillRect(bxr-7,byT,14,byB-byT);const pv=Math.max(0,Math.min(1.15,P.cv));const pg=c.createLinearGradient(0,byB,0,byT);pg.addColorStop(0,'#6b4ff0');pg.addColorStop(.75,'#f6d77a');pg.addColorStop(1,'#e0566c');c.fillStyle=pg;c.fillRect(bxr-7,byB-(byB-byT)*pv/1.15,14,(byB-byT)*pv/1.15)}
   if(A&&te>0){const lab={gol:'¡GOOOL!',parada:'¡PARADÓN!',fuera:'¡FUERA!',palo:'¡AL PALO!'}[A.r];const pop=Math.min(1,te/.25),sc=pop<1?.4+pop*.8:1.2-Math.min(.2,(te-.25)*.5);
     c.save();c.translate(W/2,H*.6);c.scale(sc,sc);c.rotate(A.r==='gol'?Math.sin(te*6)*.04:0);c.font=`800 ${Math.min(58,W*.13)}px "Barlow Condensed",sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineWidth=8;c.strokeStyle='#120c2a';c.strokeText(lab,0,0);
