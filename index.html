@@ -1462,6 +1462,7 @@ const PZ={TL:[.2,.74],BL:[.2,.18],C:[.5,.42],TR:[.8,.74],BR:[.8,.18]};
 function zoneOf(u,v){return u>.37&&u<.63?'C':(u<.5?(v>=.5?'TL':'BL'):(v>=.5?'TR':'BR'))}
 const PWR={reflejos:{n:'Reflejos',d:'Se tira antes de tiempo y no se le escapa nada en su hueco, ni las escuadras.'},bajo:{n:'Pies de hierro',d:'Para todos los tiros rasos, vayan donde vayan.'},gigante:{n:'Gigante',d:'Tapa arriba y abajo de su lado. Solo entran los tiros pegados al palo.'},lector:{n:'Lector',d:'Te lee la mente: adivina tu lado dos de cada tres veces.'},lado:{n:'La Muralla',d:'Elige izquierda, centro o derecha y para todo lo que vaya a ese lado. Solo valen 3 tiros.'}};
 function penPow(i,n){if(i===n-1&&n>1)return'lado';if((i+1)%4)return null;const L=['reflejos','bajo','gigante','lector'];return L[Math.min(L.length-1,(i+1)/4-1)]}
+function dorsalOf(id){const n=+S.players[id]?.info?.num;if(n>0)return String(n);const used=new Set(Object.values(S.players).map(p=>+p?.info?.num).filter(Boolean));let h=[...String(id)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);for(let k=0;k<99;k++){const d=2+(h+k*7)%29;if(!used.has(d))return String(d)}return String(2+h%29)}
 function penShoot(){const P=PEN,T=P.T,u=P.u,v=P.v;let r;
   const out=u<-.005||u>1.005||v>1.02,post=!out&&(u<.025||u>.975||v>.975);const sz=zoneOf(Math.max(0,Math.min(1,u)),Math.max(0,Math.min(1,v)));
   const ks=Object.keys(PZ);let kz=Math.random()<(P.pw==='lector'?Math.max(T.read,.67):T.read)?sz:ks[Math.floor(Math.random()*5)];
@@ -1472,7 +1473,7 @@ function penShoot(){const P=PEN,T=P.T,u=P.u,v=P.v;let r;
   if(out)r='fuera';else if(post)r='palo';else r=pwSave||(cov.includes(sz)&&(P.pw==='lado'||Math.random()<grab))?'parada':'gol';P.last=sz;
   if(pwSave&&!cov.includes(sz))kz=sz;
   const[gu,gv]=r==='parada'?[u,Math.max(.08,Math.min(.95,v))]:PZ[kz];
-  P.phase='fly';P.anim={t0:performance.now(),u,v,gu,gv,kz,r};penMsg('...')}
+  P.phase='fly';P.anim={t0:performance.now(),u,v,gu,gv,kz,r,cov};penMsg('...')}
 function penEnd(){const P=PEN;const g=P.shots.filter(s=>s.r==='gol').length,win=g>=P.T.need;const pr=penLoad();pr.best=pr.best||{};pr.best[P.rid]=Math.max(pr.best[P.rid]||0,g);
   if(win){pr.beat=[...new Set([...(pr.beat||[]),P.rid])]}pr.goals=(pr.goals||0)+g;pr.shots=(pr.shots||0)+5;pr.games=(pr.games||0)+1;pr.wins=(pr.wins||0)+(win?1:0);penSave(pr);
   try{db.doc('game/'+P.me).set({pid:P.me,beat:(pr.beat||[]).length,goals:pr.goals,shots:pr.shots,games:pr.games,wins:pr.wins,ts:Date.now()})}catch(e){}
@@ -1571,9 +1572,13 @@ function penDraw(now){const P=PEN,c=P.ctx,W=P.W,H=P.H,T=P.T;
   const kh=gh*1.02,kx0=W/2,ky=gyB;let kx=kx0,rot=0,arms=0,lift=0,sp=.3;
   const t=(now-P.t0)/1000;
   if(P.phase==='aim'||P.phase==='pow'){kx=kx0+Math.sin(t*2.2*T.spd)*gw*.06;arms=.25;sp=.45+Math.sin(t*6)*.05}
-  if(A){const e=(now-A.t0)/1000,dl=P.pw==='reflejos'?0:T.delay,dt=Math.max(0,Math.min(1,(e-dl)/(.42/T.spd)));const ease=1-Math.pow(1-dt,3);const tx=gx0+gw*A.gu;kx=kx0+(tx-kx0)*ease;const dir=Math.sign(A.gu-.5)||0;const far=Math.min(1,Math.abs(A.gu-.5)*2.4);
-    rot=A.kz==='C'?0:dir*ease*(A.gv>.5?1.05:1.45)*Math.max(.6,far);lift=ease*(A.kz==='C'?A.gv*gh*.5:A.gv*gh*.62);arms=A.kz==='C'||A.gv>.5?.3+ease*.7:.25;sp=.4}
-  penPerson(c,kx,ky-lift,kh,{kit:{shirt:T.kit[0],shirt2:T.kit[1],trim:T.kit[2],shorts:T.kit[2],socks:T.kit[1]},rot,arms,spread:sp,gloves:'#f4f4f4',av:avOf(P.rid),num:String(S.players[P.rid]?.info?.num||'1'),look:A?Math.sign(A.u-.5):0,shout:A&&A.done&&A.r==='parada'});
+  if(A){const e=(now-A.t0)/1000,dl=P.pw==='reflejos'?0:T.delay,dt=Math.max(0,Math.min(1,(e-dl)/(.42/T.spd)));const ease=1-Math.pow(1-dt,3);
+    const zc=A.r==='parada'?[A.u,A.v]:PZ[A.kz];const tx=gx0+gw*Math.max(.12,Math.min(.88,zc[0]));kx=kx0+(tx-kx0)*ease;
+    if(A.kz==='C'){rot=0;lift=ease*gh*(zc[1]>.5?.22:.04);arms=.3+ease*.7;sp=.4+ease*.55}
+    else{const dir=A.kz[1]==='L'?-1:1,high=A.kz[0]==='T';rot=dir*ease*(high?1.0:1.52);lift=ease*(high?gh*.58:gh*.02);arms=.3+ease*.7;sp=high?.3:.15}
+    const zr=k=>{const x0=k==='C'?.37:k[1]==='L'?0:.63,x1=k==='C'?.63:k[1]==='L'?.37:1,y0=k==='C'?0:k[0]==='T'?.5:0,y1=k==='C'?1:k[0]==='T'?1:.5;return[gx0+gw*x0,gyB-gh*y1,gw*(x1-x0),gh*(y1-y0)]};
+    const fa=Math.max(0,Math.min(1,dt*2))*(A.done?Math.max(0,1-(e-1.2)):1);if(fa>0){c.save();c.globalAlpha=fa;for(const k of (A.cov||[A.kz])){const[x,y,w2,h2]=zr(k);c.fillStyle='rgba(246,215,122,.16)';c.fillRect(x,y,w2,h2);c.strokeStyle='rgba(246,215,122,.85)';c.lineWidth=2;c.setLineDash([6,5]);c.strokeRect(x+1,y+1,w2-2,h2-2);c.setLineDash([])}c.restore()}}
+  penPerson(c,kx,ky-lift,kh,{kit:{shirt:T.kit[0],shirt2:T.kit[1],trim:T.kit[2],shorts:T.kit[2],socks:T.kit[1]},rot,arms,spread:sp,gloves:'#f4f4f4',av:avOf(P.rid),num:dorsalOf(P.rid),look:A?Math.sign(A.u-.5):0,shout:A&&A.done&&A.r==='parada'});
   const bx0=W/2,by0=H*.8,br0=W*.032;let bx=bx0,by=by0,br=br0;
   if(A){const e=(now-A.t0)/1000,fl=.5/Math.max(1,T.spd*.85),k=Math.min(1,e/fl);const tx=gx0+gw*A.u,ty=gyB-gh*A.v;let ex=tx,ey=ty;
     if(A.r==='parada'&&k>=1){const k2=Math.min(1,(e-fl)/.5);ex=tx+(tx<W/2?-1:1)*gw*.25*k2;ey=ty+H*.22*k2}
@@ -1585,7 +1590,7 @@ function penDraw(now){const P=PEN,c=P.ctx,W=P.W,H=P.H,T=P.T;
       const lg=c.createLinearGradient(0,H*.53,0,H*.61);lg.addColorStop(0,'#fff6d6');lg.addColorStop(1,A.r==='gol'?'#e2b13c':'#c9c2e8');c.fillStyle=lg;c.fillText(lab,W/2,H*.57);c.restore();
       if(e>fl+1.9){P.anim=null;if(P.shots.length>=5){P.phase='end';penMsg(P.shots.filter(s=>s.r==='gol').length>=T.need?'¡Ganada!':'Perdida');penEnd()}else{P.phase='aim';P.t0=now;penMsg('Toca para apuntar')}}}}
   const shx=W/2-W*.17,shy=H*.97;let lean=0;if(A){const e=(now-A.t0)/1000;lean=Math.min(1,e/.15)}
-  penPerson(c,shx+lean*W*.03,shy,H*.3,{kit:{shirt:'#15111f',shirt2:'#5b3fd1',trim:'#e2b13c',shorts:'#15111f',socks:'#5b3fd1',band:'rgba(91,63,209,.55)'},arms:A&&A.done&&A.r==='gol'?1:.1,spread:.35+lean*.25,av:avOf(P.me),crest:1,num:String(S.players[P.me]?.info?.num||''),shout:A&&A.done&&A.r==='gol'});
+  penPerson(c,shx+lean*W*.03,shy,H*.3,{kit:{shirt:'#15111f',shirt2:'#5b3fd1',trim:'#e2b13c',shorts:'#15111f',socks:'#5b3fd1',band:'rgba(91,63,209,.55)'},arms:A&&A.done&&A.r==='gol'?1:.1,spread:.35+lean*.25,av:avOf(P.me),crest:1,num:dorsalOf(P.me),shout:A&&A.done&&A.r==='gol'});
   c.save();c.translate(bx,by);c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(0,br*.9,br,br*.35,0,0,7);c.fill();
   const bg=c.createRadialGradient(-br*.3,-br*.3,br*.1,0,0,br);bg.addColorStop(0,'#fff');bg.addColorStop(1,'#cfcfd8');c.fillStyle=bg;c.beginPath();c.arc(0,0,br,0,7);c.fill();
   c.fillStyle='#1a1530';c.beginPath();for(let i=0;i<5;i++){const a=i*1.2566-1.57;c.lineTo(Math.cos(a)*br*.42,Math.sin(a)*br*.42)}c.fill();c.restore();
