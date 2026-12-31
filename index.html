@@ -1072,6 +1072,17 @@ button.gold .uii,.sptag .uii,.crk .uii,.pill .uii,.jbar .on .uii,.seg .on .uii,.
 .ntv{min-width:52px;text-align:center;padding:5px 6px;border-radius:10px;font:800 17px/1 "Barlow Condensed",sans-serif;background:rgba(255,255,255,.08);color:#e7e1fa}.ntv.up{background:linear-gradient(160deg,#fff3c4,#e2b13c);color:#160d00}.ntv.dn{background:rgba(160,160,180,.22);color:#b9b4c9}
 .ntg{min-width:48px;text-align:right;font:800 24px/1 "Barlow Condensed",sans-serif;color:#f6d77a}
 .ntl{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;margin:4px 2px 0;font-size:12px;color:#a59dc6}.ntl i{width:12px;height:12px;border-radius:4px;display:inline-block}.ntl i.up{background:#e2b13c}.ntl i.dn{background:rgba(160,160,180,.45)}.ntl span{display:inline-flex;align-items:center;gap:5px}
+
+.au-k>.fut{animation:auGlowK 2s ease-in-out infinite}
+@keyframes auGlowK{0%,100%{filter:drop-shadow(0 0 6px rgba(255,255,255,.95)) drop-shadow(0 0 16px rgba(200,230,255,.6))}50%{filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 28px rgba(210,235,255,.9))}}
+.auk{position:absolute;left:50%;top:-9%;z-index:6;width:34%;transform:translateX(-50%);animation:aukF 2.4s ease-in-out infinite;pointer-events:none}.auk svg{width:100%;fill:#fff6d6;stroke:#e2b13c;stroke-width:1.2;filter:drop-shadow(0 0 8px rgba(255,246,214,.9))}
+@keyframes aukF{50%{transform:translate(-50%,-6px) rotate(-4deg)}}
+.aus{position:absolute;inset:0 0 30px;z-index:4;pointer-events:none}.aus i{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px rgba(220,240,255,.9);opacity:0;animation:ausT 2.2s ease-in-out infinite}
+.aus i:nth-child(1){left:8%;top:20%}.aus i:nth-child(2){left:88%;top:30%;animation-delay:.3s}.aus i:nth-child(3){left:15%;top:70%;animation-delay:.6s}.aus i:nth-child(4){left:80%;top:75%;animation-delay:.9s}.aus i:nth-child(5){left:50%;top:5%;animation-delay:1.2s}.aus i:nth-child(6){left:3%;top:45%;animation-delay:1.5s}.aus i:nth-child(7){left:95%;top:55%;animation-delay:1.8s}.aus i:nth-child(8){left:60%;top:92%;animation-delay:.45s}
+@keyframes ausT{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.4)}}
+.autag.k{background:linear-gradient(160deg,#ffffff,#d9e6f5);color:#1a1530;box-shadow:0 0 12px rgba(220,240,255,.8)}.autag.k .uii{stroke:#1a1530}
+.aurasel{margin-top:12px}
+@media (prefers-reduced-motion:reduce){.au-k>.fut,.auk,.aus i{animation:none}}
 </style>
 </head>
 <body>
@@ -1239,6 +1250,10 @@ const IC={
  'Plata':'<path d="M6.5 3.5h11l2 2.2v11.6L12 21l-7.5-3.7V5.7z"/><path d="M9 9.5l3 2.2 3-2.2M9 13l3 2.2 3-2.2"/>',
  'Oro':'<path d="M6.5 3.5h11l2 2.2v11.6L12 21l-7.5-3.7V5.7z"/><path d="M9 7.8l3 2.2 3-2.2M9 11.2l3 2.2 3-2.2M9 14.6l3 2.2 3-2.2"/>',
  'Icono':'<path d="M6.5 3.5h11l2 2.2v11.6L12 21l-7.5-3.7V5.7z"/><path d="M12 7.2l1.3 2.7 3 .4-2.2 2.1.5 3L12 14l-2.6 1.4.5-3-2.2-2.1 3-.4z"/>',
+ 'Primer penalti':'<path d="M3.5 18V7h17v11"/><path d="M3.5 11h17M8 7v11M12 7v11M16 7v11" opacity=".45"/><circle cx="15.5" cy="14.5" r="3"/>',
+ 'Tanda perfecta':'<circle cx="4.5" cy="12" r="1.9"/><circle cx="8.2" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="15.8" cy="12" r="1.9"/><circle cx="19.5" cy="12" r="1.9"/><path d="M4 17.5h16"/>',
+ 'Muralla derribada':'<path d="M3 20h18M4 20v-5h6v5M14 20v-3h6v3M4 15v-4h5M15 17v-4h5"/><path d="M11 9l2-3 2 3-2 2z"/><path d="M16 6l2-2M8 6L6 4"/>',
+ 'Rey de la semana':'<path d="M4 9l3.5 3L12 6l4.5 6L20 9l-1.5 8h-13z"/><path d="M6 20h12"/>',
  'Notable':'<path d="M3.5 19.5h17M5 16l4.5-4.5 3.5 3 6-7"/><path d="M14.5 7.5H19V12"/>',
  'Del revés':'<path d="M18 19V10a5 5 0 00-10 0v4"/><path d="M4.5 11L8 14.5 11.5 11"/>',
  'Silbato':'<path d="M3.5 12a5 5 0 105-5h9.5v4h-5"/><circle cx="8.5" cy="12" r="1.6"/><path d="M14 4.5V7"/>',
@@ -1247,7 +1262,7 @@ const IC={
  'Ave Fénix':'<path d="M12 21c-2-1.5-3-3.3-3-5.5 0-1.7.8-3 2-4-2.3.4-5.3-.5-8-4 3 .3 5.5 0 8 .8 0-2 .5-3.8 1-5.3.5 1.5 1 3.3 1 5.3 2.5-.8 5-.5 8-.8-2.7 3.5-5.7 4.4-8 4 1.2 1 2 2.3 2 4 0 2.2-1 4-3 5.5z"/>'
 };
 const UIP={ballot:'<path d="M4 13h16v7H4z"/><path d="M8 13V5h8v8"/><path d="M10.5 9l1.3 1.3L14 8"/>',pin:'<path d="M12 21s-6-5.6-6-10.5a6 6 0 0 1 12 0C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/>',clock:'<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.6 1.8M9.5 3h5"/>',snow:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 6.5l2.5-2M9.5 19.5 12 17.5l2.5 2"/>',lock:'<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5M12 14.5v2.5"/>',unlock:'<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 7.6-1.7M12 14.5v2.5"/>',sliders:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',pencil:'<path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M13.5 7l3 3"/>',ycard:'<rect x="7" y="3.5" width="10" height="17" rx="1.8" transform="rotate(10 12 12)" fill="currentColor"/>',spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l8.5-8.5M16 7l2.5 2.5M14 9l2 2"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',ban:'<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>'};
-const EMK={'🥉':'Bronce','🥈':'Plata','🔶':'Oro','💎':'Icono','☠':'Rey del muertazo','💀':'Rey del muertazo','★':'*star','⭐':'*star','🌟':'Estrella','⚽':'*ball','🥅':'Goleador','🎯':'Asistidor','👑':'Leyenda','🏆':'Ganador','🗳':'ballot','📍':'pin','📅':'Fijo','⏰':'clock','⏱':'clock','⏳':'clock','🔥':'En racha','🧊':'snow','🔒':'lock','🔓':'unlock','🎚':'sliders','✏':'pencil','✎':'pencil','📊':'Notable','📈':'Notable','🃏':'Póker','🟨':'ycard','✨':'spark','👀':'eye','💪':'Imparable','⚡':'Imparable','🤝':'Juez','⚖':'Juez','🔑':'key','🔍':'search','🙅':'ban','🏅':'Veterano','🎖':'Veterano','🎉':'Primer gol','🥇':'Primera victoria','💯':'Partidazo','🎩':'Hat-trick','👟':'Debut','🛡':'Hombre de hierro','✌':'Doblete','🧩':'Completo','🪄':'Mago','🔨':'Paliza','🙃':'Del revés','📣':'Silbato','🐓':'Madrugador','🦅':'Ave Fénix','🤡':'Bautizo','💣':'Cañonero'};
+const EMK={'🖐':'Tanda perfecta','🧱':'Muralla derribada','🥉':'Bronce','🥈':'Plata','🔶':'Oro','💎':'Icono','☠':'Rey del muertazo','💀':'Rey del muertazo','★':'*star','⭐':'*star','🌟':'Estrella','⚽':'*ball','🥅':'Goleador','🎯':'Asistidor','👑':'Leyenda','🏆':'Ganador','🗳':'ballot','📍':'pin','📅':'Fijo','⏰':'clock','⏱':'clock','⏳':'clock','🔥':'En racha','🧊':'snow','🔒':'lock','🔓':'unlock','🎚':'sliders','✏':'pencil','✎':'pencil','📊':'Notable','📈':'Notable','🃏':'Póker','🟨':'ycard','✨':'spark','👀':'eye','💪':'Imparable','⚡':'Imparable','🤝':'Juez','⚖':'Juez','🔑':'key','🔍':'search','🙅':'ban','🏅':'Veterano','🎖':'Veterano','🎉':'Primer gol','🥇':'Primera victoria','💯':'Partidazo','🎩':'Hat-trick','👟':'Debut','🛡':'Hombre de hierro','✌':'Doblete','🧩':'Completo','🪄':'Mago','🔨':'Paliza','🙃':'Del revés','📣':'Silbato','🐓':'Madrugador','🦅':'Ave Fénix','🤡':'Bautizo','💣':'Cañonero'};
 const EMRE=new RegExp('('+Object.keys(EMK).join('|')+')\uFE0F?','gu');
 function emSvg(ch){const k=EMK[ch];const inner=k==='*star'?STAR:k==='*ball'?BALL:(UIP[k]||IC[k]||STAR).replace(/<text[\s\S]*?<\/text>/g,'');return'<svg viewBox="0 0 24 24" class="uii'+(k==='*star'?' st':'')+'" aria-hidden="true">'+inner+'</svg>'}
 function deEmo(root){if(!root||root.nodeType!==1&&root.nodeType!==3)return;if(root.nodeType===3){const pe=root.parentElement;if(pe)deEmo(pe);return}
@@ -1272,6 +1287,7 @@ function xflags(){if(XF)return XF;XF={};const F=id=>XF[id]||(XF[id]={dob:0,pok:0
   return XF}
 function badgesFor(x,st){
   const b=[];const all=Object.values(st);const f=xflags()[x.id]||{};
+  if(isPru()){const gd=S.game?.[x.id]||{},wk=S.game?._weeks||{};if(gd.pf?.first)b.push(['P','Primer penalti','Primer gol en Penaltis']);if(gd.pf?.perfect)b.push(['5','Tanda perfecta','5 de 5 en una tanda']);if(gd.pf?.muralla)b.push(['M','Muralla derribada','Ganó al jefe final']);const nw=Object.values(wk).filter(v=>v===x.id).length;if(nw)b.push(['R','Rey de la semana',nw>1?nw+' semanas':'Ganó una semana'])}
   if(f.dob)b.push(['2','Doblete',f.dob>1?f.dob+' veces':'Dos goles en un partido']);
   if(f.pok)b.push(['4','Póker','Cuatro goles en un partido']);
   if(f.comp)b.push(['c','Completo','Gol y asistencia en un partido']);
@@ -1306,7 +1322,13 @@ function badgesFor(x,st){
   return b;
 }
 const LOGROS=[['Debut','👟','Juega tu primer partido'],['Hat-trick','🎩','Mete 3 goles en un partido'],['En racha','🔥','Gana 3 partidos seguidos'],['Fijo','📅','Ve 5 domingos seguidos'],['Crack','⭐','Sé MVP 3 veces'],['Veterano','🎖️','Juega 20 partidos'],['Pichichi','⚽','Sé el máximo goleador del grupo'],['Rey del muertazo','☠️','Lleva más muertazos que nadie (mínimo 2)'],['Goleador','🥅','Mete 10 goles'],['Asistidor','🎯','Da 10 asistencias'],['Partidazo','💯','Saca un 9 o más de nota en un partido'],['Leyenda','👑','Juega 50 partidos'],['Primer gol','🎉','Marca tu primer gol'],['Primera victoria','🥇','Gana tu primer partido'],['Ganador','🏆','Gana 10 partidos'],['Estrella','🌟','Sé MVP por primera vez'],['Cañonero','💣','Mete 25 goles'],['Imparable','⚡','Gana 5 partidos seguidos'],['Hombre de hierro','🛡️','Ve 10 domingos seguidos'],['Doblete','✌️','Mete 2 goles en un partido'],['Póker','🃏','Mete 4 goles en un partido'],['Completo','🧩','Marca y asiste en el mismo partido'],['Mago','🪄','Da 2 asistencias en un partido'],['Paliza','🔨','Gana por 3 goles o más'],['Notable','📈','Saca un 8 o más en un partido'],['Del revés','🙃','Mete un gol en propia'],['Madrugador','🐓','Sé el primero en votar en un partido'],['Juez','⚖️','Vota en 3 partidos'],['Ave Fénix','🦅','Sé MVP después de haber sido muertazo'],['Bautizo','🤡','Llévate tu primer muertazo'],['Bronce','🥉','Ten carta de bronce (media menor de 5)'],['Plata','🥈','Ten carta de plata (media de 5 a 6,9)'],['Oro','🔶','Ten carta de oro (media de 7 a 8,9)'],['Icono','💎','Ten carta Icono (media de 9 o más)']];
-function myLogros(){const me=meId();const{st}=compute();const x=me&&st[me];const got=x?badgesFor(x,st):[];return LOGROS.map(([t,ic,need])=>{const g=got.find(b=>b[1]===t);return{t,ic,need,ok:!!g,got:g?g[2]:''}})}
+const GAMEL=[['Primer penalti','🎯','Marca tu primer gol en Penaltis Baradicto'],['Tanda perfecta','🖐','Mete los 5 penaltis de una tanda'],['Muralla derribada','🧱','Gana al jefe final de Penaltis'],['Rey de la semana','👑','Acaba primero la tabla semanal de Penaltis']];
+const LG=()=>isPru()?LOGROS.concat(GAMEL):LOGROS;
+const AURAS={g:{n:'Pichichi',tag:'<span class="autag g">⚽ Pichichi</span>'},a:{n:'Máximo asistente',tag:'<span class="autag a">🎯 Máx. asistente</span>'},k:{n:'Rey de Penaltis',tag:'<span class="autag k">👑 Rey de Penaltis</span>'}};
+function auraList(id){const st=compute().st,xs=Object.values(st).filter(x=>S.players[x.id]);const best=k=>{const r=xs.filter(x=>(x[k]||0)>0).sort((p,q)=>q[k]-p[k]);return r[0]&&!(r[1]&&r[1][k]===r[0][k])?r[0].id:null};
+  const L=[];if(best('g')===id)L.push('g');if(best('a')===id)L.push('a');if(isPru()){const pk=weekKey(new Date(Date.now()-7*864e5));if(S.game?._weeks?.[pk]===id)L.push('k')}return L}
+function auraOf(id){const L=auraList(id);if(!L.length)return null;const sel=S.players[id]?.auraSel;return L.includes(sel)?sel:L[0]}
+function myLogros(){const me=meId();const{st}=compute();const x=me&&st[me];const got=x?badgesFor(x,st):[];return LG().map(([t,ic,need])=>{const g=got.find(b=>b[1]===t);return{t,ic,need,ok:!!g,got:g?g[2]:''}})}
 function rivals(p,pairs){
   let socio=null,bestia=null;
   for(const k in pairs){const[a,b]=k.split('|');if(a!==p||!S.players[b])continue;const o=pairs[k];
@@ -1470,7 +1492,10 @@ function penBtn(){return`<button type="button" class="pengo" data-act="penopen" 
 function penOpen(){penClose();const d=document.createElement('div');d.id='penOv';d.className='pnx';d.innerHTML=`<div class="pensh" role="dialog" aria-label="Penaltis Baradicto"><div class="penhd"><span class="pgb"><svg viewBox="0 0 24 24" class="uii">${BALL}</svg></span><b>Penaltis Baradicto</b><button type="button" class="xbtn penxb" data-act="penx" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div><div id="penBody"></div></div>`;
   d.addEventListener('click',e=>{if(e.target===d)penClose()});document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add('on'));penLadder();penFetchRank()}
 function penClose(){if(PEN){PEN.stop=true;PEN=null}document.getElementById('penOv')?.remove()}
-async function penFetchRank(){try{const s=await db.collection('game').get();penRank=s.docs.map(d=>d.data()).filter(x=>S.players[x.pid]);if(!PEN)penLadder()}catch(e){}}
+async function penFetchRank(){try{const s=await db.collection('game').get();const docs=s.docs.map(d=>({id:d.id,...d.data()}));penRank=docs.filter(x=>x.pid&&S.players[x.pid]);
+    const W=docs.find(d=>d.id==='_weeks')||{};const cur=weekKey();const byK={};for(const x of penRank){const k=x.wk?.k;if(k&&k<cur&&x.wk.shots)(byK[k]=byK[k]||[]).push(x)}
+    const add={};for(const k in byK){if(W[k])continue;const t=byK[k].sort((a,b)=>(b.wk.best-a.wk.best)||(b.wk.goals-a.wk.goals))[0];if(t)add[k]=t.pid}
+    if(Object.keys(add).length){const {id,...rest}=W;await db.doc('game/_weeks').set({...rest,...add})}if(!PEN)penLadder()}catch(e){}}
 function penLadder(){if(PEN){PEN.stop=true;PEN=null}const b=document.getElementById('penBody');if(!b)return;const me=meId(),pr=penLoad();const run=penRun(pr);penSave(pr);const rs=penRivals();
   const next=Math.min(run.at,rs.length-1);const done=run.at;const beat=new Set(rs.slice(0,run.at).map(r=>r.id));
     const tabs=`<div class="pentab"><button type="button" class="${penTab==='r'?'on':''}" data-act="pentab" data-t="r">Rivales</button><button type="button" class="${penTab!=='r'?'on':''}" data-act="pentab" data-t="t">Tabla</button></div>`;
@@ -1533,8 +1558,9 @@ function penEnd(){const P=PEN;const g=P.shots.filter(s=>s.r==='gol').length,win=
   if(win){run.at++;if(run.at>=rs.length){complete=true}else nx=rs[run.at]}else fell=run.at;
   const reached=win?run.at:run.at;pr.bestRun=Math.max(prevBest,reached);wk.best=Math.max(wk.best,reached);wk.goals+=g;wk.shots+=5;wk.wins+=win?1:0;
   pr.goals=(pr.goals||0)+g;pr.shots=(pr.shots||0)+5;pr.games=(pr.games||0)+1;pr.wins=(pr.wins||0)+(win?1:0);
+  pr.pf=pr.pf||{};if(g>0)pr.pf.first=1;if(g===5)pr.pf.perfect=1;if(win&&P.pw==='lado')pr.pf.muralla=1;
   if(!win||complete)pr.run={seed:(Math.random()*4e9)>>>0,at:0};penSave(pr);
-  try{db.doc('game/'+P.me).set({pid:P.me,best:pr.bestRun,goals:pr.goals,shots:pr.shots,games:pr.games,wins:pr.wins,wk,ts:Date.now()})}catch(e){}
+  try{db.doc('game/'+P.me).set({pid:P.me,best:pr.bestRun,goals:pr.goals,shots:pr.shots,games:pr.games,wins:pr.wins,wk,pf:pr.pf,ts:Date.now()})}catch(e){}
   penNotify(P.me,{prevBest,newBest:pr.bestRun,prevWk,wk,complete});
   const ft=document.getElementById('penFt');
   const pw2=nx?penPow(rs.findIndex(r=>r.id===nx.id),rs.length):null,ph=photoOf(P.rid),nph=nx?photoOf(nx.id):null;
@@ -1904,7 +1930,7 @@ let GC=null;
 function resOf(m,id){const sd=sideOf(m,id),a=+m.score?.a,b=+m.score?.b;if(!sd||isNaN(a)||isNaN(b))return'';const d=sd==='a'?a-b:b-a;return d>0?'w':d<0?'l':'d'}
 
 function cardGems(id){const sel=S.players[id]?.showL;if(!Array.isArray(sel)||!sel.length)return'';const C=GC||(GC=compute()),x=C.st[id];if(!x)return'';
-  const got=new Set(badgesFor(x,C.st).map(b=>b[1]));const L=sel.filter(t=>got.has(t)).slice(0,3).map(t=>LOGROS.find(l=>l[0]===t)).filter(Boolean);
+  const got=new Set(badgesFor(x,C.st).map(b=>b[1]));const L=sel.filter(t=>got.has(t)).slice(0,3).map(t=>LG().find(l=>l[0]===t)).filter(Boolean);
   return L.length?`<div class="gems">${L.map(l=>`<span class="gem" title="${esc(l[0])}">${logIcon(l[0])}</span>`).join('')}</div>`:''}
 function futCard(x,big,o){o=o||{};
   const cp=cardPhoto(x.id),ph=cp?.src,tr=x.tr==='▲'?'<span class="tr up" aria-label="Sube">▲</span>':x.tr==='▼'?'<span class="tr dn" aria-label="Baja">▼</span>':'';
@@ -1928,7 +1954,7 @@ function vJugadores(){
   const sk=SK[sortBy]||SK.media;const xs=src.sort((a,b)=>(sortBy==='nombre'?0:(b.pj>0)-(a.pj>0))||(sk[1]?sk[1](b)-sk[1](a):0)||a.name.localeCompare(b.name,'es'));
   if(!xs.length)return empty('Todavía no hay jugadores','Cada uno se añade desde Inicio con su nombre.',`<button class="pri" data-act="tab" data-t="inicio">Ir a Inicio</button>`);
   return`<div class="clubhd"><img src="icons/crest.png" alt=""><div><h2>Baradicto FC</h2><span>${xs.length} jugadores</span></div></div>
-  ${jbar}<div class="sortrow"><label for="sortSel">Ordenar por</label><select id="sortSel" data-sort="1">${Object.entries(SK).map(([k,[t]])=>`<option value="${k}" ${k===sortBy?'selected':''}>${t}</option>`).join('')}</select></div>${jm?`<p class="jinfo">Notas de la <b>Partido ${pm.indexOf(jm)+1}</b> · ${esc(fdate(jm.date))} · ${esc(jm.score?.a)}-${esc(jm.score?.b)}${revealed(jm)?'':' · votación abierta'}</p>`:''}<div class="cards">${(()=>{const best=k=>{if(jm)return null;const r=xs.filter(x=>(x[k]||0)>0).sort((p,q)=>q[k]-p[k]);return r[0]&&!(r[1]&&r[1][k]===r[0][k])?r[0].id:null},bg=best('g'),ba=best('a');return xs.map(x=>{const c=futCard(x,false,jopt(x)),g=x.id===bg,as=x.id===ba;if(!g&&!as)return c;return`<div class="aura ${g?'au-g':''} ${as?'au-a':''}">${g?'<span class="auf">'+'<i></i>'.repeat(9)+'</span>':''}${as?'<span class="auo">'+'<i></i>'.repeat(6)+'</span>':''}${c}<div class="autags">${g?'<span class="autag g">⚽ Pichichi</span>':''}${as?'<span class="autag a">🎯 Máx. asistente</span>':''}</div></div>`}).join('')})()}</div>
+  ${jbar}<div class="sortrow"><label for="sortSel">Ordenar por</label><select id="sortSel" data-sort="1">${Object.entries(SK).map(([k,[t]])=>`<option value="${k}" ${k===sortBy?'selected':''}>${t}</option>`).join('')}</select></div>${jm?`<p class="jinfo">Notas de la <b>Partido ${pm.indexOf(jm)+1}</b> · ${esc(fdate(jm.date))} · ${esc(jm.score?.a)}-${esc(jm.score?.b)}${revealed(jm)?'':' · votación abierta'}</p>`:''}<div class="cards">${(()=>{return xs.map(x=>{const c=futCard(x,false,jopt(x));const au=jm?null:auraOf(x.id);if(!au)return c;return`<div class="aura au-${au}">${au==='g'?'<span class="auf">'+'<i></i>'.repeat(9)+'</span>':''}${au==='a'?'<span class="auo">'+'<i></i>'.repeat(6)+'</span>':''}${au==='k'?'<span class="auk"><svg viewBox="0 0 24 24"><path d="M3 9l4 3.5L12 5l5 7.5L21 9l-1.8 9H4.8z"/></svg></span><span class="aus">'+'<i></i>'.repeat(8)+'</span>':''}${c}<div class="autags">${AURAS[au].tag}</div></div>`}).join('')})()}</div>
   <div class="card" style="margin-top:18px"><h3 style="margin:0 0 4px;text-align:center">Estilos de cartas</h3><div class="mcards">${[['icon','Icono','9,0'],['','Oro','7,0'],['silver','Plata','5,0'],['bronze','Bronce','1,0'],['motm','MVP',''],['dead','Muertazo','']].map(([c,t,r])=>`<div class="mc"><div class="fut mini2 ${c}"><div class="sh"></div><span class="mr">${r}</span><svg class="msil" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="13" r="7"/><path d="M6 38c1-9 7-14 14-14s13 5 14 14z"/></svg><span class="mt">${c==='motm'?'★ MVP':c==='dead'?'☠':''}</span></div><b>${t}</b></div>`).join('')}</div></div>
   <div class="card" style="margin-top:12px">${isAdmin()?'<form id="fAddP" class="row"><input id="pName" maxlength="24" placeholder="Nombre de alguien sin la app" autocomplete="off" style="flex:1 1 180px"><button class="pri">Añadir jugador</button></form><p class="muted">Solo tú, como administrador, puedes añadir jugadores. Cuando esa persona entre con su cuenta, podrá elegir su ficha. Para borrar a alguien, toca su carta.</p>':''}<p class="muted" style="margin-bottom:0">La media es la nota que os ponéis después de cada partido (de 1 a 10). Bronce por debajo de 5, plata desde 5, oro desde 7 e icono desde 9. Además, el MVP y el muertazo del último partido llevan su carta especial.</p></div>
 `;
@@ -2110,10 +2136,11 @@ function vPerfil(){
         <label><span class="ifl">Equipo favorito</span><input id="iFav" maxlength="24" value="${esc(d.fav||'')}" placeholder="Osasuna"></label>
         <div class="row" style="justify-content:center;margin-top:12px"><button class="pri">Guardar</button><button type="button" class="sm" data-act="infocancel">Cancelar</button></div></form>`})()}
     ${me&&isPru()?`<button type="button" class="avbtn" data-act="monopen"><img src="${avPreview(me)}" alt=""><span><b>Editar mi monigote</b><small>Así sales en Penaltis Baradicto</small></span></button>`:''}
+    ${me&&auraList(me).length>1?`<div class="pfi aurasel"><div class="pfih"><b>Aura de tu carta</b><small class="muted">Tienes varias: elige cuál llevas</small></div><div class="ifg">${auraList(me).map(k=>`<button type="button" class="qchip ${auraOf(me)===k?'on':''}" data-act="aurasel" data-k="${k}"><b>${AURAS[k].n}</b></button>`).join('')}</div></div>`:''}
     </div>
-  <div class="card"><h2 style="margin:0 0 2px">Mis logros</h2><p class="muted" style="margin:0">${(()=>{const n=myLogros().filter(l=>l.ok).length;return n+' de '+LOGROS.length+' conseguidos'})()}</p>
+  <div class="card"><h2 style="margin:0 0 2px">Mis logros</h2><p class="muted" style="margin:0">${(()=>{const n=myLogros().filter(l=>l.ok).length;return n+' de '+LG().length+' conseguidos'})()}</p>
     <div class="logros">${(()=>{const L=myLogros().sort((x,y)=>y.ok-x.ok);return logOpen?L:L.slice(0,4)})().map(l=>`<button type="button" class="logro ${l.ok?'ok':''}" data-act="logro" data-t="${esc(l.t)}" aria-label="${esc(l.t)}: ${esc(l.ok?'conseguido, '+l.got:'pendiente, '+l.need)}"><i>${logIcon(l.t)}${l.ok?'':'<u><svg viewBox="0 0 24 24" class="lgi"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></u>'}</i><b>${l.t}</b></button>`).join('')}</div><p class="muted" style="margin:10px 0 0;font-size:13px;text-align:center">${logSel?esc(logSel):'Toca un logro para ver cómo se consigue.'}</p>
-    <button class="sm" data-act="logopen" style="width:100%;margin-top:10px">${logOpen?'Ver menos':'Ver todos ('+LOGROS.length+')'}</button>
+    <button class="sm" data-act="logopen" style="width:100%;margin-top:10px">${logOpen?'Ver menos':'Ver todos ('+LG().length+')'}</button>
     ${(()=>{const me=meId();const ok=myLogros().filter(l=>l.ok);const sel=(S.players[me]?.showL||[]).filter(t=>ok.some(l=>l.t===t));
       return`<div class="pinbox"><div class="pinh"><b>Logros en tu carta</b><span>${sel.length}/3</span></div><p class="muted">Elige hasta 3 logros conseguidos para lucirlos en tu carta. Todos los verán en Jugadores.</p>
       ${ok.length?`<div class="pins">${ok.map(l=>`<button type="button" class="pin ${sel.includes(l.t)?'on':''}" data-act="logpin" data-t="${esc(l.t)}" aria-pressed="${sel.includes(l.t)}"><i>${logIcon(l.t)}</i><span>${esc(l.t)}</span></button>`).join('')}</div>`:'<p class="muted" style="margin:6px 0 0">Aún no tienes logros. ¡A por ellos!</p>'}
@@ -2431,6 +2458,7 @@ document.addEventListener('click',async e=>{
     d.addEventListener('click',e=>{if(e.target===d)d.remove()});document.body.appendChild(d);return}
   if(act==='cityed'){cityEd=true;render();setTimeout(()=>$('#cityIn')?.focus(),50);return}
   if(act==='cityx'){cityEd=false;return render()}
+  if(act==='aurasel'){const me=meId();if(!me)return;S.players[me]={...S.players[me],auraSel:b.dataset.k};render();return void await w(()=>db.doc('players/'+me).update({auraSel:b.dataset.k}),'Aura cambiada')}
   if(act==='monopen'){const me=meId();if(!me)return;closeSheet();const d=document.createElement('div');d.id='msheet';d.innerHTML=`<div class="sheet avsheet" role="dialog" aria-label="Editar mi monigote"><div id="avBody">${avEditor(me)}</div><button type="button" class="pri" data-act="closesheet" style="width:100%;margin-top:12px">Listo</button></div>`;d.addEventListener('click',e=>{if(e.target===d)d.remove()});document.body.appendChild(d);return}
   if(act==='avset'){const me=meId();if(!me)return;const av={...avOf(me),[b.dataset.k]:b.dataset.v};S.players[me]={...S.players[me],avatar:av};const ab=$('#avBody');if(ab)ab.innerHTML=avEditor(me);render();return void await w(()=>db.doc('players/'+me).update({avatar:av}))}
   if(act==='penopen')return penOpen();if(act==='pentab'){penTab=b.dataset.t;return penLadder()}if(act==='penx')return penClose();if(act==='penback')return penLadder();if(act==='penplay')return penPlay(b.dataset.pid);
@@ -2647,6 +2675,7 @@ renderNav();
   db.collection('feed').orderBy('ts','desc').limit(400).onSnapshot(s=>{S.feed=s.docs.map(d=>({...d.data(),id:d.id}));const me=meId();
     for(const f of S.feed){if(seenFeed.has(f.id))continue;seenFeed.add(f.id);if(NT[f.type]&&f.ts>bootTs&&f.by!==me&&forMe(f,me))toast(f.text)}render();checkMilestones()},err);
   if(myUid)db.doc('data/users/'+myUid+'/notif').onSnapshot(s=>{if(s.exists)S.seen=+s.data().seen||0;else if(!s.metadata.fromCache)S.seen=undefined;render()},()=>{});
+  db.collection('game').onSnapshot(s=>{const g={};for(const d of s.docs)g[d.id]=d.data();S.game=g;GC=null;render()},()=>{});
   db.doc('config/liga').onSnapshot(s=>{S.liga=s.exists?s.data():null;render()},()=>{});
 })();
 
