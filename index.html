@@ -1548,7 +1548,8 @@ function penShoot(){const P=PEN,T=P.T,u=P.u,v=P.v;let r;
   const[gu,gv]=r==='parada'?[u,Math.max(.08,Math.min(.95,v))]:PZ[kz];
   P.phase='fly';P.anim={t0:performance.now(),u,v,gu,gv,kz,r,cov};penMsg('...')}
 async function penNotify(me,o){try{const s=await db.collection('game').get();const others=s.docs.map(d=>d.data()).filter(x=>x.pid!==me&&S.players[x.pid]);const cur=weekKey();
-  const post=(text,extra)=>db.collection('feed').doc().set({type:'game',text,by:me,ts:Date.now(),...(extra||{})}).catch(()=>{});const N=nm(me);
+  const day=weekKey()+'_'+new Date().getDate(),LK='pennot_'+(window.GRP?.id||'')+'_'+me;let lim=false;try{lim=localStorage.getItem(LK)===day}catch(e){}if(lim)return;let sent=false;
+  const post=(text,extra)=>{sent=true;try{localStorage.setItem(LK,day)}catch(e){}return db.collection('feed').doc().set({type:'game',text,by:me,ts:Date.now(),...(extra||{})}).catch(()=>{})};const N=nm(me);
   if(o.complete){post('🏆 '+N+' se ha pasado Penaltis Baradicto entero: ha tumbado a La Muralla.');return}
   const oMax=Math.max(0,...others.map(x=>x.best||0));if(o.newBest>o.prevBest&&o.newBest>oMax&&o.newBest>=2&&others.length)post('👑 '+N+' ha batido el récord: ha llegado hasta el rival '+(o.newBest+1)+' sin caer. ¿Quién se atreve?');
   const ow=others.filter(x=>x.wk&&x.wk.k===cur&&x.wk.shots).sort((a,b)=>(b.wk.best-a.wk.best)||(b.wk.goals-a.wk.goals));const L=ow[0];if(!L)return;
