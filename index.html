@@ -1177,7 +1177,6 @@ let XF=null;
 function xflags(){if(XF)return XF;XF={};const F=id=>XF[id]||(XF[id]={dob:0,pok:0,comp:0,mago:0,pal:0,og:0,ref:0,early:0,votes:0,fenix:0,nota8:0,_mu:0,_s:0,_n:0,tb:0,ts:0,tg:0,ti:0});
   const ps=playedMatches(),C=compute();
   for(const m of ps){const info=C.infos[m.id];const all=[...(m.teams?.a||[]),...(m.teams?.b||[])];
-    if(m.ref&&S.players[m.ref])F(m.ref).ref++;
     const sa=+m.score?.a,sb=+m.score?.b;
     for(const p of all){const f=F(p),g=+m.goals?.[p]||0,a=+m.assists?.[p]||0;if(g>=2)f.dob++;if(g>=4)f.pok++;if(g>=1&&a>=1)f.comp++;if(a>=2)f.mago++;if((+m.og?.[p]||0)>0)f.og++;
       const sd=sideOf(m,p);if(sd&&!isNaN(sa)&&!isNaN(sb)){const d=sd==='a'?sa-sb:sb-sa;if(d>=3)f.pal++}
@@ -1194,7 +1193,6 @@ function badgesFor(x,st){
   if(f.mago)b.push(['a','Mago','Dos asistencias en un partido']);
   if(f.pal)b.push(['p','Paliza',f.pal>1?f.pal+' palizas':'Ganó por 3 o más']);
   if(f.og)b.push(['o','Del revés','Gol en propia']);
-  if(f.ref)b.push(['r','Silbato',f.ref>1?f.ref+' partidos arbitrados':'Arbitró un partido']);
   if(f.early)b.push(['e','Madrugador',f.early>1?f.early+' veces el primero':'El primero en votar']);
   if(f.votes>=3)b.push(['v','Juez',f.votes+' votaciones']);
   if(f.fenix)b.push(['f','Ave Fénix','MVP después de un muertazo']);
@@ -1222,7 +1220,7 @@ function badgesFor(x,st){
   const mu=Math.max(0,...all.map(o=>o.muerto));if(x.muerto>=2&&x.muerto===mu)b.push(['☠','Rey del muertazo',x.muerto+' muertazos']);
   return b;
 }
-const LOGROS=[['Debut','👟','Juega tu primer partido'],['Hat-trick','🎩','Mete 3 goles en un partido'],['En racha','🔥','Gana 3 partidos seguidos'],['Fijo','📅','Ve 5 domingos seguidos'],['Crack','⭐','Sé MVP 3 veces'],['Veterano','🎖️','Juega 20 partidos'],['Pichichi','⚽','Sé el máximo goleador del grupo'],['Rey del muertazo','☠️','Lleva más muertazos que nadie (mínimo 2)'],['Goleador','🥅','Mete 10 goles'],['Asistidor','🎯','Da 10 asistencias'],['Partidazo','💯','Saca un 9 o más de nota en un partido'],['Leyenda','👑','Juega 50 partidos'],['Primer gol','🎉','Marca tu primer gol'],['Primera victoria','🥇','Gana tu primer partido'],['Ganador','🏆','Gana 10 partidos'],['Estrella','🌟','Sé MVP por primera vez'],['Cañonero','💣','Mete 25 goles'],['Imparable','⚡','Gana 5 partidos seguidos'],['Hombre de hierro','🛡️','Ve 10 domingos seguidos'],['Doblete','✌️','Mete 2 goles en un partido'],['Póker','🃏','Mete 4 goles en un partido'],['Completo','🧩','Marca y asiste en el mismo partido'],['Mago','🪄','Da 2 asistencias en un partido'],['Paliza','🔨','Gana por 3 goles o más'],['Notable','📈','Saca un 8 o más en un partido'],['Del revés','🙃','Mete un gol en propia'],['Silbato','📣','Arbitra un partido'],['Madrugador','🐓','Sé el primero en votar en un partido'],['Juez','⚖️','Vota en 3 partidos'],['Ave Fénix','🦅','Sé MVP después de haber sido muertazo'],['Bautizo','🤡','Llévate tu primer muertazo'],['Bronce','🥉','Ten carta de bronce (media menor de 5)'],['Plata','🥈','Ten carta de plata (media de 5 a 6,9)'],['Oro','🔶','Ten carta de oro (media de 7 a 8,9)'],['Icono','💎','Ten carta Icono (media de 9 o más)']];
+const LOGROS=[['Debut','👟','Juega tu primer partido'],['Hat-trick','🎩','Mete 3 goles en un partido'],['En racha','🔥','Gana 3 partidos seguidos'],['Fijo','📅','Ve 5 domingos seguidos'],['Crack','⭐','Sé MVP 3 veces'],['Veterano','🎖️','Juega 20 partidos'],['Pichichi','⚽','Sé el máximo goleador del grupo'],['Rey del muertazo','☠️','Lleva más muertazos que nadie (mínimo 2)'],['Goleador','🥅','Mete 10 goles'],['Asistidor','🎯','Da 10 asistencias'],['Partidazo','💯','Saca un 9 o más de nota en un partido'],['Leyenda','👑','Juega 50 partidos'],['Primer gol','🎉','Marca tu primer gol'],['Primera victoria','🥇','Gana tu primer partido'],['Ganador','🏆','Gana 10 partidos'],['Estrella','🌟','Sé MVP por primera vez'],['Cañonero','💣','Mete 25 goles'],['Imparable','⚡','Gana 5 partidos seguidos'],['Hombre de hierro','🛡️','Ve 10 domingos seguidos'],['Doblete','✌️','Mete 2 goles en un partido'],['Póker','🃏','Mete 4 goles en un partido'],['Completo','🧩','Marca y asiste en el mismo partido'],['Mago','🪄','Da 2 asistencias en un partido'],['Paliza','🔨','Gana por 3 goles o más'],['Notable','📈','Saca un 8 o más en un partido'],['Del revés','🙃','Mete un gol en propia'],['Madrugador','🐓','Sé el primero en votar en un partido'],['Juez','⚖️','Vota en 3 partidos'],['Ave Fénix','🦅','Sé MVP después de haber sido muertazo'],['Bautizo','🤡','Llévate tu primer muertazo'],['Bronce','🥉','Ten carta de bronce (media menor de 5)'],['Plata','🥈','Ten carta de plata (media de 5 a 6,9)'],['Oro','🔶','Ten carta de oro (media de 7 a 8,9)'],['Icono','💎','Ten carta Icono (media de 9 o más)']];
 function myLogros(){const me=meId();const{st}=compute();const x=me&&st[me];const got=x?badgesFor(x,st):[];return LOGROS.map(([t,ic,need])=>{const g=got.find(b=>b[1]===t);return{t,ic,need,ok:!!g,got:g?g[2]:''}})}
 function rivals(p,pairs){
   let socio=null,bestia=null;
@@ -1274,7 +1272,7 @@ function pitch(m){
    <rect width="340" height="600" fill="url(#fv)"/></svg>`;
   const sa=m.status==='played'?` · ${esc(m.score.a)}`:'',sb=m.status==='played'?` · ${esc(m.score.b)}`:'';
   const refW=Math.min(slots((m.teams.a||[]).length,true).w,slots((m.teams.b||[]).length,false).w,15);
-  const refC=m.ref&&S.players[m.ref]?card(m.ref,{x:100-refW/2-2.5,y:50},refW,'r').replace('Equipo R','árbitro').replace('</button>','<span class="refb">ÁRB</span></button>').replace(/<span class="tb">[^<]*<\/span>/,''):'';
+  const refC=false&&m.ref&&S.players[m.ref]?card(m.ref,{x:100-refW/2-2.5,y:50},refW,'r').replace('Equipo R','árbitro').replace('</button>','<span class="refb">ÁRB</span></button>').replace(/<span class="tb">[^<]*<\/span>/,''):'';
   return`<div class="pitchW" role="group" aria-label="Alineación de los dos equipos">${field}<span class="tlab b">Equipo B${sb}</span><span class="tlab a">Equipo A${sa}</span>${side(m.teams.b||[],false,'b')}${side(m.teams.a||[],true,'a')}${refC}</div>`;
 }
 
@@ -1391,8 +1389,6 @@ function vMatch(m){
   h+=`<div class="card"><h2>Equipos</h2>`;
   if(!played&&!own)h+=`<p class="muted">Los equipos los hace ${esc(nm(m.createdBy))}, que creó el partido.</p>`;
   if(!played&&own)h+=`<div class="row" style="margin-bottom:8px"><button data-act="teams" data-mode="sorteo" data-m="${esc(m.id)}" ${g.length<2?'disabled':''}>Sorteo</button><button class="pri" data-act="teams" data-mode="nivel" data-m="${esc(m.id)}" ${g.length<2?'disabled':''}>Equilibrados por nivel</button></div><p class="muted">${hasHist?'Equilibrados usa la media de cada uno y las parejas que mejor funcionan.':'Hasta que haya votaciones, los equilibrados salen casi a sorteo.'}${g.length<2?' Hacen falta al menos 2 apuntados.':''}</p>`;
-  if(!played&&own)h+=`<div class="refrow"><label for="refSel">🟨 Árbitro</label><select id="refSel" data-ref="${esc(m.id)}"><option value="">Sin árbitro</option>${Object.entries(S.players).sort((a,b)=>a[1].name.localeCompare(b[1].name,'es')).map(([id,p])=>`<option value="${esc(id)}" ${m.ref===id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>`;
-  else if(m.ref&&S.players[m.ref])h+=`<p class="muted" style="margin:0 0 8px">🟨 Árbitro: <b>${esc(nm(m.ref))}</b></p>`;
   if(m.teams){
     h+=pitch(m)+`<div class="teams"><div class="team a"><b>Equipo A${played?' · '+esc(m.score.a):''}</b>${(m.teams.a||[]).map(p=>`<span class="chip" data-act="move" data-pid="${esc(p)}">${esc(nm(p))}</span>`).join('')}</div><div class="team b"><b>Equipo B${played?' · '+esc(m.score.b):''}</b>${(m.teams.b||[]).map(p=>`<span class="chip" data-act="move" data-pid="${esc(p)}">${esc(nm(p))}</span>`).join('')}</div></div>${played?'':own?'<p class="muted">Toca a un jugador para cambiarlo de equipo. El de la portería es solo para el dibujo: rotáis.</p>':'<p class="muted">El de la portería es solo para el dibujo: rotáis.</p>'}`;
   }
@@ -2139,7 +2135,7 @@ document.addEventListener('click',async e=>{
     if(await w(()=>db.doc('matches/'+mid).update({rsvp:{[me]:v}}))&&v!==was){feed(nm(me)+(v==='yes'?' se apunta':v==='no'?' no va':' está en duda')+' para el '+fdate(m.date),{type:'rsvp',mid,by:me});shortCheck(m,me,was,v,me)}return}
   if(act==='rsvpfor'){const me=need();const m=S.matches[mid];if(!me||!m||!isOwner(m))return;const v=b.dataset.v;
     const was=m?.rsvp?.[pid];if(await w(()=>db.doc('matches/'+mid).update({rsvp:{[pid]:v}}))&&v!==was&&!shortCheck(m,pid,was,v,me))feed(nm(me)+(v==='yes'?' apunta a ':v==='no'?' borra a ':' pone en duda a ')+nm(pid)+' para el '+fdate(m.date),{type:'rsvp',mid,by:me});return}
-  if(act==='teams'){const me=need();if(!me)return;const m=S.matches[mid];if(!ownOk(m))return;const t=makeTeams(going(m).filter(p=>p!==m.ref),b.dataset.mode);
+  if(act==='teams'){const me=need();if(!me)return;const m=S.matches[mid];if(!ownOk(m))return;const t=makeTeams(going(m),b.dataset.mode);
     if(await w(()=>db.doc('matches/'+mid).update({teams:{a:t.a,b:t.b},status:'teams'}),'Equipos hechos'))feed('Ya están los equipos del '+fdate(m.date)+(b.dataset.mode==='sorteo'?' (a sorteo)':' (equilibrados)')+'. ¡Mira en cuál te ha tocado!',{type:'teams',mid,by:me});return}
   if(act==='move'){const m=S.matches[openMatch];if(!m||!m.teams||m.status==='played')return;if(!ownOk(m))return;const a=(m.teams.a||[]).slice(),bb=(m.teams.b||[]).slice();
     if(a.includes(pid)){a.splice(a.indexOf(pid),1);bb.push(pid)}else{bb.splice(bb.indexOf(pid),1);a.push(pid)}
