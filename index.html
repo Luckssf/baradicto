@@ -1452,7 +1452,7 @@ function penEnd(){const P=PEN;const g=P.shots.filter(s=>s.r==='gol').length,win=
 function penLoop(P,now){if(!P||P.stop||PEN!==P||!document.getElementById('penCv'))return;try{penDraw(now)}catch(e){console.error(e)}requestAnimationFrame(t=>penLoop(P,t))}
 const SKINS=['#f6d7c3','#eec1a0','#e0ac85','#c68a62','#9c6644','#6b4128'];
 const HAIRC=['#1b1410','#3b2416','#6b4423','#a87b4f','#d9b26a','#a8441f','#b9b4ad'];
-const HAIRS=[['corto','Corto'],['rapado','Rapado'],['tupe','Tupé'],['largo','Largo'],['rizado','Rizado'],['cresta','Cresta'],['calvo','Calvo']];
+const HAIRS=[['corto','Corto'],['flequillo','Flequillo'],['rapado','Rapado'],['tupe','Tupé'],['largo','Largo'],['rizado','Rizado'],['cresta','Cresta'],['calvo','Calvo']];
 const BEARDS=[['no','Sin barba'],['tres','De tres días'],['barba','Barba'],['perilla','Perilla']];
 const AVG={};
 function avGuess(id){if(AVG[id])return AVG[id];const def={skin:SKINS[1],hairC:HAIRC[1],hair:'corto',beard:'no'};const src=photoOf(id);if(!src)return AVG[id]=def;AVG[id]=def;
@@ -1478,6 +1478,7 @@ function drawToon(c,x,y,r,av,o={}){c.save();c.translate(x,y);const sk=av.skin,hc
   else{c.fillStyle='#7a2e2a';c.beginPath();c.ellipse(0,r*.62,r*.18,r*.07,0,0,7);c.fill()}
   c.fillStyle=hc;const t=-r*.62;
   if(av.hair==='corto'||av.hair==='largo'){c.beginPath();c.moveTo(-r*.98,t+r*.45);c.quadraticCurveTo(-r*1.02,-r*1.15,0,-r*1.12);c.quadraticCurveTo(r*1.02,-r*1.15,r*.98,t+r*.45);c.quadraticCurveTo(r*.6,t-r*.02,r*.1,t+r*.12);c.quadraticCurveTo(-r*.5,t-r*.05,-r*.98,t+r*.45);c.fill()}
+  if(av.hair==='flequillo'){c.beginPath();c.moveTo(-r*.98,t+r*.5);c.quadraticCurveTo(-r*1.04,-r*1.18,0,-r*1.14);c.quadraticCurveTo(r*1.04,-r*1.18,r*.98,t+r*.5);c.quadraticCurveTo(r*.75,t+r*.3,r*.55,t+r*.42);c.lineTo(r*.3,t+r*.22);c.lineTo(r*.05,t+r*.48);c.lineTo(-r*.2,t+r*.25);c.lineTo(-r*.48,t+r*.5);c.lineTo(-r*.7,t+r*.3);c.quadraticCurveTo(-r*.85,t+r*.35,-r*.98,t+r*.5);c.fill()}
   if(av.hair==='rapado'){c.globalAlpha=.55;c.beginPath();c.moveTo(-r*.95,t+r*.4);c.quadraticCurveTo(0,-r*1.32,r*.95,t+r*.4);c.quadraticCurveTo(0,t-r*.02,-r*.95,t+r*.4);c.fill();c.globalAlpha=1}
   if(av.hair==='tupe'){c.beginPath();c.moveTo(-r*.98,t+r*.45);c.quadraticCurveTo(-r*1.05,-r*1.1,-r*.2,-r*1.38);c.quadraticCurveTo(r*.7,-r*1.6,r*.95,-r*.9);c.quadraticCurveTo(r*1.05,t+r*.2,r*.98,t+r*.45);c.quadraticCurveTo(r*.4,t+r*.05,-r*.98,t+r*.45);c.fill()}
   if(av.hair==='rizado'){for(let i=0;i<11;i++){const a=Math.PI*1.05+i*(Math.PI*.9/10);c.beginPath();c.arc(Math.cos(a)*r*.86,Math.sin(a)*r*.86-r*.08,r*.3,0,7);c.fill()}c.beginPath();c.ellipse(0,-r*.72,r*.7,r*.35,0,0,7);c.fill()}
@@ -1988,8 +1989,7 @@ function vPerfil(){
         <span class="ifl">Pierna buena</span>${grp('foot',FOOT)}
         <div class="ifrow"><label><span class="ifl">Dorsal</span><input id="iNum" type="number" min="1" max="99" inputmode="numeric" value="${esc(d.num||'')}" placeholder="7"></label><label><span class="ifl">Altura (cm)</span><input id="iH" type="number" min="120" max="220" inputmode="numeric" value="${esc(d.h||'')}" placeholder="178"></label></div>
         <label><span class="ifl">Equipo favorito</span><input id="iFav" maxlength="24" value="${esc(d.fav||'')}" placeholder="Osasuna"></label>
-        <div class="row" style="justify-content:center;margin-top:12px"><button class="pri">Guardar</button><button type="button" class="sm" data-act="infocancel">Cancelar</button></div></form>`})()}    ${me&&isPru()?avEditor(me):''}
-    </div>
+        <div class="row" style="justify-content:center;margin-top:12px"><button class="pri">Guardar</button><button type="button" class="sm" data-act="infocancel">Cancelar</button></div></form>`})()}    </div>
   <div class="card"><h2 style="margin:0 0 2px">Mis logros</h2><p class="muted" style="margin:0">${(()=>{const n=myLogros().filter(l=>l.ok).length;return n+' de '+LOGROS.length+' conseguidos'})()}</p>
     <div class="logros">${(()=>{const L=myLogros().sort((x,y)=>y.ok-x.ok);return logOpen?L:L.slice(0,4)})().map(l=>`<button type="button" class="logro ${l.ok?'ok':''}" data-act="logro" data-t="${esc(l.t)}" aria-label="${esc(l.t)}: ${esc(l.ok?'conseguido, '+l.got:'pendiente, '+l.need)}"><i>${logIcon(l.t)}${l.ok?'':'<u><svg viewBox="0 0 24 24" class="lgi"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></u>'}</i><b>${l.t}</b></button>`).join('')}</div><p class="muted" style="margin:10px 0 0;font-size:13px;text-align:center">${logSel?esc(logSel):'Toca un logro para ver cómo se consigue.'}</p>
     <button class="sm" data-act="logopen" style="width:100%;margin-top:10px">${logOpen?'Ver menos':'Ver todos ('+LOGROS.length+')'}</button>
