@@ -969,6 +969,15 @@ button.gold .uii,.sptag .uii,.crk .uii,.pill .uii,.jbar .on .uii,.seg .on .uii,.
 .fut.concept .sh{background:repeating-linear-gradient(135deg,rgba(220,225,245,.06) 0 1.4cqw,transparent 1.4cqw 4.2cqw),radial-gradient(80% 55% at 65% 25%,rgba(200,205,230,.22),transparent 62%),linear-gradient(165deg,#6a6f86,#474b61 55%,#2c2f40)}
 .fut.concept .sh::before{box-shadow:inset 0 0 0 .7cqw rgba(200,210,255,.4);border-style:dashed}
 .fut.concept .ovr{color:#cfd6ff;opacity:.85}.fut.concept .nm,.fut.concept .st b{color:#eef0ff}.fut.concept .st div,.fut.concept .lb{color:#aab3e0}
+
+.fdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.fdt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px;border-radius:16px;min-height:96px;background:linear-gradient(160deg,rgba(122,92,240,.28),rgba(20,14,40,.85));border:1px solid rgba(246,215,122,.3)}
+.fdt b{font:800 20px/1.05 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.4px;color:#fff}.fdt small{color:#cfc6ee;font-size:13px}
+.fdi{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.3);border:1px solid rgba(246,215,122,.4)}.fdi .uii{width:18px;height:18px}
+.awi2 .uii{width:24px;height:24px}
+.fdnums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 12px}.fdnums div{display:flex;flex-direction:column;align-items:center;padding:10px 4px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}.fdnums b{font:800 28px/1 "Barlow Condensed",sans-serif;color:#f6d77a}.fdnums span{font-size:11.5px;color:#a59dc6;text-align:center;margin-top:3px}
+.fdrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:10px;align-items:center;padding:11px 0;border-top:1px solid rgba(255,255,255,.08)}
+.fdk{display:flex;align-items:center;gap:8px;font-size:13.5px;color:#cfc6ee}.fdrow b{display:block;font:800 18px/1.1 "Barlow Condensed",sans-serif;color:#fff}.fdrow span{font-size:13px;color:#a59dc6}
 </style>
 </head>
 <body>
@@ -1481,6 +1490,13 @@ function summaryCard(m){
   return h+'</div>';
 }
 
+function fieldStats(f){const C=compute();const by={};
+  for(const m of playedMatches().filter(m=>!f||f(m))){const k=(m.place||'Campo de siempre').trim();const o=by[k]||(by[k]={name:k,n:0,ms:[],g:{},ns:{},goals:0});o.n++;o.ms.push(m);
+    for(const p of [...(m.teams?.a||[]),...(m.teams?.b||[])]){const g=+m.goals?.[p]||0;if(g)o.g[p]=(o.g[p]||0)+g}o.goals+=(+m.score?.a||0)+(+m.score?.b||0);
+    const info=C.infos[m.id];if(info&&revealed(m))for(const p in info.avg){const v=info.avg[p];if(v==null||!S.players[p])continue;const t=o.ns[p]||(o.ns[p]={s:0,c:0});t.s+=v;t.c++}}
+  return Object.values(by).map(o=>{o.ms.sort((a,b)=>String(b.date).localeCompare(String(a.date))||(+b.playedAt||0)-(+a.playedAt||0));
+    const gs=Object.entries(o.g).filter(([p])=>S.players[p]).sort((a,b)=>b[1]-a[1]);o.top=gs[0]&&!(gs[1]&&gs[1][1]===gs[0][1])?{p:gs[0][0],v:gs[0][1]}:gs[0]?{tie:gs.filter(x=>x[1]===gs[0][1]).map(x=>x[0]),v:gs[0][1]}:null;
+    const ns=Object.entries(o.ns).map(([p,t])=>[p,t.s/t.c,t.c]).sort((a,b)=>b[1]-a[1]);o.best=ns[0]?{p:ns[0][0],v:ns[0][1],c:ns[0][2]}:null;return o}).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name,'es'))}
 function vTabla(){
   const now=new Date(),y=String(now.getFullYear()),mo=y+'-'+pad(now.getMonth()+1);
   const yrs=[...new Set([y,...playedMatches().map(m=>m.date.slice(0,4))])].filter(v=>/^\d{4}$/.test(v)&&v<=y).sort().reverse();if(period!=='todo'&&!yrs.includes(period))period='todo';
@@ -1518,6 +1534,7 @@ function vTabla(){
   h+=`<div class="card"><h2>${period!=='todo'?'Premios '+period:'Premios históricos'}</h2><div class="awg">${aw.map(a=>`<button type="button" class="awt" data-act="awrank" data-k="${a.k}" aria-label="Ver la tabla de ${a.t}"><span class="awic">${a.ic}</span><small>${a.t}</small><b>${a.x&&a.x[a.k]>0?esc(a.x.name):'—'}</b><em>${a.x&&a.x[a.k]>0?a.x[a.k]:0}</em></button>`).join('')}</div><p class="muted" style="margin:10px 0 0;font-size:13px">Toca un premio para ver la tabla completa.</p>
   ${(()=>{const ms=playedMatches().filter(m=>!f||f(m));const k=ms.length?Math.round(ms.reduce((s2,m)=>s2+Math.max((m.teams.a||[]).length,(m.teams.b||[]).length),0)/ms.length):0;const xs=rated.slice(0,k).map(x=>x.id);
     return xs.length?teamPitch(xs,id=>st[id].avg,rated[0]?.id,period!=='todo'?'Equipo ideal '+period:'Equipo ideal histórico',`Los ${xs.length} con mejor media (mínimo ${minPJ} ${minPJ===1?'partido':'partidos'}).`,'★ MEJOR'):''})()}</div>`;
+  {const fs=fieldStats(f);if(fs.length)h+=`<div class="card"><h2>Campos</h2><div class="fdg">${fs.map(x=>`<button type="button" class="fdt" data-act="field" data-n="${esc(x.name)}"><span class="fdi"><svg viewBox="0 0 24 24" class="uii">${UIP.pin}</svg></span><b>${esc(x.name)}</b><small>${x.n} ${x.n===1?'partido':'partidos'}</small></button>`).join('')}</div><p class="muted" style="margin:8px 0 0">Toca un campo para ver quién se crece en él.</p></div>`}
   h+=`<div class="card"><h2>Clasificación</h2><div class="scroll"><table><thead><tr><th>#</th><th>Jugador</th><th class="n">PJ</th><th class="n hide-s">G-E-P</th><th class="n">Gol</th><th class="n hide-s">MVP</th><th class="n">Media</th></tr></thead><tbody>
   ${rows.map((x,i)=>`<tr class="${i===0&&x.pj?'lead':''}" data-act="player" data-pid="${esc(x.id)}" style="cursor:pointer"><td class="pos">${i+1}</td><td>${esc(x.name)}</td><td class="n">${x.pj}</td><td class="n hide-s">${x.w}-${x.d}-${x.l}</td><td class="n">${x.g}</td><td class="n hide-s">${x.mvp}</td><td class="n"><b>${fmtAvg(x.avg)}</b></td></tr>`).join('')}</tbody></table></div>
   ${Object.values(wts).some(x=>x<.8)?'<p class="muted" style="margin-top:10px">Ya hay alguien cuyos votos cuentan menos por puntuar muy distinto al resto.</p>':''}</div>`+rules;
@@ -2046,6 +2063,15 @@ document.addEventListener('click',async e=>{
     const d=document.createElement('div');d.id='msheet';d.innerHTML=`<div class="sheet awsheet" role="dialog" aria-label="${M[0]}"><div class="awhd"><span class="awi2">${M[1]}</span><h3>${M[0]}<small>${period!=='todo'?period:'Histórico'}</small></h3><button type="button" class="xbtn" data-act="closesheet" aria-label="Cerrar">✕</button></div>
       ${rs.length?`<table><thead><tr><th>#</th><th>Jugador</th><th class="n">PJ</th><th class="n">${M[2]}</th></tr></thead><tbody>${rs.map((x,i)=>`<tr class="${i===0&&x[k]>0?'lead':''}"><td class="pos">${i+1}</td><td>${esc(x.name)}</td><td class="n">${x.pj}</td><td class="n"><b>${x[k]}</b></td></tr>`).join('')}</tbody></table>`:'<p class="muted">Todavía no hay partidos.</p>'}</div>`;
     d.addEventListener('click',e=>{if(e.target===d)d.remove()});document.body.appendChild(d);return}
+  if(act==='field'){const n=b.dataset.n;const f=period!=='todo'?m=>m.date.startsWith(period):null;const x=fieldStats(f).find(o=>o.name===n);if(!x)return;const last=x.ms[0];
+    const top=x.top?(x.top.p?`<b>${esc(nm(x.top.p))}</b><span>${x.top.v} ${x.top.v===1?'gol':'goles'}</span>`:`<b>${x.top.tie.map(p=>esc(nm(p))).join(', ')}</b><span>empatados a ${x.top.v}</span>`):'<b>Nadie todavía</b><span>Aún no hay goles</span>';
+    const best=x.best?`<b>${esc(nm(x.best.p))}</b><span>${fmtAvg(x.best.v)} de media${x.best.c>1?' en '+x.best.c+' partidos':''}</span>`:'<b>Nadie todavía</b><span>Aún no hay notas</span>';
+    const d=document.createElement('div');d.id='msheet';d.innerHTML=`<div class="sheet awsheet fdsheet" role="dialog" aria-label="${esc(x.name)}"><div class="awhd"><span class="awi2"><svg viewBox="0 0 24 24" class="uii">${UIP.pin}</svg></span><h3>${esc(x.name)}<small>${period!=='todo'?period:'Histórico'}</small></h3><button type="button" class="xbtn" data-act="closesheet" aria-label="Cerrar">✕</button></div>
+      <div class="fdnums"><div><b>${x.n}</b><span>${x.n===1?'partido':'partidos'}</span></div><div><b>${x.goals}</b><span>goles</span></div><div><b>${x.n?fmtAvg(Math.round(x.goals/x.n*10)/10):'0'}</b><span>goles por partido</span></div></div>
+      <div class="fdrow"><span class="fdk"><svg viewBox="0 0 24 24" class="uii">${BALL}</svg>Máximo goleador aquí</span><div>${top}</div></div>
+      <div class="fdrow"><span class="fdk"><svg viewBox="0 0 24 24" class="uii st">${STAR}</svg>Mejor nota aquí</span><div>${best}</div></div>
+      ${last?`<div class="fdrow"><span class="fdk"><svg viewBox="0 0 24 24" class="uii">${UIP.clock}</svg>Último partido</span><div><b>${esc(fdate(last.date))}</b><span>Equipo A ${esc(last.score?.a??'-')} - ${esc(last.score?.b??'-')} Equipo B</span></div></div><button type="button" class="pri" data-act="open" data-m="${esc(last.id)}" style="width:100%;margin-top:12px">Ver ese partido</button>`:''}</div>`;
+    d.addEventListener('click',e=>{if(e.target===d)d.remove()});document.body.appendChild(d);return}
   if(act==='feedmore'){feedN=1e9;return render()}
   if(act==='feedless'){feedN=5;return render()}
   if(act==='sharej'){return shareJornada(S.matches[b.dataset.m])}
@@ -2059,7 +2085,7 @@ document.addEventListener('click',async e=>{
     const ok=x.uid?await window.Shim?.removeMember?.(x.uid,pid):await w(()=>db.doc('players/'+pid).delete());if(ok!==false){toast(x.name+' ya no está en el grupo');feed(x.name+' ha salido del grupo');if(openPlayer===pid){openPlayer=null;render()}}return}
   if(act==='whoami'){claimOpen=!claimOpen||tab!=='inicio';tab='inicio';openMatch=null;document.body.scrollTo(0,0);return render()}
   if(act==='new'){showNew=!showNew;tab='partidos';openMatch=null;return render()}
-  if(act==='open'){tab='partidos';openMatch=mid;document.body.scrollTo(0,0);return render()}
+  if(act==='open'){$('#msheet')?.remove();tab='partidos';openMatch=mid;document.body.scrollTo(0,0);return render()}
   if(act==='back'){openMatch=null;openPlayer=null;return render()}
   if(act==='muopen'){const d=vDraft[mid];if(d){d.muOpen=!d.muOpen;render()}return}
   if(act==='mupick'){const d=vDraft[mid];if(d){d.muerto=b.dataset.pid;d.muOpen=false;render()}return}
