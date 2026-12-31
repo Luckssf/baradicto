@@ -564,6 +564,22 @@ body.in-chat #pushBar{display:none}
 .vrow input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--c) var(--p),rgba(255,255,255,.1) var(--p))}
 .vrow input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;margin-top:-8px;background:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 45%,transparent),0 2px 6px rgba(0,0,0,.5)}
 .vrow input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 45%,transparent)}
+.vrow{grid-template-columns:46px minmax(0,1fr)!important;align-items:start!important}
+.vrow .vav{align-self:start!important}
+.vstp{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px}
+.vstp button{min-height:0;padding:0;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.05);border:1.5px solid color-mix(in srgb,var(--c) 50%,transparent);color:var(--c);box-shadow:none;font-variant-numeric:tabular-nums}
+.vstp button b{font:800 15px/1 "Barlow Condensed",sans-serif;letter-spacing:.3px}
+.vstp .big{width:54px;height:44px;background:color-mix(in srgb,var(--c) 16%,transparent)}
+.vstp .big b{font-size:17px}
+.vstp .sml{width:44px;height:36px;border-style:dashed}
+.vstp .sml b{font-size:13.5px}
+.vstp button:active{transform:scale(.9);background:color-mix(in srgb,var(--c) 30%,transparent)}
+.vstp button:disabled{opacity:.3}
+.vstp output{flex:1;min-width:48px;text-align:center!important;font-size:34px!important}
+.vlvl{height:5px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:10px;overflow:hidden}.vlvl i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 40%,transparent),var(--c));box-shadow:0 0 8px var(--c);transition:width .2s ease}
+.vstp output{text-shadow:0 0 18px color-mix(in srgb,var(--c) 45%,transparent)}
+.vstp output.bump{animation:vbump .22s ease}
+@keyframes vbump{50%{transform:scale(1.15)}}
 .vrow output{font:800 34px/1 "Barlow Condensed",sans-serif;text-align:right;color:var(--c);font-variant-numeric:tabular-nums}
 .vsend.nost{position:static;background:none}.vsend{z-index:5;position:sticky;bottom:calc(84px + env(safe-area-inset-bottom,0px));margin:14px -4px -4px;padding-top:10px;background:linear-gradient(transparent,rgba(14,10,28,.95) 30%)}.vsend button{width:100%;min-height:54px;font-size:17px;border-radius:18px}
 
@@ -1855,7 +1871,7 @@ function voteCard(m,me){
     <div class="vmeta">${m.playedAt?`<div class="vclock"><i>⏱</i><div><small>Cierra en</small><b>${cd(m)}</b></div></div>`:''}<div class="vprog"><small>Han votado <b>${n} de ${all.length}</b></small><div class="vbar"><i style="width:${Math.round(n/all.length*100)}%"></i></div></div></div>
     <div class="vpills"><span>🔒 Anónimo</span><span>🎚️ Del 1 al 10</span><span>⭐ Mejor nota = MVP</span><span>☠️ Muertazo = el más votado</span></div></div>
     ${groups.map(([sd,t])=>{const ps=(m.teams[sd]||[]).filter(p=>p!==me&&S.players[p]);return ps.length?`<div class="vgrp ${sd}"><span>${t}</span><small>Equipo ${sd.toUpperCase()}</small></div>${ps.map(p=>{const v=+(d.ratings[p]??6),ph=photoOf(p);return`<div class="vrow" style="--c:${vcol(v)}"><div class="vav">${ph?`<img src="${esc(ph)}" alt="">`:esc(ini(nm(p)))}</div><div class="vmid"><div class="vtop"><label for="r_${esc(m.id)}_${esc(p)}">${esc(nm(p))}</label><em>${vword(v)}</em></div>
-      <input type="range" min="1" max="10" step="0.1" id="r_${esc(m.id)}_${esc(p)}" data-v="${esc(m.id)}" data-pid="${esc(p)}" value="${v}" style="--p:${(v-1)/9*100}%"></div><output>${fmtAvg(v)}</output></div>`}).join('')}`:''}).join('')}
+      <div class="vstp"><button type="button" class="big" data-act="vstep" data-m="${esc(m.id)}" data-pid="${esc(p)}" data-d="-0.5" aria-label="Bajar medio punto a ${esc(nm(p))}" ${v<=1?'disabled':''}><b>−0,5</b></button><button type="button" class="sml" data-act="vstep" data-m="${esc(m.id)}" data-pid="${esc(p)}" data-d="-0.1" aria-label="Bajar una décima a ${esc(nm(p))}" ${v<=1?'disabled':''}><b>−0,1</b></button><output id="r_${esc(m.id)}_${esc(p)}" aria-live="polite">${fmtAvg(v)}</output><button type="button" class="sml" data-act="vstep" data-m="${esc(m.id)}" data-pid="${esc(p)}" data-d="0.1" aria-label="Subir una décima a ${esc(nm(p))}" ${v>=10?'disabled':''}><b>+0,1</b></button><button type="button" class="big" data-act="vstep" data-m="${esc(m.id)}" data-pid="${esc(p)}" data-d="0.5" aria-label="Subir medio punto a ${esc(nm(p))}" ${v>=10?'disabled':''}><b>+0,5</b></button></div><div class="vlvl"><i style="width:${(v-1)/9*100}%"></i></div></div></div>`}).join('')}`:''}).join('')}
     <div class="vmu"><div class="vmuhd"><span>☠️</span><div><b>Muertazo del partido</b><small>Quien, para su nivel, haya hecho el peor partido.</small></div></div>
     ${d.muerto?`<button type="button" class="vmusel" data-act="muopen" data-m="${esc(m.id)}"><div class="vav">${photoOf(d.muerto)?`<img src="${esc(photoOf(d.muerto))}" alt="">`:esc(ini(nm(d.muerto)))}</div><div><small>Tu muertazo</small><b>${esc(nm(d.muerto))}</b></div><em>Cambiar</em></button>`:`<button type="button" class="vmubtn" data-act="muopen" data-m="${esc(m.id)}">☠️ Votar muertazo</button>`}
     ${d.muOpen?`<div class="vmupick"><p>Toca la carta de tu muertazo</p><div class="vmucards">${others.map(p=>{const x=compute().st[p]||{id:p,name:nm(p)};return`<div class="vmuc ${d.muerto===p?'on':''}" data-act="mupick" data-m="${esc(m.id)}" data-pid="${esc(p)}">${futCard(x,false,{bare:1,cls:d.muerto===p?'dead':cardTier(x),tag:d.muerto===p?'<span class="sptag">☠ TU VOTO</span>':''})}</div>`}).join('')}</div></div>`:''}</div>
@@ -2571,6 +2587,7 @@ document.addEventListener('click',async e=>{
     const goals=Object.fromEntries(all.map(p=>[p,Math.max(0,d.goals[p]||0)])),og=Object.fromEntries(all.map(p=>[p,Math.max(0,-(d.goals[p]||0))])),assists=Object.fromEntries(all.map(p=>[p,d.assists[p]||0]));
     const first=m.status!=='played';
     if(await w(()=>db.doc('matches/'+mid).update(first?{score:{a:+d.a||0,b:+d.b||0},goals,assists,og,status:'played',playedAt:Date.now()}:{score:{a:+d.a||0,b:+d.b||0},goals,assists,og}),'Resultado guardado')){delete rDraft[mid];if(first)feed('Final del '+fdate(m.date)+': Equipo A '+(+d.a||0)+' – '+(+d.b||0)+' Equipo B. Ya se puede votar: tenéis 1 hora.',{type:'vote_open',mid,by:me})}return}
+  if(act==='vstep'){const d=vDraft[mid];if(!d)return;cur=+(d.ratings[pid]??6);const v=Math.max(1,Math.min(10,Math.round((cur+ +b.dataset.d)*10)/10));d.ratings[pid]=v;const row=b.closest('.vrow');if(row){row.style.setProperty('--c',vcol(v));row.querySelector('output').textContent=fmtAvg(v);row.querySelector('em').textContent=vword(v);const lv=row.querySelector('.vlvl i');if(lv)lv.style.width=(v-1)/9*100+'%';row.querySelectorAll('.vstp button').forEach(x=>x.disabled=+x.dataset.d<0?v<=1:v>=10);const o=row.querySelector('output');o.classList.remove('bump');void o.offsetWidth;o.classList.add('bump')}try{navigator.vibrate?.(8)}catch(e){}return}
   if(act==='vedit'){const v=S.votes[mid+'_'+meId()];vDraft[mid]={ratings:{...(v?.ratings||{})},mvp:v?.mvp||'',muerto:v?.muerto||'',edit:true};return render()}
   if(act==='vote'){const me=need();if(!me)return;if(revealed(S.matches[mid]))return toast('La votación ya ha terminado');const d=vDraft[mid];
     const had=!!S.votes[mid+'_'+me];
