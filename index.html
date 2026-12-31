@@ -1854,7 +1854,7 @@ document.addEventListener('click',async e=>{
   if(act==='back'){openMatch=null;openPlayer=null;return render()}
   if(act==='muopen'){const d=vDraft[mid];if(d){d.muOpen=!d.muOpen;render()}return}
   if(act==='mupick'){const d=vDraft[mid];if(d){d.muerto=b.dataset.pid;d.muOpen=false;render()}return}
-  if(act==='closev'){const m=S.matches[mid];if(!m||!(isAdmin()||isOwner(m)))return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='¿Seguro? Toca otra vez para cerrar';return}return w(()=>db.doc('matches/'+mid).update({closed:true}),'Votación cerrada').then(()=>{feed(`🏆 ¡Ya hay resultados del partido ${jornada(m)||''}! ¿Quién es el MVP? ¿Y el muertazo? Entra a descubrirlo 👀`.replace('  ',' '),{type:'scores',mid});render()})}
+  if(act==='closev'){const m=S.matches[mid];if(!m||!(isAdmin()||isOwner(m)))return;if(!votesOf(mid).length)return toast('Aún no ha votado nadie: no se puede cerrar todavía');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='¿Seguro? Toca otra vez para cerrar';return}return w(()=>db.doc('matches/'+mid).update({closed:true}),'Votación cerrada').then(()=>{feed(`🏆 ¡Ya hay resultados del partido ${jornada(m)||''}! ¿Quién es el MVP? ¿Y el muertazo? Entra a descubrirlo 👀`.replace('  ',' '),{type:'scores',mid});render()})}
   if(act==='revopen')return openRev(mid);
   if(act==='nfset'){const i=$('#'+b.dataset.f);if(i){i.value=b.dataset.v;nfSum()}return}
   if(act==='myvote'){const me=meId();const v=votesOf(mid).find(x=>x.voter===me);const m=S.matches[mid];if(!v||!m)return;
