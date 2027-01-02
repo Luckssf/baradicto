@@ -1173,6 +1173,30 @@ button.gold .uii,.sptag .uii,.crk .uii,.pill .uii,.jbar .on .uii,.seg .on .uii,.
 .autag.a{background:linear-gradient(160deg,#c9b8ff,#7b5cf0 50%,#3f23a8);box-shadow:0 0 14px rgba(139,109,255,.85)}
 .autag.k{background:linear-gradient(160deg,#ffffff,#e4eef9 50%,#a9bbd3);box-shadow:0 0 14px rgba(220,240,255,.9)}
 @media (prefers-reduced-motion:reduce){.aub i,.aue i,.auz i,.autag::after,.auo i,.auo2 i,.aus i{animation:none}}
+/* Toques de Pichichi / Asistente dentro de la carta */
+.fut.fxg{--line:rgba(230,90,10,.55)}
+.fut.fxa{--line:rgba(110,80,235,.6)}
+.fut .sh .fxl{position:absolute;inset:0;pointer-events:none}
+.fxl.fx-g{background:radial-gradient(80% 34% at 50% 100%,rgba(255,80,0,.75),rgba(255,140,20,.35) 45%,transparent 75%),radial-gradient(34% 26% at 8% 90%,rgba(255,150,20,.65),transparent 70%),radial-gradient(34% 26% at 92% 90%,rgba(255,150,20,.65),transparent 70%);transform-origin:50% 100%;animation:fxFl 1.4s ease-in-out infinite alternate}
+.fxl.fx-g::before{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;background:radial-gradient(50% 100% at 50% 100%,rgba(255,100,10,.75),rgba(255,200,60,.35) 45%,transparent 72%) 0 100%/12% 100% repeat-x;animation:fxTongue 2.2s linear infinite}
+.fxl.fx-g::after{content:"";position:absolute;right:-4%;top:-6%;width:46%;height:32%;background:radial-gradient(closest-side,rgba(255,140,30,.35),transparent)}
+@keyframes fxFl{from{opacity:.7;transform:scaleY(.94)}to{opacity:1;transform:scaleY(1.06)}}
+@keyframes fxTongue{to{background-position:24% 100%}}
+.fxl.fx-a{background:radial-gradient(45% 30% at 0 0,rgba(123,92,240,.45),transparent 70%),radial-gradient(50% 30% at 100% 88%,rgba(123,92,240,.45),transparent 70%),repeating-linear-gradient(118deg,transparent 0 18cqw,rgba(139,109,255,.0) 18cqw,rgba(139,109,255,.38) 19cqw,rgba(230,222,255,.35) 19.6cqw,transparent 21cqw);background-size:100% 100%,100% 100%,200% 200%;animation:fxStreak 3.2s linear infinite}
+@keyframes fxStreak{to{background-position:0 0,0 0,-42cqw 0}}
+.fut .fxi{display:grid;place-items:center;width:11.5cqw;height:11.5cqw;margin-top:2cqw;border-radius:50%;box-shadow:0 0 0 .6cqw rgba(255,255,255,.75),0 0 3cqw var(--fxc)}
+.fut .fxi svg{width:65%;height:65%}
+.fut .fxi.fx-g{--fxc:rgba(255,120,20,.95);background:radial-gradient(circle at 35% 30%,#ffd36a,#f06a10 70%,#a8360a)}
+.fut .fxi.fx-g svg{fill:#fff6d6;stroke:none}
+.fut .fxi.fx-a{--fxc:rgba(123,92,240,.95);background:radial-gradient(circle at 35% 30%,#c9b8ff,#6b4ff0 65%,#3a22a0)}
+.fut .fxi.fx-a svg{fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.fut .st div.hot{border-radius:2cqw;padding:0 1.6cqw;margin:0 -1.6cqw}
+.fut .st div.hg{background:linear-gradient(90deg,rgba(255,110,20,.28),rgba(255,180,40,.18));box-shadow:0 0 0 .45cqw rgba(230,90,10,.55),0 0 2.5cqw rgba(255,120,20,.5)}
+.fut .st div.hg b{color:#d8460a}
+.fut .st div.ha{background:linear-gradient(90deg,rgba(123,92,240,.3),rgba(165,141,255,.18));box-shadow:0 0 0 .45cqw rgba(110,80,235,.6),0 0 2.5cqw rgba(123,92,240,.55)}
+.fut .st div.ha b{color:#5433d6}
+.fut.motm .st div.hg b,.fut.elite .st div.hg b{color:#ffab5c}.fut.motm .st div.ha b,.fut.elite .st div.ha b{color:#c9b8ff}
+@media (prefers-reduced-motion:reduce){.fxl.fx-g,.fxl.fx-g::before,.fxl.fx-a{animation:none}}
 .aurasel{margin-top:12px}
 @media (prefers-reduced-motion:reduce){.au-k>.fut,.auk,.aus i{animation:none}}
 </style>
@@ -1527,7 +1551,7 @@ function vInicio(){
   if(!me)h+=`<div class="card"><p class="muted" style="margin:0">Preparando tu ficha en el grupo…</p></div>`;
   if(window.GRP?.code&&isAdmin()&&Object.keys(S.players).length<3)h+=`<div class="card row" style="justify-content:space-between"><div><div class="muted">Código para unirse al grupo</div><b style="font:800 34px 'Barlow Condensed';letter-spacing:4px">${esc(window.GRP.code.replace(/(\d{3})(\d{3})/,'$1 $2'))}</b></div><p class="muted" style="max-width:260px;margin:0">Pásalo por el grupo de WhatsApp: entran con Google, pulsan «Unirme a un grupo» y lo escriben.</p></div>`;
   {const{st:S2}=compute();const me=meId(),x=me&&S2[me];if(x){const rk=Object.values(S2).filter(y=>y.pj>0&&y.avg!=null).sort((a,b)=>b.avg-a.avg);const pos=rk.findIndex(y=>y.id===me)+1;
-    h+=`<div class="card mytemp"><div class="mineL">${futCard(x,false,{bare:1})}</div><div class="mineR"><span class="kick2">Hola, ${esc(nm(me))}</span><h2>Tu temporada</h2><div class="mstats"><div><b>${pos||'–'}<small>º</small></b><span>de ${rk.length}</span></div><div><b>${fmtAvg(x.avg)}</b><span>media</span></div><div><b>${x.g}</b><span>goles</span></div><div><b>${x.w}</b><span>victorias</span></div></div></div></div>`}}
+    h+=`<div class="card mytemp"><div class="mineL">${futCard(x,false,{bare:1,fx:auraOf(x.id)})}</div><div class="mineR"><span class="kick2">Hola, ${esc(nm(me))}</span><h2>Tu temporada</h2><div class="mstats"><div><b>${pos||'–'}<small>º</small></b><span>de ${rk.length}</span></div><div><b>${fmtAvg(x.avg)}</b><span>media</span></div><div><b>${x.g}</b><span>goles</span></div><div><b>${x.w}</b><span>victorias</span></div></div></div></div>`}}
   h+=lastMatchBlock();
   h+='</div><div class="hcR">';
   const up=upcoming()[0];
@@ -2058,12 +2082,13 @@ function cardGems(id){const sel=S.players[id]?.showL;if(!Array.isArray(sel)||!se
 function futCard(x,big,o){o=o||{};
   const cp=cardPhoto(x.id),ph=cp?.src,tr=x.tr==='▲'?'<span class="tr up" aria-label="Sube">▲</span>':x.tr==='▼'?'<span class="tr dn" aria-label="Baja">▼</span>':'';
   const st=o.st||[['PJ',x.pj],['GOL',x.g],['MVP',x.mvp],['ASI',x.a],['VIC',x.w],['MUE',x.muerto]];const cls=o.cls!==undefined?o.cls:(specCls(x.id)||cardTier(x));
-  const gm=cardGems(x.id);
-  return`<button class="fut ${cls} ${big?'big':''}" data-act="player" data-pid="${esc(x.id)}" aria-label="${esc(x.name)}, media ${fmtAvg(x.avg)}${specCls(x.id)==='motm'?', MVP del último partido':specCls(x.id)==='dead'?', muertazo del último partido':''}"><div class="sh"></div>${gm}${o.res?`<span class="resb ${o.res}">${o.res==='w'?'Victoria':o.res==='l'?'Derrota':'Empate'}</span>`:''}${o.tag!==undefined?o.tag:specTag(x.id)}${o.bare?'':streakTag(x)+rsvpTag(x.id)}
-  <div class="rt"><div class="ovr ${x.avg==null?'na':''}">${fmtAvg(x.avg)}</div><div class="lb">${o.lb||'MEDIA'}</div>${tr}<img class="crest" src="icons/crest.png" alt=""></div>
+  const gm=cardGems(x.id);const fx=o.fx==='g'||o.fx==='a'?o.fx:'',hot=fx==='g'?'GOL':fx==='a'?'ASI':'';
+  const FXI={g:'<svg viewBox="0 0 24 24"><path d="M12 2.5c.9 3 4.6 5.2 4.6 10a4.6 4.6 0 0 1-9.2 0c0-2.3 1.2-3.7 2.4-4.6-.1 2 .8 3.4 2 3.7-.9-3.2.2-6.3.2-9.1z"/></svg>',a:'<svg viewBox="0 0 24 24"><path d="M4 7l5 5-5 5M11 7l5 5-5 5M18 6v12"/></svg>'};
+  return`<button class="fut ${cls} ${big?'big':''}${fx?' fx'+fx:''}" data-act="player" data-pid="${esc(x.id)}" aria-label="${esc(x.name)}, media ${fmtAvg(x.avg)}${specCls(x.id)==='motm'?', MVP del último partido':specCls(x.id)==='dead'?', muertazo del último partido':''}"><div class="sh">${fx?`<i class="fxl fx-${fx}"></i>`:''}</div>${gm}${o.res?`<span class="resb ${o.res}">${o.res==='w'?'Victoria':o.res==='l'?'Derrota':'Empate'}</span>`:''}${o.tag!==undefined?o.tag:specTag(x.id)}${o.bare?'':streakTag(x)+rsvpTag(x.id)}
+  <div class="rt"><div class="ovr ${x.avg==null?'na':''}">${fmtAvg(x.avg)}</div><div class="lb">${o.lb||'MEDIA'}</div>${tr}<img class="crest" src="icons/crest.png" alt="">${fx?`<span class="fxi fx-${fx}" aria-hidden="true">${FXI[fx]}</span>`:''}</div>
   <div class="av ${cp?.cut?'cut':''}">${ph?`<img src="${esc(ph)}" alt="">`:`<span class="ini">${esc(ini(x.name))}</span>`}</div>
   <div class="nm">${esc(x.name)}</div><div class="vs"></div>
-  <div class="st${st.length<=2?' st2':''}">${st.map(([k,v])=>`<div><b>${v}</b>${k}</div>`).join('')}</div></button>`;
+  <div class="st${st.length<=2?' st2':''}">${st.map(([k,v])=>`<div${k===hot?` class="hot h${fx}"`:''}><b>${v}</b>${k}</div>`).join('')}</div></button>`;
 }
 function vJugadores(){
   const{st,infos,pairs}=compute();
@@ -2077,7 +2102,7 @@ function vJugadores(){
   const sk=SK[sortBy]||SK.media;const xs=src.sort((a,b)=>(sortBy==='nombre'?0:(b.pj>0)-(a.pj>0))||(sk[1]?sk[1](b)-sk[1](a):0)||a.name.localeCompare(b.name,'es'));
   if(!xs.length)return empty('Todavía no hay jugadores','Cada uno se añade desde Inicio con su nombre.',`<button class="pri" data-act="tab" data-t="inicio">Ir a Inicio</button>`);
   return`<div class="clubhd"><img src="icons/crest.png" alt=""><div><h2>Baradicto FC</h2><span>${xs.length} jugadores</span></div></div>
-  ${jbar}<div class="sortrow"><label for="sortSel">Ordenar por</label><select id="sortSel" data-sort="1">${Object.entries(SK).map(([k,[t]])=>`<option value="${k}" ${k===sortBy?'selected':''}>${t}</option>`).join('')}</select></div>${jm?`<p class="jinfo">Notas de la <b>Partido ${pm.indexOf(jm)+1}</b> · ${esc(fdate(jm.date))} · ${esc(jm.score?.a)}-${esc(jm.score?.b)}${revealed(jm)?'':' · votación abierta'}</p>`:''}<div class="cards">${(()=>{return xs.map(x=>{const c=futCard(x,false,jopt(x));const au=jm?null:auraOf(x.id);if(!au)return c;return`<div class="aura au-${au}"><span class="aub"><i></i></span>${au==='g'?'<span class="auf">'+'<i></i>'.repeat(13)+'</span><span class="aue">'+'<i></i>'.repeat(12)+'</span>':''}${au==='a'?'<span class="auo">'+'<i></i>'.repeat(5)+'</span><span class="auo auo2">'+'<i></i>'.repeat(4)+'</span><span class="auz">'+'<i></i>'.repeat(3)+'</span>':''}${au==='k'?'<span class="aus">'+'<i></i>'.repeat(14)+'</span>':''}${c}<div class="autags">${AURAS[au].tag}</div></div>`}).join('')})()}</div>
+  ${jbar}<div class="sortrow"><label for="sortSel">Ordenar por</label><select id="sortSel" data-sort="1">${Object.entries(SK).map(([k,[t]])=>`<option value="${k}" ${k===sortBy?'selected':''}>${t}</option>`).join('')}</select></div>${jm?`<p class="jinfo">Notas de la <b>Partido ${pm.indexOf(jm)+1}</b> · ${esc(fdate(jm.date))} · ${esc(jm.score?.a)}-${esc(jm.score?.b)}${revealed(jm)?'':' · votación abierta'}</p>`:''}<div class="cards">${(()=>{return xs.map(x=>{const au=jm?null:auraOf(x.id);const c=futCard(x,false,au?{fx:au}:jopt(x));if(!au)return c;return`<div class="aura au-${au}"><span class="aub"><i></i></span>${au==='g'?'<span class="auf">'+'<i></i>'.repeat(13)+'</span><span class="aue">'+'<i></i>'.repeat(12)+'</span>':''}${au==='a'?'<span class="auo">'+'<i></i>'.repeat(5)+'</span><span class="auo auo2">'+'<i></i>'.repeat(4)+'</span><span class="auz">'+'<i></i>'.repeat(3)+'</span>':''}${au==='k'?'<span class="aus">'+'<i></i>'.repeat(14)+'</span>':''}${c}<div class="autags">${AURAS[au].tag}</div></div>`}).join('')})()}</div>
   <div class="card" style="margin-top:18px"><h3 style="margin:0 0 4px;text-align:center">Estilos de cartas</h3><div class="mcards">${[['icon','Icono','9,0'],['','Oro','7,0'],['silver','Plata','5,0'],['bronze','Bronce','1,0'],['motm','MVP',''],['dead','Muertazo','']].map(([c,t,r])=>`<div class="mc"><div class="fut mini2 ${c}"><div class="sh"></div><span class="mr">${r}</span><svg class="msil" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="13" r="7"/><path d="M6 38c1-9 7-14 14-14s13 5 14 14z"/></svg><span class="mt">${c==='motm'?'★ MVP':c==='dead'?'☠':''}</span></div><b>${t}</b></div>`).join('')}</div></div>
   <div class="card" style="margin-top:12px">${isAdmin()?'<form id="fAddP" class="row"><input id="pName" maxlength="24" placeholder="Nombre de alguien sin la app" autocomplete="off" style="flex:1 1 180px"><button class="pri">Añadir jugador</button></form><p class="muted">Solo tú, como administrador, puedes añadir jugadores. Cuando esa persona entre con su cuenta, podrá elegir su ficha. Para borrar a alguien, toca su carta.</p>':''}<p class="muted" style="margin-bottom:0">La media es la nota que os ponéis después de cada partido (de 1 a 10). Bronce por debajo de 5, plata desde 5, oro desde 7 e icono desde 9. Además, el MVP y el muertazo del último partido llevan su carta especial.</p></div>
 `;
@@ -2086,7 +2111,7 @@ function vPlayer(x,st,pairs,infos){
   const b=badgesFor(x,st),rv=rivals(x.id,pairs),y=new Date().getFullYear();
   const yr=compute(m=>m.date.startsWith(String(y))).st[x.id];
   const fm=x.form.map(r=>`<span class="pill ${r==='w'?'yes':r==='l'?'no':''}">${r==='w'?'V':r==='l'?'D':'E'}</span>`).join(' ');
-  return`<div class="plg"><div class="plL"><button data-act="back" class="sm" style="margin-bottom:10px">← Plantilla</button>${futCard({...x,tr:trend(x.id,infos)},true)}<p class="muted" style="text-align:center;margin:8px 0 0;font-size:13px">PJ partidos · GOL goles · MVP · ASI asistencias · VIC victorias · MUE muertazos</p>
+  return`<div class="plg"><div class="plL"><button data-act="back" class="sm" style="margin-bottom:10px">← Plantilla</button>${futCard({...x,tr:trend(x.id,infos)},true,{fx:auraOf(x.id)})}<p class="muted" style="text-align:center;margin:8px 0 0;font-size:13px">PJ partidos · GOL goles · MVP · ASI asistencias · VIC victorias · MUE muertazos</p>
   ${S.players[x.id]?.uid&&S.players[x.id].uid===myUid?`<div class="row" style="justify-content:center;margin-top:12px"><label class="photo-btn" for="photoIn">${photoOf(x.id)?'Cambiar mi foto':'Poner mi foto'}<input type="file" id="photoIn" accept="image/*"></label>${photoOf(x.id)?`<button class="sm" data-act="nophoto">Quitar foto</button>`:''}</div>`:isAdmin()&&S.players[x.id]?`<div class="row" style="justify-content:center;margin-top:12px"><label class="photo-btn" for="photoInO">${photoOf(x.id)?'Cambiar su foto':'Poner su foto'}<input type="file" id="photoInO" data-pid="${esc(x.id)}" accept="image/*"></label>${photoOf(x.id)?`<button class="sm" data-act="nophotoO" data-pid="${esc(x.id)}">Quitar su foto</button>`:''}</div>`:''}
   ${isAdmin()&&S.players[x.id]&&x.id!==meId()?`<div class="row" style="justify-content:center;margin-top:12px"><button class="sm danger" data-act="kick" data-pid="${esc(x.id)}">Borrar jugador del grupo</button></div>`:''}</div>
   <div class="plR"><div class="card" style="margin-top:14px"><h2>${esc(x.name)}</h2>${infoChips(S.players[x.id]?.info)}<div class="grid2"><div><div class="muted">Media</div><b style="font-size:26px">${fmtAvg(x.avg)}</b></div><div><div class="muted">Récord</div><b style="font-size:26px">${x.w}-${x.d}-${x.l}</b></div><div><div class="muted">Asistencias</div><b style="font-size:26px">${x.a}</b></div><div><div class="muted">Muertazos</div><b style="font-size:26px">${x.muerto}</b></div></div>
