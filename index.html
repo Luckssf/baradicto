@@ -1187,9 +1187,9 @@ button.gold .uii,.sptag .uii,.crk .uii,.pill .uii,.jbar .on .uii,.seg .on .uii,.
 .fut .fxi{display:grid;place-items:center;width:11.5cqw;height:11.5cqw;margin-top:2cqw;border-radius:50%;box-shadow:0 0 0 .6cqw rgba(255,255,255,.75),0 0 3cqw var(--fxc)}
 .fut .fxi svg{width:65%;height:65%}
 .fut .fxi.fx-g{--fxc:rgba(255,120,20,.95);background:radial-gradient(circle at 35% 30%,#ffd36a,#f06a10 70%,#a8360a)}
-.fut .fxi.fx-g svg{fill:#fff6d6;stroke:none}
+.fut .fxi svg.uii{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .fut .fxi.fx-a{--fxc:rgba(123,92,240,.95);background:radial-gradient(circle at 35% 30%,#c9b8ff,#6b4ff0 65%,#3a22a0)}
-.fut .fxi.fx-a svg{fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+
 .fut .st div.hot{border-radius:2cqw;padding:0 1.6cqw;margin:0 -1.6cqw}
 .fut .st div.hg{background:linear-gradient(90deg,rgba(255,110,20,.28),rgba(255,180,40,.18));box-shadow:0 0 0 .45cqw rgba(230,90,10,.55),0 0 2.5cqw rgba(255,120,20,.5)}
 .fut .st div.hg b{color:#d8460a}
@@ -2083,7 +2083,7 @@ function futCard(x,big,o){o=o||{};
   const cp=cardPhoto(x.id),ph=cp?.src,tr=x.tr==='▲'?'<span class="tr up" aria-label="Sube">▲</span>':x.tr==='▼'?'<span class="tr dn" aria-label="Baja">▼</span>':'';
   const st=o.st||[['PJ',x.pj],['GOL',x.g],['MVP',x.mvp],['ASI',x.a],['VIC',x.w],['MUE',x.muerto]];const cls=o.cls!==undefined?o.cls:(specCls(x.id)||cardTier(x));
   const gm=cardGems(x.id);const fx=o.fx==='g'||o.fx==='a'?o.fx:'',hot=fx==='g'?'GOL':fx==='a'?'ASI':'';
-  const FXI={g:'<svg viewBox="0 0 24 24"><path d="M12 2.5c.9 3 4.6 5.2 4.6 10a4.6 4.6 0 0 1-9.2 0c0-2.3 1.2-3.7 2.4-4.6-.1 2 .8 3.4 2 3.7-.9-3.2.2-6.3.2-9.1z"/></svg>',a:'<svg viewBox="0 0 24 24"><path d="M4 7l5 5-5 5M11 7l5 5-5 5M18 6v12"/></svg>'};
+  const FXI={g:emSvg('⚽'),a:emSvg('🎯')};
   return`<button class="fut ${cls} ${big?'big':''}${fx?' fx'+fx:''}" data-act="player" data-pid="${esc(x.id)}" aria-label="${esc(x.name)}, media ${fmtAvg(x.avg)}${specCls(x.id)==='motm'?', MVP del último partido':specCls(x.id)==='dead'?', muertazo del último partido':''}"><div class="sh">${fx?`<i class="fxl fx-${fx}"></i>`:''}</div>${gm}${o.res?`<span class="resb ${o.res}">${o.res==='w'?'Victoria':o.res==='l'?'Derrota':'Empate'}</span>`:''}${o.tag!==undefined?o.tag:specTag(x.id)}${o.bare?'':streakTag(x)+rsvpTag(x.id)}
   <div class="rt"><div class="ovr ${x.avg==null?'na':''}">${fmtAvg(x.avg)}</div><div class="lb">${o.lb||'MEDIA'}</div>${tr}<img class="crest" src="icons/crest.png" alt="">${fx?`<span class="fxi fx-${fx}" aria-hidden="true">${FXI[fx]}</span>`:''}</div>
   <div class="av ${cp?.cut?'cut':''}">${ph?`<img src="${esc(ph)}" alt="">`:`<span class="ini">${esc(ini(x.name))}</span>`}</div>
